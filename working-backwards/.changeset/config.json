@@ -1,0 +1,6 @@
+{
+  "package": "working-backwards",
+  "initial_version": "0.0.0",
+  "version_policy": "stable-only",
+  "tag_template": "working-backwards@{version}"
+}
