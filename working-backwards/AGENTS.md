@@ -1,0 +1,1 @@
+Follow the repository-root instructions for engineering work. Keep one workflow in skills/working-backwards/SKILL.md, written in Traditional Chinese. The package supports Claude Code only. Release changes require a package changeset and release intent; never change another package version.

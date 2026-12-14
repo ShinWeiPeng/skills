@@ -94,6 +94,49 @@
           ]
         ]
       }
+    },
+    "working-backwards": {
+      "root": "working-backwards",
+      "version_file": "working-backwards/package.json",
+      "state_file": "working-backwards/.changeset/release-state.json",
+      "version_branch": "plugin-release/working-backwards",
+      "publication_branch": "working-backwards-release",
+      "publication_dir": "working-backwards/dist/working-backwards-release",
+      "commands": {
+        "check": [
+          "python",
+          "working-backwards/scripts/release.py",
+          "check"
+        ],
+        "fingerprint": [
+          "python",
+          "working-backwards/scripts/release.py",
+          "fingerprint"
+        ],
+        "apply": [
+          "python",
+          "working-backwards/scripts/release.py",
+          "apply-intent"
+        ],
+        "build": [
+          [
+            "python",
+            "working-backwards/scripts/release.py",
+            "assemble",
+            "--source-commit",
+            "{source_commit}",
+            "--source-tag-commit",
+            "{source_tag_commit}",
+            "--previous-publication-commit",
+            "{previous_publication_commit}"
+          ],
+          [
+            "python",
+            "working-backwards/scripts/release.py",
+            "validate"
+          ]
+        ]
+      }
     }
   }
 }

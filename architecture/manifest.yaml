@@ -84,6 +84,7 @@ source_sets:
   - '**/__pycache__/**'
   - governed-engineering-skills/dist/**
   - doc-coauthoring/dist/**
+  - working-backwards/dist/**
   exclude: []
   purpose: Exclude generated runtime and validation caches.
   provenance: Python and local build tools.
