@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.0
+
+### Breaking Changes
+
+
+### Added
+
+- After installing, offer discussion-picker-hook from the same checkout or release archive; ask with a terminal and only print a hint without one.
+- The closing handoff can pass the discussion to doc-coauthoring with the reader, purpose and success criteria already answered.
+
+### Changed
+
+- The installer no longer writes its own prompt hook and removes the 0.1.0 hook on install, switch, rollback and uninstall.
+- A new discussion starts with a working-backwards / ask-matt / doc-coauthoring choice.
+
+### Fixed
+
+
 ## 0.1.0
 
 ### Breaking Changes
