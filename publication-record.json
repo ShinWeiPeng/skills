@@ -1,0 +1,14 @@
+{
+  "source_commit": "0bb00164d896d8a0b00729c9a819a22383eebe01",
+  "source_tag": "working-backwards@0.1.0",
+  "source_tag_commit": "0bb00164d896d8a0b00729c9a819a22383eebe01",
+  "rollback": {
+    "previous_publication_commit": "none:first-publication"
+  },
+  "artifact": {
+    "package_name": "working-backwards",
+    "version": "0.1.0",
+    "production_fingerprint": "sha256:b9d88998d69d270dcb94fc60d15adebcaf01cc3fa1f3a57ad786e5d75571072c",
+    "content_fingerprint": "sha256:da22711d55be526cc7e98fb64728a3ce07b9095db7ab545e50397d5329e5a6f5"
+  }
+}

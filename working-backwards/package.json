@@ -1,0 +1,6 @@
+{
+  "name": "working-backwards",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Working Backwards discussion skill with a Claude Code prompt hook and direct personal installation."
+}
