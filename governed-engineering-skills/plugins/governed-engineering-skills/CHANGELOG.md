@@ -1,5 +1,11 @@
 # Governed Engineering Skills
 
+## 0.25.0
+
+### Added
+
+- After the Claude Code plugin install, the launchers offer discussion-picker-hook from the same checkout; non-interactive runs only print a hint.
+
 ## 0.24.0
 
 ### Added
