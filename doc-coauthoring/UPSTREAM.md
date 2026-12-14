@@ -10,7 +10,7 @@ The source blob was checked against upstream main on 2026-10-22 and is unchanged
 
 ## Changes
 
-Retain Context Gathering, Refinement & Structure, and Reader Testing; keep freeform and manual-reader fallbacks. Generalize assistant and tool names, add conditional Codex/Claude capabilities, require a reader without inherited context, avoid unsupported image/tool claims, reuse supplied context, and keep engineering governance responsible for engineering changes. Add only packaging, versioning and provenance around the shared workflow.
+Retain Context Gathering, Refinement & Structure, and Reader Testing; keep freeform and manual-reader fallbacks. Generalize assistant and tool names, add conditional Codex/Claude capabilities, require a reader without inherited context, avoid unsupported image/tool claims, reuse supplied context, and keep engineering governance responsible for engineering changes. Add an output-format rule (follow an example document, otherwise plain Markdown, HackMD syntax only on request), a working-backwards handoff that reuses answered context, and an existing-discussion mode that still runs all three stages; the HackMD rules, validator and style guide moved here from the retired hackmd-note-writer package. Otherwise add only packaging, versioning and provenance around the shared workflow.
 
 ## License basis
 

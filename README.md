@@ -7,7 +7,7 @@ skills/
 ├── governed-engineering-skills/  # Engineering workflows and existing history
 ├── doc-coauthoring/              # Document coauthoring for Codex and Claude
 ├── working-backwards/            # Working Backwards discussions for Claude Code
-└── hackmd-note-writer/           # HackMD notes; source in skills/hackmd-note-writer/
+└── discussion-picker-hook/       # Claude Code prompt hook offered by the installers
 ```
 
 ```sh
@@ -28,9 +28,9 @@ The root Claude marketplace retains its legacy name `mattpocock` and catalogs bo
 
 Each package has its own license/provenance records. The doc workflow derives from the pinned Anthropic example; review [its upstream attribution and license basis](doc-coauthoring/UPSTREAM.md). General document writing uses the doc workflow; engineering changes continue to enter through the engineering router.
 
-## HackMD note writer
+## discussion-picker-hook
 
-[hackmd-note-writer](hackmd-note-writer/README.md) has its own top-level directory alongside the existing packages. Its single skill source lives in [hackmd-note-writer/skills/hackmd-note-writer/SKILL.md](hackmd-note-writer/skills/hackmd-note-writer/SKILL.md), following the package-local `skills/<skill-name>/` layout. The package includes direct Windows/Linux installers with the same target selection, retained versions, switching and recovery behavior as Doc Coauthoring. See its README for installation and note validation. Automated release registration is not configured for this directory yet.
+[discussion-picker-hook](discussion-picker-hook/README.md) writes one Claude Code `UserPromptSubmit` hook: engineering requests go to `ask-matt` first, and each new discussion starts by asking for working-backwards, ask-matt or doc-coauthoring. The working-backwards, doc-coauthoring and governed-engineering-skills installers offer it from the same checkout or release archive after installing; it is not separately released. HackMD notes are written with doc-coauthoring.
 
 ## Repository maintenance files
 

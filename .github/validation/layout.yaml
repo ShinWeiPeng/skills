@@ -675,6 +675,7 @@ entries:
   - doc-coauthoring/Install Doc Coauthoring.cmd
   - doc-coauthoring/Install Doc Coauthoring.sh
   - doc-coauthoring/scripts/**
+  - doc-coauthoring/skills/**/scripts/**
   - .github/workflows/doc-coauthoring.yml
   - doc-coauthoring/requirements-release.txt
   role: tooling
@@ -694,24 +695,6 @@ entries:
   role: build-output
   provenance: Ignored compatibility copies and local acceptance projections, rebuilt
     from tracked .github/validation sources.
-- include:
-  - hackmd-note-writer/README.md
-  - hackmd-note-writer/skills/**/*.md
-  role: documentation
-- include:
-  - hackmd-note-writer/package.json
-  - hackmd-note-writer/Install HackMD Note Writer.desktop
-  - hackmd-note-writer/skills/**/agents/*.yaml
-  - hackmd-note-writer/skills/**/assets/*.svg
-  role: metadata
-- include:
-  - hackmd-note-writer/Install HackMD Note Writer.cmd
-  - hackmd-note-writer/Install HackMD Note Writer.sh
-  - hackmd-note-writer/scripts/**
-  - hackmd-note-writer/skills/**/scripts/**
-  exclude:
-  - '**/__pycache__/**'
-  role: tooling
 - include:
   - specs/SPEC-0067-hackmd-note-writer-direct-install.md
   role: specification
@@ -750,6 +733,21 @@ entries:
   - working-backwards/dist/**
   role: build-output
   provenance: Generated working-backwards package and direct-install publication.
+- include:
+  - specs/SPEC-0071-working-backwards-doc-handoff.md
+  role: specification
+  provenance: Canonical specification for discussion-picker-hook, the doc-coauthoring HackMD merge and the hackmd-note-writer retirement.
+- include:
+  - discussion-picker-hook/README.md
+  role: documentation
+- include:
+  - discussion-picker-hook/package.json
+  role: metadata
+- include:
+  - discussion-picker-hook/scripts/**
+  role: tooling
+  exclude:
+  - '**/__pycache__/**'
 required_analyzers:
 - python
 external_modules:
@@ -827,7 +825,7 @@ dynamic_dependencies:
     rationale: Mixed-case golden vector loads only the public document release fingerprint
       port.
   .github/tests/flows/plugin-integration/monorepo/test_doc_install.py:
-    sha256: d77cbeb9bef7a3afbbb7ad293f49b86fabbb7cbe9c4382373af38ea604e60c6e
+    sha256: fecaf7529b164a463d0462ef325f37a09fa9cfdd54bdfb08c2733ad49fb9646a
     targets:
     - doc-coauthoring/scripts/install.py
     rationale: Public installer CLI contracts load the complete installer module to inject external filesystem and download failures.
@@ -841,16 +839,16 @@ dynamic_dependencies:
     rationale: Reviewed explicit list of four shipped run readers; tests exercise
       their public JSON and owner-catalog readers at the exact decimal 5 MB boundary.
 
-  .github/tests/flows/plugin-integration/monorepo/test_hackmd_install.py:
-    sha256: 942c9b5a3fa41e93122e6ab4d4aad7d08d004488f620ca092b3efd7c4d5bbd34
-    targets:
-    - hackmd-note-writer/scripts/install.py
-    rationale: Public HackMD installer CLI contracts load its production installer only to inject external filesystem and download failures.
   .github/tests/flows/plugin-integration/monorepo/test_working_backwards_install.py:
-    sha256: 8ad94f88b64d51640e52656e0a1fc9358a4eb79ecce5474bc282fe24aca60e56
+    sha256: a24f46aec6525944031e3a014733b14df6a6def7852f3a61dbb65c5a575e0b8e
     targets:
     - working-backwards/scripts/install.py
-    rationale: Public working-backwards installer contracts load its production installer only to read the hook command and inject a simulated release download.
+    rationale: Public working-backwards installer contracts load its production installer only to read the retired hook command and inject the hook-offer runner and a simulated release download.
+  .github/tests/flows/plugin-integration/monorepo/test_discussion_picker_hook.py:
+    sha256: f3febcfcd02fe4722288ae3c85ba1c9eacfbcdb35a95e0ee36d1ec595f672243
+    targets:
+    - discussion-picker-hook/scripts/install.py
+    rationale: Public discussion-picker-hook contracts load its production installer only to read the hook commands and drive the offer prompt without a real terminal.
 
 test_roots:
 - .github/tests

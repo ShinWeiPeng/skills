@@ -557,6 +557,80 @@ class CrossPlatformMarketplaceInstallerTests(unittest.TestCase):
             self.assertEqual(1, result.returncode)
             self.assertIn("https://code.claude.com/docs/en/setup", result.stderr)
 
+    @unittest.skipUnless(os.name == "posix", "requires a POSIX shell host")
+    def test_linux_claude_install_without_terminal_only_hints_discussion_picker_hook(
+        self,
+    ) -> None:
+        # SPEC-0071 AC-009, AC-015: no question and no hook without a terminal.
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temp = Path(temporary_directory)
+            bin_dir = temp / "bin"
+            bin_dir.mkdir()
+            (bin_dir / "git").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            self._fake_claude_posix(bin_dir)
+            for executable in bin_dir.iterdir():
+                executable.chmod(0o755)
+            environment = self._posix_environment(temp, bin_dir, temp / "commands.log")
+            environment["HOME"] = str(temp / "home")
+            result = subprocess.run(
+                [str(ROOT / "scripts" / "install-marketplace.sh"), "--non-interactive", "--target=claude"],
+                cwd=ROOT,
+                env=environment,
+                stdin=subprocess.DEVNULL,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("discussion-picker-hook", result.stdout)
+            self.assertFalse((temp / "home" / ".claude" / "settings.json").exists())
+
+    @unittest.skipUnless(os.name == "nt", "requires Windows PowerShell")
+    def test_windows_claude_install_without_terminal_only_hints_discussion_picker_hook(
+        self,
+    ) -> None:
+        # SPEC-0071 AC-009, AC-015: no question and no hook for -NonInteractive.
+        if not shutil.which("git"):
+            self.skipTest("Git is required by the installer prerequisites")
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temp = Path(temporary_directory)
+            fake = temp / "claude.ps1"
+            fake.write_text(
+                "switch ($args -join ' ') {\n"
+                "  'plugin marketplace list --json' { Write-Output '[]'; exit 0 }\n"
+                "  'plugin list --json' { Write-Output '[{\"id\": \"mattpocock-skills@mattpocock\"}]'; exit 0 }\n"
+                "}\n"
+                "exit 0\n",
+                encoding="utf-8",
+            )
+            home = temp / "home"
+            home.mkdir()
+            result = subprocess.run(
+                [
+                    "powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                    "-File", str(ROOT / "scripts" / "install-marketplace.ps1"),
+                    "-NonInteractive", "-Target", "claude", "-ClaudeCommand", str(fake),
+                ],
+                env=os.environ | {"USERPROFILE": str(home), "HOME": str(home)},
+                stdin=subprocess.DEVNULL,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("discussion-picker-hook", result.stdout)
+            self.assertFalse((home / ".claude" / "settings.json").exists())
+
+    def test_launchers_offer_discussion_picker_hook_from_the_same_checkout(self) -> None:
+        # SPEC-0071 AC-012, AC-017: Claude only, from the cloned repository, never a download.
+        for name in ("install-marketplace.ps1", "install-marketplace.sh"):
+            with self.subTest(name=name):
+                text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
+                self.assertIn("discussion-picker-hook", text)
+                self.assertIn("offer", text)
+                section = text[text.find("discussion-picker-hook") - 2000 :]
+                self.assertNotIn("raw.githubusercontent.com", section)
+
 
 if __name__ == "__main__":
     unittest.main()

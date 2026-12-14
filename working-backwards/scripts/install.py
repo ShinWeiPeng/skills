@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the Working Backwards skill and its prompt hook directly into Claude Code."""
+"""Install the Working Backwards skill directly into Claude Code."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 import uuid
@@ -24,7 +25,8 @@ NAME = "working-backwards"
 VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 TARGETS = {"claude": ".claude"}
 HOOK_EVENT = "UserPromptSubmit"
-# Plain ASCII and no single quotes: identical output from sh, Git Bash and PowerShell.
+HOOK_PACKAGE = "discussion-picker-hook"
+# The 0.1.0 prompt hook. discussion-picker-hook now owns the reminder; installs remove this one.
 HOOK_TEXT = (
     "[working-backwards] At the start of each new discussion (the first message of a "
     "session or a new topic), first ask the user whether to discuss it with "
@@ -33,7 +35,7 @@ HOOK_TEXT = (
     "go to mattpocock-skills:ask-matt."
 )
 HOOK_COMMAND = "echo '" + HOOK_TEXT + "'"
-# Every command string a released version has written; used to find our own hook.
+# Every command string a released version has written; used to find our own legacy hook.
 KNOWN_HOOK_COMMANDS = {HOOK_COMMAND}
 
 
@@ -110,7 +112,9 @@ def source_package(args):
     with tempfile.TemporaryDirectory(
         prefix="working-backwards-download-"
     ) as temporary:
-        source = Path(temporary)
+        # Keep the repository layout so the hook installer sits beside the package.
+        source = Path(temporary) / NAME
+        hook_root = Path(temporary) / HOOK_PACKAGE
         seen = set()
         total = 0
         with zipfile.ZipFile(io.BytesIO(archive_data)) as archive:
@@ -124,22 +128,28 @@ def source_package(args):
                 ):
                     raise ValueError("Unsafe release archive path.")
                 parts = name.parts
-                if len(parts) < 3 or parts[1] != NAME or info.is_dir():
+                if len(parts) < 3 or info.is_dir():
                     continue
                 relative = PurePosixPath(*parts[2:]).as_posix()
-                if relative not in {
-                    "package.json",
-                } and not (relative.startswith("skills/" + NAME + "/")):
+                if parts[1] == HOOK_PACKAGE and relative == "scripts/install.py":
+                    base = hook_root
+                elif parts[1] == NAME and (
+                    relative == "package.json"
+                    or relative.startswith("skills/" + NAME + "/")
+                ):
+                    base = source
+                else:
                     continue
+                relative = parts[1] + "/" + relative
                 if stat.S_ISLNK(info.external_attr >> 16) or relative in seen:
                     raise ValueError("Redirected or duplicate release archive entry.")
                 seen.add(relative)
                 total += info.file_size
                 if total > 8 * 1024 * 1024 or len(seen) > 1000:
                     raise ValueError("Release payload exceeds the supported size.")
-                target = source.joinpath(*parts[2:])
+                target = base.joinpath(*parts[2:])
                 try:
-                    target.resolve().relative_to(source.resolve())
+                    target.resolve().relative_to(base.resolve())
                 except ValueError as error:
                     raise ValueError("Unsafe release archive path.") from error
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -429,30 +439,8 @@ def is_our_hook(hook):
     return isinstance(hook, dict) and hook.get("command") in KNOWN_HOOK_COMMANDS
 
 
-def with_hook(settings):
-    """Return settings containing exactly one current working-backwards hook."""
-    result = json.loads(json.dumps(settings or {}))
-    groups = result.setdefault("hooks", {}).setdefault(HOOK_EVENT, [])
-    current = [
-        hook
-        for group in groups
-        for hook in group.get("hooks", [])
-        if isinstance(hook, dict) and hook.get("command") == HOOK_COMMAND
-    ]
-    if len(current) == 1 and not any(
-        is_our_hook(hook) and hook.get("command") != HOOK_COMMAND
-        for group in groups
-        for hook in group.get("hooks", [])
-    ):
-        return settings
-    result = without_hook(result)
-    groups = result.setdefault("hooks", {}).setdefault(HOOK_EVENT, [])
-    groups.append({"hooks": [{"type": "command", "command": HOOK_COMMAND}]})
-    return result
-
-
 def without_hook(settings):
-    """Remove only our hook; drop containers that our removal left empty."""
+    """Remove only our legacy hook; drop containers that our removal left empty."""
     result = json.loads(json.dumps(settings))
     hooks = result.get("hooks")
     if not isinstance(hooks, dict) or HOOK_EVENT not in hooks:
@@ -490,9 +478,37 @@ def write_settings(home, original, updated):
     return True
 
 
-def ensure_hook(home, settings):
-    if write_settings(home, settings, with_hook(settings)):
-        print("Claude Code hook added: " + str(settings_path(home)))
+def remove_legacy_hook(home, settings):
+    if settings is not None and write_settings(home, settings, without_hook(settings)):
+        print("Removed the retired Working Backwards hook: " + str(settings_path(home)))
+
+
+def find_hook_installer(source):
+    """Locate discussion-picker-hook in the same content as the package being installed."""
+    for root in (Path(source).parent, Path(__file__).resolve().parents[2]):
+        candidate = root / HOOK_PACKAGE / "scripts" / "install.py"
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def offer_hook(source, home):
+    """Ask about discussion-picker-hook; its outcome never changes this installation."""
+    installer = find_hook_installer(source)
+    if not installer:
+        print(
+            HOOK_PACKAGE + " was not found beside this package, so its prompt hook was "
+            "not offered. Working Backwards itself is installed."
+        )
+        return
+    result = subprocess.run(
+        [sys.executable, str(installer), "offer", "--home", str(home)]
+    )
+    if result.returncode != 0:
+        print(
+            HOOK_PACKAGE + " setup did not complete (exit code "
+            + str(result.returncode) + "). Working Backwards itself is installed."
+        )
 
 
 def uninstall(home, root, state):
@@ -507,9 +523,7 @@ def uninstall(home, root, state):
         atomic_json(root / "state.json", next_state)
         remove_stage(root, stage)
         print("Removed skill: " + str(active))
-    if settings is not None:
-        if write_settings(home, settings, without_hook(settings)):
-            print("Claude Code hook removed: " + str(settings_path(home)))
+    remove_legacy_hook(home, settings)
     print("Retained versions stay in " + str(root) + " for a later switch.")
 
 
@@ -558,8 +572,9 @@ def main(argv=None):
             settings = read_settings(home)
             with source_package(args) as source:
                 version = install(home, root, state, source, targets)
-            ensure_hook(home, settings)
-            print("Working Backwards " + version + " installed for Claude Code.")
+                remove_legacy_hook(home, settings)
+                print("Working Backwards " + version + " installed for Claude Code.")
+                offer_hook(source, home)
         elif args.operation == "uninstall":
             uninstall(home, root, state)
         elif args.operation == "list":
@@ -595,7 +610,7 @@ def main(argv=None):
                         raise ValueError("No previous version for " + target)
                     selections[target] = previous
             activate(home, root, state, selections)
-            ensure_hook(home, settings)
+            remove_legacy_hook(home, settings)
         return 0
     except (OSError, ValueError, TypeError, KeyError, zipfile.BadZipFile) as error:
         print("Installation stopped: " + str(error), file=sys.stderr)

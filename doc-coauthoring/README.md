@@ -34,6 +34,8 @@ The personal installation locations are:
 - Claude Code: `~/.claude/skills/doc-coauthoring/`
 - Retained versions and installer records: `~/.doc-coauthoring/`
 
+After a Claude Code install, the installer checks for `discussion-picker-hook/` (at the repository root), the Claude Code reminder that sends engineering requests to ask-matt and asks for working-backwards, ask-matt or doc-coauthoring at each new discussion. If it is missing, the installer asks whether to install it from the same checkout or release archive (no extra download). Without a terminal it only prints a hint, and Codex installs never ask. Your answer does not change the Doc Coauthoring installation.
+
 Each tool exposes one active skill named `doc-coauthoring`; retained versions stay outside skill discovery. The installer includes the shared workflow, platform references, Codex metadata, and upstream/license material. It adjusts the installed upstream-document link without creating another editable workflow source.
 
 ### Versions, switching, and recovery
