@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0
+
+### Breaking Changes
+
+
+### Added
+
+- HackMD output rules, style guide and note validator, applied only when the user says the document goes to HackMD.
+- An existing-discussion mode that runs all three stages without adding facts, and reuse of answers handed over by working-backwards.
+- After a Claude Code install, offer discussion-picker-hook from the same checkout or release archive.
+
+### Changed
+
+- Documents follow a supplied example document, otherwise plain Markdown.
+
+### Fixed
+
+
 ## 0.2.1
 
 ### Breaking Changes
