@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 import uuid
@@ -23,6 +24,7 @@ import zipfile
 NAME = "doc-coauthoring"
 VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 TARGETS = {"codex": ".agents", "claude": ".claude"}
+HOOK_PACKAGE = "discussion-picker-hook"
 
 
 def guard(path):
@@ -96,7 +98,9 @@ def source_package(args):
         "https://codeload.github.com/ShinWeiPeng/skills/zip/refs/tags/" + tag
     )
     with tempfile.TemporaryDirectory(prefix="doc-coauthoring-download-") as temporary:
-        source = Path(temporary)
+        # Keep the repository layout so the hook installer sits beside the package.
+        source = Path(temporary) / NAME
+        hook_root = Path(temporary) / HOOK_PACKAGE
         seen = set()
         total = 0
         with zipfile.ZipFile(io.BytesIO(archive_data)) as archive:
@@ -105,23 +109,26 @@ def source_package(args):
                 if name.is_absolute() or ".." in name.parts or "\\" in info.filename:
                     raise ValueError("Unsafe release archive path.")
                 parts = name.parts
-                if len(parts) < 3 or parts[1] != NAME or info.is_dir():
+                if len(parts) < 3 or info.is_dir():
                     continue
                 relative = PurePosixPath(*parts[2:]).as_posix()
-                if relative not in {
-                    "package.json",
-                    "UPSTREAM.md",
-                    "LICENSE",
-                    "NOTICE",
-                } and not (relative.startswith("skills/" + NAME + "/")):
+                if parts[1] == HOOK_PACKAGE and relative == "scripts/install.py":
+                    base = hook_root
+                elif parts[1] == NAME and (
+                    relative in {"package.json", "UPSTREAM.md", "LICENSE", "NOTICE"}
+                    or relative.startswith("skills/" + NAME + "/")
+                ):
+                    base = source
+                else:
                     continue
+                relative = parts[1] + "/" + relative
                 if stat.S_ISLNK(info.external_attr >> 16) or relative in seen:
                     raise ValueError("Redirected or duplicate release archive entry.")
                 seen.add(relative)
                 total += info.file_size
                 if total > 8 * 1024 * 1024 or len(seen) > 1000:
                     raise ValueError("Release payload exceeds the supported size.")
-                target = source.joinpath(*parts[2:])
+                target = base.joinpath(*parts[2:])
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(archive.read(info))
         if payload(source)[0] != version:
@@ -390,6 +397,34 @@ def install(home, root, state, source, targets):
     return version
 
 
+def find_hook_installer(source):
+    """Locate discussion-picker-hook in the same content as the package being installed."""
+    for root in (Path(source).parent, Path(__file__).resolve().parents[2]):
+        candidate = root / HOOK_PACKAGE / "scripts" / "install.py"
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def offer_hook(source, home):
+    """Ask about discussion-picker-hook; its outcome never changes this installation."""
+    installer = find_hook_installer(source)
+    if not installer:
+        print(
+            HOOK_PACKAGE + " was not found beside this package, so its Claude Code "
+            "prompt hook was not offered. Doc Coauthoring itself is installed."
+        )
+        return
+    result = subprocess.run(
+        [sys.executable, str(installer), "offer", "--home", str(home)]
+    )
+    if result.returncode != 0:
+        print(
+            HOOK_PACKAGE + " setup did not complete (exit code "
+            + str(result.returncode) + "). Doc Coauthoring itself is installed."
+        )
+
+
 def parser():
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument(
@@ -443,7 +478,9 @@ def main(argv=None):
                 raise ValueError("Use switch VERSION to activate a retained version.")
             with source_package(args) as source:
                 version = install(home, root, state, source, targets)
-            print("Doc Coauthoring " + version + " installed without a plugin.")
+                print("Doc Coauthoring " + version + " installed without a plugin.")
+                if "claude" in targets:
+                    offer_hook(source, home)
         elif args.operation == "list":
             if not state["versions"]:
                 print("No installed versions.")
