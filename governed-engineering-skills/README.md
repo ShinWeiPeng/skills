@@ -73,6 +73,14 @@ claude plugin install mattpocock-skills@mattpocock --scope user
 Update later with `claude plugin marketplace update mattpocock`. Start a new
 Claude Code session afterward so the refreshed Skills are loaded.
 
+After the Claude Code plugin is installed, the launchers check for
+`discussion-picker-hook/` at the repository root, the Claude Code
+reminder that sends engineering requests to ask-matt and asks for
+working-backwards, ask-matt or doc-coauthoring at each new discussion. If it is
+missing they ask whether to install it from the same checkout (Python 3 is
+needed for that step); `-NonInteractive` / `--non-interactive` runs only print a
+hint. Installing with `claude plugin install` directly skips this check.
+
 ### Per-repository setup
 
 In Codex or Claude Code, run `/setup-matt-pocock-skills` once per repository

@@ -1,4 +1,4 @@
-"""SKILL.md contract for the working-backwards package (SPEC-0070 AC-001~003, 006, 008, 010~016)."""
+"""SKILL.md contract for the working-backwards package (SPEC-0070 AC-001~003, 006, 008, 010~016; SPEC-0071 AC-007, AC-016)."""
 
 from pathlib import Path
 import re
@@ -54,9 +54,12 @@ class WorkingBackwardsSkillTests(unittest.TestCase):
         self.assertIn("至少一題", self.body)
 
     def test_start_of_discussion_asks_which_skill(self):
-        # AC-010: always ask at the start of a new discussion.
-        self.assertIn("ask-matt 還是 working-backwards", self.body)
-        self.assertIn("新的討論", self.body)
+        # AC-010; SPEC-0071 AC-007: a three-way choice at the start of a new discussion.
+        section = self.body[self.body.find("### 1. 選技能") : self.body.find("### 2. 客戶")]
+        self.assertIn("新的討論", section)
+        for choice in ("**working-backwards**", "**ask-matt**", "**doc-coauthoring**"):
+            self.assertIn(choice, section)
+        self.assertIn("doc-coauthoring", self.frontmatter)
 
     def test_single_primary_customer(self):
         # AC-014
@@ -79,12 +82,15 @@ class WorkingBackwardsSkillTests(unittest.TestCase):
         for forbidden in ("開始執行", "TDD", "red-green"):
             self.assertNotIn(forbidden, self.body)
 
-    def test_handoff_is_a_three_way_question(self):
-        # AC-015
+    def test_handoff_lists_ask_matt_and_doc_coauthoring(self):
+        # AC-015; SPEC-0071 AC-016: four choices, never automatic, context carried over.
         section = self.body[self.body.find("### 7. 交接或結束") :]
-        for choice in ("交給 ask-matt", "先停在這裡", "繼續用 working-backwards"):
+        for choice in ("交給 ask-matt", "交給 doc-coauthoring", "先停在這裡", "繼續用 working-backwards"):
             self.assertIn(choice, section)
         self.assertIn("不自動交接", section)
+        for carried in ("讀者", "目的", "成功樣貌"):
+            self.assertIn(carried, section)
+        self.assertIn("不再重問", section)
 
     def test_can_conclude_not_to_do_it(self):
         # AC-016

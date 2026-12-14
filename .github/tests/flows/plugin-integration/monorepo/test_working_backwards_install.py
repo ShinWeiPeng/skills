@@ -1,4 +1,4 @@
-"""Direct-install contracts for working-backwards (SPEC-0070 AC-004, AC-005, AC-007, AC-009)."""
+"""Direct-install contracts for working-backwards (SPEC-0070 AC-004, AC-005, AC-009; SPEC-0071 AC-008, AC-009, AC-017)."""
 
 import contextlib
 import importlib.util
@@ -78,12 +78,11 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
     def read_settings(self):
         return json.loads(self.settings.read_text(encoding="utf-8"))
 
-    def our_hooks(self, settings):
+    def commands(self, settings):
         return [
-            hook
+            hook.get("command")
             for group in settings.get("hooks", {}).get("UserPromptSubmit", [])
             for hook in group.get("hooks", [])
-            if hook.get("command") == self.module.HOOK_COMMAND
         ]
 
     def test_installs_skill_for_claude_code_only(self):
@@ -93,22 +92,27 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
         self.assertFalse((self.home / ".agents").exists())
         self.cli("install", "--target", "codex", "--source", str(self.package), expected=2)
 
-    def test_install_twice_adds_one_hook_and_keeps_other_settings(self):
-        # AC-005
+    def test_install_writes_no_hook_and_keeps_other_settings(self):
+        # SPEC-0071 AC-008: the hook belongs to discussion-picker-hook.
         self.install()
         self.install()
-        settings = self.read_settings()
-        self.assertEqual(len(self.our_hooks(settings)), 1)
-        self.assertEqual(self.our_hooks(settings)[0], {"type": "command", "command": self.module.HOOK_COMMAND})
-        without_ours = json.loads(json.dumps(settings))
-        without_ours["hooks"]["UserPromptSubmit"] = [
-            group
-            for group in without_ours["hooks"]["UserPromptSubmit"]
-            if self.module.HOOK_COMMAND not in [h.get("command") for h in group["hooks"]]
-        ]
-        self.assertEqual(without_ours, OTHER_SETTINGS)
+        self.assertEqual(self.read_settings(), OTHER_SETTINGS)
 
-    def test_uninstall_removes_only_our_hook_and_skill(self):
+    def test_install_and_uninstall_remove_the_legacy_hook_only(self):
+        # SPEC-0071 AC-008: the 0.1.0 prompt hook is retired.
+        legacy = {"type": "command", "command": next(iter(self.module.KNOWN_HOOK_COMMANDS))}
+        for operation in ("install", "uninstall"):
+            with self.subTest(operation=operation):
+                data = json.loads(json.dumps(OTHER_SETTINGS))
+                data["hooks"]["UserPromptSubmit"].append({"hooks": [legacy]})
+                self.settings.write_text(json.dumps(data), encoding="utf-8")
+                if operation == "install":
+                    self.install()
+                else:
+                    self.cli("uninstall")
+                self.assertEqual(self.read_settings(), OTHER_SETTINGS)
+
+    def test_uninstall_removes_skill_and_keeps_settings(self):
         # AC-005, REQ-007
         self.install()
         self.cli("uninstall")
@@ -117,12 +121,10 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
         self.cli("uninstall")
         self.assertEqual(self.read_settings(), OTHER_SETTINGS)
 
-    def test_creates_settings_when_absent_and_cleans_up_empty_containers(self):
+    def test_absent_settings_stay_absent(self):
         self.settings.unlink()
         self.install()
-        self.assertEqual(len(self.our_hooks(self.read_settings())), 1)
-        self.cli("uninstall")
-        self.assertEqual(self.read_settings(), {})
+        self.assertFalse(self.settings.exists())
 
     def test_invalid_settings_stop_before_any_change(self):
         self.settings.write_text("{ not json", encoding="utf-8")
@@ -130,13 +132,57 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
         self.assertEqual(self.settings.read_text(encoding="utf-8"), "{ not json")
         self.assertFalse(self.active().exists())
 
+    def run_main(self, *args, runner=None, locate=None):
+        stdout = io.StringIO()
+        calls = []
+
+        def fake_run(argv, **kwargs):
+            calls.append(argv)
+            return subprocess.CompletedProcess(argv, runner if runner is not None else 0)
+
+        patches = [mock.patch.object(self.module.subprocess, "run", fake_run)]
+        if locate is not None:
+            patches.append(mock.patch.object(self.module, "find_hook_installer", lambda source: locate))
+        with contextlib.ExitStack() as stack:
+            for patch in patches:
+                stack.enter_context(patch)
+            stack.enter_context(contextlib.redirect_stdout(stdout))
+            code = self.module.main([*args, "--home", str(self.home)])
+        return code, stdout.getvalue(), calls
+
+    def test_install_offers_the_hook_from_the_same_content(self):
+        # SPEC-0071 AC-009, AC-017: run discussion-picker-hook beside the package.
+        shutil.copytree(ROOT / "discussion-picker-hook", self.root / "discussion-picker-hook")
+        code, _, calls = self.run_main("install", "--source", str(self.package))
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            calls,
+            [[sys.executable, str(self.root / "discussion-picker-hook/scripts/install.py"),
+              "offer", "--home", str(self.home)]],
+        )
+
+    def test_missing_or_failed_hook_setup_keeps_installation_successful(self):
+        # SPEC-0071 AC-011 superseded by AC-017: report the reason, keep the result.
+        code, output, calls = self.run_main(
+            "install", "--source", str(self.package), locate=False
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [])
+        self.assertIn("discussion-picker-hook", output)
+        self.assertTrue((self.active() / "SKILL.md").is_file())
+        shutil.copytree(ROOT / "discussion-picker-hook", self.root / "discussion-picker-hook")
+        code, output, calls = self.run_main("install", "--source", str(self.package), runner=1)
+        self.assertEqual(code, 0)
+        self.assertEqual(len(calls), 1)
+        self.assertIn("discussion-picker-hook", output)
+
     def test_locally_modified_skill_is_preserved(self):
         self.install()
         skill = self.active() / "SKILL.md"
         skill.write_text(skill.read_text(encoding="utf-8") + "\nlocal edit\n", encoding="utf-8")
         self.cli("uninstall", expected=1)
         self.assertIn("local edit", skill.read_text(encoding="utf-8"))
-        self.assertEqual(len(self.our_hooks(self.read_settings())), 1)
+        self.assertEqual(self.read_settings(), OTHER_SETTINGS)
 
     def test_switch_and_rollback_between_versions(self):
         self.install()
@@ -154,31 +200,7 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
         self.cli("rollback")
         self.assertEqual((self.active() / "SKILL.md").read_bytes(), original)
         self.assertIn(first, self.cli("list").stdout)
-        self.assertEqual(len(self.our_hooks(self.read_settings())), 1)
-
-    def test_hook_command_is_portable_ascii(self):
-        # AC-007, REQ-009: same ASCII output in sh and Windows PowerShell.
-        command = self.module.HOOK_COMMAND
-        self.assertTrue(command.isascii())
-        self.assertTrue(command.startswith("echo '") and command.endswith("'"))
-        self.assertEqual(command.count("'"), 2)
-        for phrase in ("working-backwards", "mattpocock-skills:ask-matt", "new discussion"):
-            self.assertIn(phrase, command)
-        expected = command[len("echo '") : -1]
-        shells = {
-            "sh": ["sh", "-c", command],
-            "powershell": ["powershell", "-NoProfile", "-NonInteractive", "-Command", command],
-        }
-        ran = 0
-        for name, argv in shells.items():
-            if shutil.which(argv[0]) is None:
-                continue
-            result = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8")
-            self.assertEqual(result.returncode, 0, name + ": " + result.stderr)
-            self.assertEqual(result.stdout.strip(), expected, name)
-            ran += 1
-        if ran < 2:
-            self.skipTest("both sh and powershell are required for the full AC-007 check")
+        self.assertEqual(self.read_settings(), OTHER_SETTINGS)
 
     def test_installs_from_release_tag(self):
         # AC-009: tag download, simulated with a local archive.
@@ -189,6 +211,11 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
                 if path.is_file():
                     name = "skills-working-backwards-" + version + "/working-backwards/"
                     bundle.writestr(name + path.relative_to(self.package).as_posix(), path.read_bytes())
+            picker = ROOT / "discussion-picker-hook"
+            for path in sorted(picker.rglob("*")):
+                if path.is_file() and "__pycache__" not in path.parts:
+                    name = "skills-working-backwards-" + version + "/discussion-picker-hook/"
+                    bundle.writestr(name + path.relative_to(picker).as_posix(), path.read_bytes())
         record = json.dumps({"artifact": {"version": version}}).encode()
         requested = []
 
@@ -197,10 +224,21 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
             return record if url.endswith("publication-record.json") else archive.getvalue()
 
         stdout = io.StringIO()
+        offered = []
+
+        def fake_run(argv, **kwargs):
+            offered.append(Path(argv[1]).is_file())
+            return subprocess.CompletedProcess(argv, 0)
+
         # An explicit --version always downloads, even when run from a checkout.
-        with mock.patch.object(self.module, "download", fake_download), contextlib.redirect_stdout(stdout):
+        with mock.patch.object(self.module, "download", fake_download), mock.patch.object(
+            self.module.subprocess, "run", fake_run
+        ), contextlib.redirect_stdout(stdout):
             code = self.module.main(["install", "--version", "latest", "--home", str(self.home)])
         self.assertEqual(code, 0)
+        # SPEC-0071 AC-017: the hook installer comes from the same archive, no third download.
+        self.assertEqual(offered, [True])
+        self.assertEqual(len(requested), 2)
         self.assertTrue(any("working-backwards-release/publication-record.json" in u for u in requested))
         self.assertTrue(any("refs/tags/working-backwards%40" + version in u for u in requested))
         self.assertTrue((self.active() / "SKILL.md").is_file())

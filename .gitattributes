@@ -7,4 +7,4 @@ governed-engineering-skills/plugins/governed-engineering-skills/** text=auto eol
 .github/scripts/** text=auto eol=lf
 doc-coauthoring/** text=auto eol=lf
 
-hackmd-note-writer/** text=auto eol=lf
+discussion-picker-hook/** text=auto eol=lf

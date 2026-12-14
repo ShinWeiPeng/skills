@@ -1,6 +1,6 @@
 ---
 name: working-backwards
-description: 用 Amazon 的 Working Backwards（逆向工作法）引導討論：先寫新聞稿（客戶、標題、痛點），再問 FAQ，最後才往回推出計畫，全程一次只問一題並記錄在同一份 SPEC。每次新的討論開始時先問使用者要用 ask-matt 還是 working-backwards；使用者選 working-backwards 時使用本技能。適用於產品、策略、決策、提案、學習與不熟悉專案的探索；簡短的事實問答不適用。需要已安裝 mattpocock-skills。
+description: 用 Amazon 的 Working Backwards（逆向工作法）引導討論：先寫新聞稿（客戶、標題、痛點），再問 FAQ，最後才往回推出計畫，全程一次只問一題並記錄在同一份 SPEC。每次新的討論開始時先問使用者要用 working-backwards、ask-matt 還是 doc-coauthoring；使用者選 working-backwards 時使用本技能。適用於產品、策略、決策、提案、學習與不熟悉專案的探索；簡短的事實問答不適用。需要已安裝 mattpocock-skills。
 ---
 
 # Working Backwards 討論流程
@@ -33,12 +33,13 @@ description: 用 Amazon 的 Working Backwards（逆向工作法）引導討論�
 
 ### 1. 選技能
 
-新的討論開始時（新 session 的第一則訊息，或使用者換了新主題），先問使用者：這次要用 ask-matt 還是 working-backwards？
+新的討論開始時（新 session 的第一則訊息，或使用者換了新主題），先問使用者：這次要用 working-backwards、ask-matt 還是 doc-coauthoring？
 
 1. **working-backwards**：先釐清為誰做、成功長什麼樣子，再往回推要不要做、怎麼做。
 2. **ask-matt**：直接當成工程變更，從規格與實作細節開始。
+3. **doc-coauthoring**：直接開始寫一份給讀者看的文件。
 
-選 ask-matt 時，交給 `mattpocock-skills:ask-matt`，本技能結束。選 working-backwards 時，建立 SPEC 並記下題目，繼續下一步。
+選 ask-matt 時，交給 `mattpocock-skills:ask-matt`；選 doc-coauthoring 時，交給 `doc-coauthoring`；兩者都讓本技能結束。選 working-backwards 時，建立 SPEC 並記下題目，繼續下一步。
 
 ### 2. 客戶
 
@@ -70,12 +71,13 @@ description: 用 Amazon 的 Working Backwards（逆向工作法）引導討論�
 
 ### 7. 交接或結束
 
-計畫出現會改到程式碼或 repo 的步驟時，問使用者，不自動交接：
+計畫出現會改到程式碼或 repo 的步驟，或需要寫一份文件時，問使用者，不自動交接：
 
 1. **交給 ask-matt**：交給 `mattpocock-skills:ask-matt`，沿用同一份 SPEC，從工程細節繼續。
-2. **先停在這裡**：SPEC 維持 working，當作待辦。
-3. **繼續用 working-backwards 討論**：還有想問的 FAQ。
+2. **交給 doc-coauthoring 寫成文件**：交給 `doc-coauthoring`，並把已經談過的讀者（主要客戶）、目的（標題）與成功樣貌一起帶過去，doc-coauthoring 不再重問這些。
+3. **先停在這裡**：SPEC 維持 working，當作待辦。
+4. **繼續用 working-backwards 討論**：還有想問的 FAQ。
 
-計畫不需要改程式碼或 repo 時，請使用者確認結論，再用 spec-governance 把 SPEC 定稿。
+計畫不需要改程式碼或 repo、也不需要寫文件時，請使用者確認結論，再用 spec-governance 把 SPEC 定稿。
 
 討論的結論是不做時，請使用者確認後把 SPEC 定稿，在 Solution 寫明「決定不做」與理由，沒有實作範圍。使用者選擇先停在這裡時，SPEC 維持 working。

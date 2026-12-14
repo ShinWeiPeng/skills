@@ -201,6 +201,36 @@ function Install-Claude {
     Write-Host "READY: $claudePlugin is installed from $claudeMarketplace. Start a new Claude Code session."
 }
 
+function Invoke-DiscussionPickerHook {
+    # The hook installer ships in the same cloned repository; nothing is downloaded.
+    $hookPackage = 'discussion-picker-hook'
+    $hookInstaller = Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) "$hookPackage\scripts\install.py"
+    if (-not (Test-Path -LiteralPath $hookInstaller -PathType Leaf)) {
+        Write-Host "$hookPackage was not found in this repository, so its Claude Code prompt hook was not offered."
+        return
+    }
+    $python = $null
+    $pythonArguments = @()
+    foreach ($candidate in @(@('py.exe','-3'), @('python.exe'), @('python3.exe'))) {
+        $command = Get-Command $candidate[0] -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($command) {
+            $python = $command.Source
+            $pythonArguments = @($candidate | Select-Object -Skip 1)
+            break
+        }
+    }
+    if (-not $python) {
+        Write-Host "Python 3 was not found, so $hookPackage was not offered. Install it later with: python $hookInstaller install"
+        return
+    }
+    $offerArguments = @($pythonArguments) + @($hookInstaller, 'offer')
+    if ($NonInteractive) { $offerArguments += '--non-interactive' }
+    & $python @offerArguments
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "$hookPackage setup did not complete (exit code $LASTEXITCODE). The Claude Code plugin itself is installed."
+    }
+}
+
 try {
     $selectedTarget = Select-InstallTarget $Target
     $installCodex = $selectedTarget -in @('codex','both')
@@ -212,7 +242,7 @@ try {
         try { Install-Codex } catch { $failures += "Codex: $($_.Exception.Message)" }
     }
     if ($installClaude) {
-        try { Install-Claude } catch { $failures += "Claude Code: $($_.Exception.Message)" }
+        try { Install-Claude; Invoke-DiscussionPickerHook } catch { $failures += "Claude Code: $($_.Exception.Message)" }
     }
     if ($failures.Count -gt 0) { throw ($failures -join [Environment]::NewLine) }
     exit 0

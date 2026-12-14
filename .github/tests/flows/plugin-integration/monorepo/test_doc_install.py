@@ -341,12 +341,15 @@ class DirectInstallTests(unittest.TestCase):
             if path.is_file()
         }
 
-    def module(self):
+    def module(self, offer=False):
         spec = importlib.util.spec_from_file_location(
             "direct_install_under_test", INSTALLER
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        if not offer:
+            # A terminal running the suite must never see the hook question.
+            module.offer_hook = lambda source, home: None
         return module
 
     def test_committed_activation_reports_success_when_backup_cleanup_is_locked(self):
@@ -632,6 +635,64 @@ class DirectInstallTests(unittest.TestCase):
                 (active / "references" / name).read_bytes(),
                 (self.package / name).read_bytes(),
             )
+
+    def offer_calls(self, *args, archive=None):
+        module = self.module(offer=True)
+        calls = []
+
+        def fake_run(argv, **kwargs):
+            calls.append((argv, Path(argv[1]).is_file()))
+            return subprocess.CompletedProcess(argv, 0)
+
+        def urlopen(request, **kwargs):
+            if "publication-record.json" in request.full_url:
+                return io.BytesIO(
+                    json.dumps({"artifact": {"version": self.initial_version}}).encode()
+                )
+            return io.BytesIO(archive)
+
+        stdout = io.StringIO()
+        with mock.patch.object(module.subprocess, "run", fake_run), mock.patch(
+            "urllib.request.urlopen", urlopen
+        ), contextlib.redirect_stdout(stdout):
+            code = module.main([*args, "--home", str(self.home)])
+        self.assertEqual(code, 0, stdout.getvalue())
+        return calls
+
+    def test_claude_install_offers_discussion_picker_hook(self):
+        # SPEC-0071 AC-009, AC-017: offer the hook from the same content after a Claude install.
+        shutil.copytree(ROOT / "discussion-picker-hook", self.root / "discussion-picker-hook")
+        calls = self.offer_calls("install", "--target", "claude", "--source", str(self.package))
+        self.assertEqual(
+            [argv for argv, _ in calls],
+            [[sys.executable, str(self.root / "discussion-picker-hook/scripts/install.py"),
+              "offer", "--home", str(self.home)]],
+        )
+        self.assertFalse((self.home / ".claude/settings.json").exists())
+
+    def test_codex_install_does_not_offer_the_hook(self):
+        # SPEC-0071 AC-012: Codex is not supported.
+        self.assertEqual(
+            self.offer_calls("install", "--target", "codex", "--source", str(self.package)), []
+        )
+
+    def test_downloaded_release_offers_the_hook_from_the_same_archive(self):
+        # SPEC-0071 AC-017: no separate hook download.
+        picker = ROOT / "discussion-picker-hook"
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as archive:
+            for base, name in ((self.package, "doc-coauthoring"), (picker, "discussion-picker-hook")):
+                for path in base.rglob("*"):
+                    if path.is_file() and "__pycache__" not in path.parts:
+                        archive.writestr(
+                            "release/" + name + "/" + path.relative_to(base).as_posix(),
+                            path.read_bytes(),
+                        )
+        calls = self.offer_calls(
+            "install", "--version", "latest", "--target", "claude", archive=data.getvalue()
+        )
+        self.assertEqual([present for _, present in calls], [True])
+        self.assertEqual(calls[0][0][2:], ["offer", "--home", str(self.home)])
 
 
 if __name__ == "__main__":

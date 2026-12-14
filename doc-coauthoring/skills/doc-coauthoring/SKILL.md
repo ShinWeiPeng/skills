@@ -14,6 +14,20 @@ For engineering changes, the repository's engineering router remains responsible
 
 This skill provides a structured workflow for guiding users through collaborative document creation. Act as an active guide, walking users through three stages: Context Gathering, Refinement & Structure, and Reader Testing.
 
+## Output Format
+
+- When the user supplies an example document, follow its format.
+- Without an example document, write plain Markdown.
+- Add HackMD-only syntax (`[TOC]`, `###### tags:` and the delivery rules in [references/hackmd-output.md](references/hackmd-output.md)) only when the user says the document will be pasted into HackMD.
+
+## Handoff from working-backwards
+
+When working-backwards hands a discussion over, it already settled the primary reader (customer), the purpose (headline) and what success looks like, recorded in its SPEC. Reuse those answers in Stage 1 and do not ask them again; ask only the remaining initial questions.
+
+## Organizing an Existing Discussion
+
+When the user asks to organize an earlier discussion or turn it into notes, still run all three stages, using the discussion as the source. Follow [references/existing-discussion.md](references/existing-discussion.md).
+
 ## When to Offer This Workflow
 
 **Trigger conditions:**

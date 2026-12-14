@@ -1,0 +1,12 @@
+{
+  "bump": "minor",
+  "changesets": [
+    "discussion-picker-hook-offer"
+  ],
+  "summary": {
+    "Added": [
+      "After the Claude Code plugin install, the launchers offer discussion-picker-hook from the same checkout; non-interactive runs only print a hint."
+    ],
+    "Changed": []
+  }
+}

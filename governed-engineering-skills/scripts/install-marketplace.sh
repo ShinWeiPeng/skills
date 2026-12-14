@@ -197,6 +197,32 @@ install_claude() (
   log "READY: $CLAUDE_PLUGIN is installed from $CLAUDE_MARKETPLACE. Start a new Claude Code session."
 )
 
+offer_discussion_picker_hook() {
+  # The hook installer ships in the same cloned repository; nothing is downloaded.
+  hook_package=discussion-picker-hook
+  script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+  hook_installer=$(dirname -- "$(dirname -- "$script_dir")")/$hook_package/scripts/install.py
+  if [ ! -f "$hook_installer" ]; then
+    log "$hook_package was not found in this repository, so its Claude Code prompt hook was not offered."
+    return 0
+  fi
+  python_command=
+  for candidate in python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1; then python_command=$candidate; break; fi
+  done
+  if [ -z "$python_command" ]; then
+    log "Python 3 was not found, so $hook_package was not offered. Install it later with: python3 $hook_installer install"
+    return 0
+  fi
+  if [ "$NON_INTERACTIVE" -eq 1 ]; then
+    "$python_command" "$hook_installer" offer --non-interactive
+  else
+    "$python_command" "$hook_installer" offer
+  fi
+  [ "$?" -eq 0 ] || log "$hook_package setup did not complete. The Claude Code plugin itself is installed."
+  return 0
+}
+
 # Call each target as a plain command: a `||` context would disable `set -e` inside it.
 STATUS=0
 set +e
@@ -206,6 +232,10 @@ if [ "$INSTALL_CODEX" -eq 1 ]; then
 fi
 if [ "$INSTALL_CLAUDE" -eq 1 ]; then
   install_claude
-  [ "$?" -eq 0 ] || { STATUS=1; log "ERROR: Claude Code installation failed." >&2; }
+  if [ "$?" -eq 0 ]; then
+    offer_discussion_picker_hook
+  else
+    STATUS=1; log "ERROR: Claude Code installation failed." >&2
+  fi
 fi
 exit "$STATUS"

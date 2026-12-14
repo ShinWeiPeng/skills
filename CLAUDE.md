@@ -2,7 +2,8 @@
 
 - `governed-engineering-skills/` owns the existing engineering package, canonical promoted Skill sources, installers, assembly, version metadata and tests. Read its `AGENTS.md` and `CLAUDE.md` before changing it.
 - `doc-coauthoring/` owns the standalone dual-platform documentation package when present.
-- `working-backwards/` owns the standalone Claude Code Working Backwards discussion package (skill, installer that manages one `UserPromptSubmit` hook, release flow without marketplace).
+- `working-backwards/` owns the standalone Claude Code Working Backwards discussion package (skill, installer, release flow without marketplace).
+- `discussion-picker-hook/` owns the single Claude Code `UserPromptSubmit` reminder hook; the working-backwards, doc-coauthoring and governed-engineering-skills installers offer it from the same content and never write their own hook.
 - Root `.github/`, `release-packages.json`, marketplace catalogs, architecture, .github/validation and canonical specifications coordinate packages. Do not create nested Git repositories or duplicate editable Skill trees.
 - Each package has its own changesets, changelog, Version PR branch, immutable version tags and generated consumer branch. A version operation stages only its declared package root.
 - Engineering installers, assembly and validation entrypoints live only inside `governed-engineering-skills/`; legacy root aliases have been removed.

@@ -1,0 +1,6 @@
+{
+  "name": "discussion-picker-hook",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claude Code prompt hook: ask-matt for engineering requests and a working-backwards / ask-matt / doc-coauthoring choice at each new discussion."
+}
