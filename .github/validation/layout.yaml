@@ -720,6 +720,36 @@ entries:
   - specs/SPEC-0068-governed-engineering-claude-code-support.md
   role: specification
   provenance: Canonical specification for Claude Code support in governed-engineering-skills.
+- include:
+  - specs/SPEC-0070-working-backwards-guidance-skill.md
+  role: specification
+  provenance: Canonical specification for the standalone working-backwards package.
+- include:
+  - working-backwards/README.md
+  - working-backwards/LICENSE
+  - working-backwards/AGENTS.md
+  - working-backwards/CLAUDE.md
+  - working-backwards/CHANGELOG.md
+  - working-backwards/skills/**/*.md
+  role: documentation
+- include:
+  - working-backwards/package.json
+  - working-backwards/Install Working Backwards.desktop
+  - working-backwards/.changeset/**
+  role: metadata
+- include:
+  - working-backwards/Install Working Backwards.cmd
+  - working-backwards/Install Working Backwards.sh
+  - working-backwards/scripts/**
+  - working-backwards/requirements-release.txt
+  - .github/workflows/working-backwards.yml
+  role: tooling
+  exclude:
+  - '**/__pycache__/**'
+- include:
+  - working-backwards/dist/**
+  role: build-output
+  provenance: Generated working-backwards package and direct-install publication.
 required_analyzers:
 - python
 external_modules:
