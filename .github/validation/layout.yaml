@@ -846,6 +846,11 @@ dynamic_dependencies:
     targets:
     - hackmd-note-writer/scripts/install.py
     rationale: Public HackMD installer CLI contracts load its production installer only to inject external filesystem and download failures.
+  .github/tests/flows/plugin-integration/monorepo/test_working_backwards_install.py:
+    sha256: 8ad94f88b64d51640e52656e0a1fc9358a4eb79ecce5474bc282fe24aca60e56
+    targets:
+    - working-backwards/scripts/install.py
+    rationale: Public working-backwards installer contracts load its production installer only to read the hook command and inject a simulated release download.
 
 test_roots:
 - .github/tests
