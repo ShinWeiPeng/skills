@@ -227,7 +227,12 @@ def validate(repo_root: Path) -> list[str]:
             claude["marketplace"] != "mattpocock"
             or claude["plugin"] != "mattpocock-skills"
             or claude["source"] != "ShinWeiPeng/skills"
-            or claude["automatic_cli_install"] is not False
+            or claude["automatic_cli_install"] is not True
+            or claude["installer_scripts"]
+            != {
+                "linux": "https://claude.ai/install.sh",
+                "windows": "https://claude.ai/install.ps1",
+            }
         ):
             errors.append("installer provider Claude Code identity is invalid")
         if set(providers["platforms"]) != {"windows", "debian", "fedora"}:

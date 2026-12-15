@@ -1,0 +1,17 @@
+{
+  "bump": "minor",
+  "changesets": [
+    "claude-cli-auto-install"
+  ],
+  "summary": {
+    "Added": [
+      "The Windows and Linux installers install a missing Claude Code CLI with Anthropic's official native installer, then install the Plugin in the same run."
+    ],
+    "Changed": [
+      "The installer target menu reads \"Claude Code + CLI\", and an already installed discussion-picker-hook is reported after a Claude Code install instead of being checked silently."
+    ],
+    "Fixed": [
+      "The Linux desktop entry loads in desktop environments that follow the Desktop Entry escaping rules, not only in Thunar; it now needs python3."
+    ]
+  }
+}
