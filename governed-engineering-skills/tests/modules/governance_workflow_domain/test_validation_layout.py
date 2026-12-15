@@ -39,7 +39,8 @@ class LayoutTests(unittest.TestCase):
     def write(self, path, content=""):
         file = self.root / path
         file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text(content, encoding="utf-8")
+        # Write raw bytes so Windows newline translation cannot change sizes.
+        file.write_bytes(content.encode("utf-8"))
 
     def assess(self):
         self.write("validation/layout.yaml", yaml.safe_dump(self.policy))

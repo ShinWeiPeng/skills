@@ -83,6 +83,7 @@ jobs:
         run: python -m unittest discover -s tests/modules/governance_workflow_domain/architecture -p "test_*.py" -v
 
       - name: Run test layout and immutable evidence contracts
+        shell: bash
         run: |
           python -m unittest discover -s tests/modules/governance_workflow_domain -p "test_*.py" -v
           python -m unittest discover -s tests/modules/verification_ladder_domain -p "test_*.py" -v

@@ -15,17 +15,31 @@ from contextvars import ContextVar
 MAX_BYTES = 5_000_000
 
 
+def _relative_to_root(path, root):
+    """Relate path to root as resolved or as the caller spelled it.
+
+    A Windows 8.3 short name (or another alias) for the same root must not make
+    a path inside the project look outside it; links are still not followed.
+    """
+    path = Path(path)
+    for base in (Path(root).resolve(), Path(root).absolute()):
+        try:
+            return path.relative_to(base)
+        except ValueError:
+            continue
+    raise ValueError("path is outside project")
+
+
 def safe_path(root, value):
+    original_root = root
     root = Path(root).resolve()
     candidate = Path(value)
     if not candidate.is_absolute():
         candidate = root / candidate
     if ".." in candidate.parts:
         raise ValueError("path traversal is forbidden")
-    try:
-        relative = candidate.relative_to(root)
-    except ValueError as exc:
-        raise ValueError("path is outside project") from exc
+    relative = _relative_to_root(candidate, original_root)
+    candidate = root / relative
     current = root
     for part in relative.parts:
         current = current / part
@@ -53,7 +67,7 @@ def sha256(path):
 def read_json(path, *, root=None):
     path = Path(path)
     label = (
-        path.relative_to(Path(root).resolve()).as_posix()
+        _relative_to_root(path, root).as_posix()
         if root is not None
         else path.name
     )
@@ -196,7 +210,7 @@ def allocate_run(root, kind, run_id=None, metadata=None):
 
 def _identity(root, path):
     path = safe_path(root, path)
-    parts = path.relative_to(Path(root).resolve()).parts
+    parts = _relative_to_root(path, root).parts
     if (
         len(parts) != 3
         or parts[0] != "artifacts"

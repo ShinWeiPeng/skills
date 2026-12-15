@@ -35,6 +35,49 @@ class RunStorageTests(unittest.TestCase):
             },
         )
 
+    def alias_root(self):
+        """Return another spelling of self.root: an 8.3 short name on Windows,
+        a symlinked directory elsewhere."""
+        if sys.platform == "win32":
+            import ctypes
+
+            buffer = ctypes.create_unicode_buffer(32768)
+            length = ctypes.windll.kernel32.GetShortPathNameW(
+                str(self.root.resolve()), buffer, len(buffer)
+            )
+            alias = Path(buffer.value) if length else self.root.resolve()
+            if str(alias) == str(self.root.resolve()):
+                self.skipTest("8.3 short names are disabled on this volume")
+            return alias
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        alias = Path(holder.name) / "alias"
+        alias.symlink_to(self.root.resolve(), target_is_directory=True)
+        return alias
+
+    def test_aliased_project_root_accepts_paths_inside_it(self):
+        import project_validation
+        from run_storage import read_json, safe_path
+
+        alias = self.alias_root()
+        (self.root / "input.json").write_text('{"value": 1}', encoding="utf-8")
+        self.assertEqual(read_json(alias / "input.json", root=alias), {"value": 1})
+        self.assertEqual(
+            safe_path(alias, alias / "input.json").name, "input.json"
+        )
+        self.assertEqual(
+            project_validation.read_document(alias, "input.json", {}), {"value": 1}
+        )
+        with tempfile.TemporaryDirectory() as outside:
+            with self.assertRaisesRegex(ValueError, "outside project"):
+                safe_path(alias, Path(outside) / "input.json")
+            with self.assertRaises(ValueError):
+                read_json(Path(outside) / "input.json", root=alias)
+        with self.assertRaisesRegex(ValueError, "traversal"):
+            safe_path(alias, "../input.json")
+        with self.assertRaises(ValueError):
+            project_validation.read_document(alias, "../input.json", {})
+
     def test_operation_lock_covers_terminal_publication(self):
         from unittest.mock import patch
         import run_storage

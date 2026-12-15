@@ -326,6 +326,86 @@ def fail_row(root, row):
 
 
 class ProjectValidationTests(unittest.TestCase):
+    def test_spec_identity_ignores_ctime_only_where_it_is_unstable(self):
+        from types import SimpleNamespace
+
+        def info(**changes):
+            fields = {
+                "st_dev": 1,
+                "st_ino": 2,
+                "st_size": 3,
+                "st_mtime_ns": 4,
+                "st_ctime_ns": 5,
+            }
+            fields.update(changes)
+            return SimpleNamespace(**fields)
+
+        base = info()
+        self.assertEqual(
+            validation._spec_identity(base, ctime_stable=False),
+            validation._spec_identity(info(st_ctime_ns=6), ctime_stable=False),
+        )
+        self.assertNotEqual(
+            validation._spec_identity(base, ctime_stable=True),
+            validation._spec_identity(info(st_ctime_ns=6), ctime_stable=True),
+        )
+        for field in ("st_dev", "st_ino", "st_size", "st_mtime_ns"):
+            for ctime_stable in (False, True):
+                with self.subTest(field=field, ctime_stable=ctime_stable):
+                    self.assertNotEqual(
+                        validation._spec_identity(base, ctime_stable=ctime_stable),
+                        validation._spec_identity(
+                            info(**{field: 99}), ctime_stable=ctime_stable
+                        ),
+                    )
+        self.assertEqual(validation._CTIME_STABLE, sys.platform != "win32")
+
+    def test_unchanged_spec_with_lagging_ctime_reads_on_windows(self):
+        from types import SimpleNamespace
+        from unittest import mock
+
+        real_fstat = validation.os.fstat
+
+        def lagging(**changes):
+            def fstat(descriptor):
+                actual = real_fstat(descriptor)
+                fields = {
+                    name: getattr(actual, name)
+                    for name in (
+                        "st_mode",
+                        "st_dev",
+                        "st_ino",
+                        "st_size",
+                        "st_mtime_ns",
+                        "st_ctime_ns",
+                    )
+                }
+                fields["st_ctime_ns"] += 1_000_000
+                fields.update(changes)
+                return SimpleNamespace(**fields)
+
+            return fstat
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "SPEC-0001-sensor.md"
+            path.write_bytes(b"# Sensor\n\nBody\n")
+            with mock.patch.object(validation, "_CTIME_STABLE", False):
+                with mock.patch.object(validation.os, "fstat", lagging()):
+                    body, digest = validation._read_spec(path)
+                self.assertIn("Body", body)
+                self.assertEqual(
+                    hashlib.sha256(path.read_bytes()).hexdigest(), digest
+                )
+                with mock.patch.object(
+                    validation.os, "fstat", lagging(st_mtime_ns=1)
+                ):
+                    with self.assertRaisesRegex(ValueError, "SPEC changed"):
+                        validation._read_spec(path)
+            with mock.patch.object(validation, "_CTIME_STABLE", True):
+                with mock.patch.object(validation.os, "fstat", lagging()):
+                    with self.assertRaisesRegex(ValueError, "SPEC changed"):
+                        validation._read_spec(path)
+
     def test_spec_body_size_and_audit_delimiter_boundaries(self):
         marker = (
             "\n<!-- spec-audit:start -->\n```jsonl\n{}\n```\n<!-- spec-audit:end -->\n"
