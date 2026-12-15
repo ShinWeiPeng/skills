@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
-  "current_version": "0.24.0",
-  "previous_version": "0.23.3",
-  "bump": "minor",
-  "production_fingerprint": "sha256:3c162abfafd3bed40be2642e5252b06652b6cda661b183e4ae9b78cc77c2b268",
+  "current_version": "0.25.1",
+  "previous_version": "0.25.0",
+  "bump": "patch",
+  "production_fingerprint": "sha256:16f7e17ff831e3d36ccd47db6bfe3d715991104b8f2d57a49a32e6e5b20903db",
   "applied_changesets": [
-    "claude-code-support"
+    "windows-spec-read-identity"
   ]
 }

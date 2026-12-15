@@ -1,5 +1,17 @@
 # Governed Engineering Skills
 
+## 0.25.1
+
+### Fixed
+
+- Windows project validation no longer reports an unchanged SPEC as changed while opening, and aliased (8.3 short name) project roots are accepted.
+
+## 0.25.0
+
+### Added
+
+- After the Claude Code plugin install, the launchers offer discussion-picker-hook from the same checkout; non-interactive runs only print a hint.
+
 ## 0.24.0
 
 ### Added

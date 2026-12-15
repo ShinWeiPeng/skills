@@ -1,5 +1,5 @@
 {
-  "content_fingerprint": "sha256:14fde1a3e4deaabbe51852c34e757f9417854c2f452e8ffb4d36598ce9bddd66",
+  "content_fingerprint": "sha256:77354b5066341219dc0d99cd19e77485ba93abd8e7acd6af81c081000f37aef2",
   "files": [
     {
       "path": ".changeset/applied/0.10.0/formatter-governance.md",
@@ -110,6 +110,16 @@
       "path": ".changeset/applied/0.23.3/streaming-spec-input.md",
       "sha256": "ca8f7cdbea313549e8551824fb6a352083b0500794179ac1bcb62f90fd7328c9",
       "size": 334
+    },
+    {
+      "path": ".changeset/applied/0.24.0/claude-code-support.md",
+      "sha256": "a663d5abad8bdd507f70f068e8ee8c9957b592ed7e2f7a095566166dded79057",
+      "size": 977
+    },
+    {
+      "path": ".changeset/applied/0.25.0/discussion-picker-hook-offer.md",
+      "sha256": "0ac907f8ceb13144b7b414bcfc69989f654342a6fee3efeb8f5493ac620ca5e0",
+      "size": 437
     },
     {
       "path": ".changeset/applied/0.3.0/explicit-prerelease-group.md",
@@ -242,23 +252,23 @@
       "size": 190
     },
     {
-      "path": ".changeset/claude-code-support.md",
-      "sha256": "a663d5abad8bdd507f70f068e8ee8c9957b592ed7e2f7a095566166dded79057",
-      "size": 977
-    },
-    {
       "path": ".changeset/config.json",
       "sha256": "5bd71de4057916664ead40f77614bf86624e5b463469ab72276d103bd21b8192",
       "size": 343
     },
     {
       "path": ".changeset/release-state.json",
-      "sha256": "180a80d0f297cf9fbadbd95a9d5dee244ff2a3f3188a4ab1b8e4bb33cd5c45b2",
-      "size": 272
+      "sha256": "2b7e9586604c05ee1ed4e835b45c122a7852784c4f43e86ec3b3db98981e342a",
+      "size": 279
+    },
+    {
+      "path": ".changeset/windows-spec-read-identity.md",
+      "sha256": "b92aba8f374330a19a4c211c8b7eaf5127d6a856ce9b2f0c8eec95344311d3b0",
+      "size": 461
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "9f23fbd6fef952d7c3c033308b081b0f1aaca7d4ff2f2546eb9f5980dda0967c",
+      "sha256": "be2f9919ce98bd1a2efca5cfca7233f0040514a0cc06551ecc9aff79ac45c2de",
       "size": 3089
     },
     {
@@ -268,8 +278,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "32fda05f4f8badb7f1cc6ff10c1f0315be419e0b9acb1551dabaed9ecabce12b",
-      "size": 14915
+      "sha256": "4e8f69b21d6c9f738b65dfba84cd9f9e19ec98ffba4c09f67a93768777476eb0",
+      "size": 15256
     },
     {
       "path": "docs/versioning.md",
@@ -278,7 +288,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "70c35cb8fea31a3031210d89f260594b3e71592f221d81290c8aa96d5e461aa2",
+      "sha256": "880a4f08e6220c3f25642ed788956db8b6b000793ff39e471dd9f60f3afd3a3e",
       "size": 402
     },
     {
@@ -878,8 +888,8 @@
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/run_storage.py",
-      "sha256": "1836b3452aebdf72dd252b9ed0e3be68ec2052bc96cdffd84e3d7d5852a388a7",
-      "size": 15323
+      "sha256": "25bd50e1ae3eff1af4c077476a0a18b7dff93b9e64f6200b83f8ca2052018ba4",
+      "size": 15781
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/schema_description.py",
@@ -1443,8 +1453,8 @@
     },
     {
       "path": "skills/validate-on-device/tools/architecture/run_storage.py",
-      "sha256": "1836b3452aebdf72dd252b9ed0e3be68ec2052bc96cdffd84e3d7d5852a388a7",
-      "size": 15323
+      "sha256": "25bd50e1ae3eff1af4c077476a0a18b7dff93b9e64f6200b83f8ca2052018ba4",
+      "size": 15781
     },
     {
       "path": "skills/validate-on-device/tools/architecture/schema_description.py",
@@ -1513,13 +1523,13 @@
     },
     {
       "path": "skills/verification-ladder/scripts/project_validation.py",
-      "sha256": "5e955d0b09b2d4b43b59d9fa0546d3123b10b1030e3fe53d3b46591a9c438322",
-      "size": 42398
+      "sha256": "f93ff0d10755f272228e6636a78b4b4549112f0078a1adba2d272a02bcc44d1c",
+      "size": 42701
     },
     {
       "path": "skills/verification-ladder/scripts/run_storage.py",
-      "sha256": "1836b3452aebdf72dd252b9ed0e3be68ec2052bc96cdffd84e3d7d5852a388a7",
-      "size": 15323
+      "sha256": "25bd50e1ae3eff1af4c077476a0a18b7dff93b9e64f6200b83f8ca2052018ba4",
+      "size": 15781
     },
     {
       "path": "skills/verification-ladder/scripts/verification_ladder.py",
@@ -1579,5 +1589,5 @@
   ],
   "plugin_name": "governed-engineering-skills",
   "schema_version": "1.0.0",
-  "version": "0.24.0"
+  "version": "0.25.1"
 }
