@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
-  "current_version": "0.25.0",
-  "previous_version": "0.24.0",
-  "bump": "minor",
-  "production_fingerprint": "sha256:a1c88c6be9078940add055938496b52164b7fdb4c769622ae10302a1642e4a94",
+  "current_version": "0.25.1",
+  "previous_version": "0.25.0",
+  "bump": "patch",
+  "production_fingerprint": "sha256:941adb5642904f0ef460bfe96dea81c1248e9148c1f425d0b33b261a0e75bb38",
   "applied_changesets": [
-    "discussion-picker-hook-offer"
+    "windows-spec-read-identity"
   ]
 }
