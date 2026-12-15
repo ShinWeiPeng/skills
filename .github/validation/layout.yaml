@@ -738,6 +738,10 @@ entries:
   role: specification
   provenance: Canonical specification for discussion-picker-hook, the doc-coauthoring HackMD merge and the hackmd-note-writer retirement.
 - include:
+  - specs/SPEC-0072-windows-spec-read-identity.md
+  role: specification
+  provenance: Canonical specification for the Windows SPEC read identity, aliased project roots and unmasked Windows CI steps.
+- include:
   - discussion-picker-hook/README.md
   role: documentation
 - include:
@@ -830,7 +834,7 @@ dynamic_dependencies:
     - doc-coauthoring/scripts/install.py
     rationale: Public installer CLI contracts load the complete installer module to inject external filesystem and download failures.
   governed-engineering-skills/tests/modules/verification_ladder_domain/ladder/test_project_validation.py:
-    sha256: 622efeccb297c3538824e7918b91931536477b1cf69d0114181a7313cc6b1548
+    sha256: 5f2b8d112199f3d0c030a7808c4b0b8e38d33607b9a4ddaebfbd2eb4c04e3513
     targets:
     - governed-engineering-skills/tools/architecture/run_storage.py
     - governed-engineering-skills/skills/engineering/verification-ladder/scripts/run_storage.py

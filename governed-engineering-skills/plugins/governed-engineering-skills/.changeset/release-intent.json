@@ -1,0 +1,13 @@
+{
+  "bump": "patch",
+  "changesets": [
+    "windows-spec-read-identity"
+  ],
+  "summary": {
+    "Added": [],
+    "Changed": [],
+    "Fixed": [
+      "Windows project validation no longer reports an unchanged SPEC as changed while opening, and aliased (8.3 short name) project roots are accepted."
+    ]
+  }
+}

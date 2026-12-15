@@ -52,6 +52,7 @@ jobs:
       - name: Run package and publication contracts
         run: python -m unittest discover -s .github/tests/flows/plugin-integration/monorepo -p "test_*.py" -v
       - name: Assemble and validate the direct-install publication
+        shell: bash
         run: |
           python working-backwards/scripts/release.py assemble
           python working-backwards/scripts/release.py validate

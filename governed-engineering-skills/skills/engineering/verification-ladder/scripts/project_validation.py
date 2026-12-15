@@ -65,7 +65,7 @@ def project_path(root, relative):
             break
         if item.is_symlink() or (hasattr(item, "is_junction") and item.is_junction()):
             raise ValueError("redirected validation path")
-    if not target.resolve().is_relative_to(root):
+    if not target.resolve().is_relative_to(Path(root).resolve()):
         raise ValueError("validation path escaped project")
     return target
 
@@ -165,17 +165,21 @@ def _spec_body(text):
     )
 
 
+# Windows reports st_ctime as the metadata change time (Python 3.12+), which NTFS
+# updates lazily, so path and handle reads of an unchanged file can disagree.
+_CTIME_STABLE = sys.platform != "win32"
+
+
+def _spec_identity(info, *, ctime_stable):
+    fields = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
+    return (*fields, info.st_ctime_ns) if ctime_stable else fields
+
+
 def _read_spec(path):
     """Read one fixed file extent; hash all raw bytes and retain only its body."""
 
     def identity(info):
-        return (
-            info.st_dev,
-            info.st_ino,
-            info.st_size,
-            info.st_mtime_ns,
-            info.st_ctime_ns,
-        )
+        return _spec_identity(info, ctime_stable=_CTIME_STABLE)
 
     initial = path.lstat()
     if not stat.S_ISREG(initial.st_mode):
