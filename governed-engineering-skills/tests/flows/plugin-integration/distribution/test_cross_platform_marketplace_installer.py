@@ -109,7 +109,14 @@ class CrossPlatformMarketplaceInstallerTests(unittest.TestCase):
         self.assertEqual("mattpocock", providers["claude"]["marketplace"])
         self.assertEqual("mattpocock-skills", providers["claude"]["plugin"])
         self.assertEqual("ShinWeiPeng/skills", providers["claude"]["source"])
-        self.assertIs(False, providers["claude"]["automatic_cli_install"])
+        self.assertIs(True, providers["claude"]["automatic_cli_install"])
+        self.assertEqual(
+            {
+                "linux": "https://claude.ai/install.sh",
+                "windows": "https://claude.ai/install.ps1",
+            },
+            providers["claude"]["installer_scripts"],
+        )
         self.assertEqual("Git.Git", providers["platforms"]["windows"]["git_package"])
         self.assertEqual("winget", providers["platforms"]["windows"]["provider"])
         self.assertEqual("apt", providers["platforms"]["debian"]["provider"])
@@ -144,6 +151,8 @@ class CrossPlatformMarketplaceInstallerTests(unittest.TestCase):
         for text in (linux_text, windows_text):
             self.assertIn("mattpocock-skills", text)
             self.assertIn("https://code.claude.com/docs/en/setup", text)
+        self.assertIn("https://claude.ai/install.sh", linux_text)
+        self.assertIn("https://claude.ai/install.ps1", windows_text)
 
         self.assertIn(
             "install-marketplace.ps1", windows_launcher.read_text(encoding="utf-8")
@@ -426,14 +435,148 @@ class CrossPlatformMarketplaceInstallerTests(unittest.TestCase):
             self.assertIn("inventory could not be read", result.stderr)
             del environment["CLAUDE_LIST_EXIT"]
 
-            (bin_dir / "claude").unlink()
-            result = run("--non-interactive", "--target=claude")
-            self.assertEqual(1, result.returncode)
-            self.assertIn("https://code.claude.com/docs/en/setup", result.stderr)
-
             result = run("--non-interactive", "--target=everything")
             self.assertEqual(1, result.returncode)
             self.assertIn("Unknown target", result.stderr)
+
+    # Tools the Linux installer and the fake official installer use; linked into an
+    # isolated PATH so curl and wget can be present or absent on purpose.
+    _POSIX_TOOLS = (
+        "awk", "bash", "cat", "chmod", "cp", "dirname", "grep", "head",
+        "mkdir", "mktemp", "rm", "sed", "tr", "wc",
+    )
+
+    def _isolated_claude_cli_host(self, temp: Path, *, downloader: str | None) -> tuple[Path, dict]:
+        bin_dir = temp / "bin"
+        bin_dir.mkdir()
+        home = temp / "home"
+        home.mkdir()
+        log = temp / "commands.log"
+        log.write_text("", encoding="utf-8")
+        for tool in self._POSIX_TOOLS:
+            source = shutil.which(tool)
+            self.assertIsNotNone(source, tool)
+            (bin_dir / tool).symlink_to(source)
+        (bin_dir / "git").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        # The fake Claude CLI is not on PATH; the fake official installer copies it
+        # to ~/.local/bin/claude, where a real native install lands.
+        fake_claude_dir = temp / "fake-claude"
+        fake_claude_dir.mkdir()
+        self._fake_claude_posix(fake_claude_dir)
+        (fake_claude_dir / "claude").chmod(0o755)
+        (temp / "official-install.sh").write_text(
+            'printf "official-installer\\n" >> "$COMMAND_LOG"\n'
+            '[ -z "${OFFICIAL_INSTALL_EXIT:-}" ] || exit "$OFFICIAL_INSTALL_EXIT"\n'
+            '[ -n "${OFFICIAL_INSTALL_SKIP:-}" ] && exit 0\n'
+            'mkdir -p "$HOME/.local/bin"\n'
+            f'cp "{fake_claude_dir / "claude"}" "$HOME/.local/bin/claude"\n',
+            encoding="utf-8",
+        )
+        if downloader == "curl":
+            (bin_dir / "curl").write_text(
+                "#!/bin/sh\n"
+                'printf "curl %s\\n" "$*" >> "$COMMAND_LOG"\n'
+                '[ -z "${DOWNLOAD_EXIT:-}" ] || exit "$DOWNLOAD_EXIT"\n'
+                'while [ "$#" -gt 0 ]; do [ "$1" = "-o" ] && out=$2; shift; done\n'
+                'cat "$OFFICIAL_INSTALLER" > "$out"\n',
+                encoding="utf-8",
+            )
+        elif downloader == "wget":
+            (bin_dir / "wget").write_text(
+                "#!/bin/sh\n"
+                'printf "wget %s\\n" "$*" >> "$COMMAND_LOG"\n'
+                'cat "$OFFICIAL_INSTALLER" > "$3"\n',
+                encoding="utf-8",
+            )
+        for name in ("id", "apt-get", "dnf"):
+            (bin_dir / name).write_text(
+                "#!/bin/sh\n"
+                '[ "$1" = "-u" ] && { printf "0\\n"; exit 0; }\n'
+                f'printf "{name} %s\\n" "$*" >> "$COMMAND_LOG"\n',
+                encoding="utf-8",
+            )
+        for executable in bin_dir.iterdir():
+            if not executable.is_symlink():
+                executable.chmod(0o755)
+        environment = {
+            "PATH": str(bin_dir),
+            "HOME": str(home),
+            "COMMAND_LOG": str(log),
+            "CLAUDE_MARKETPLACES": "[]",
+            "OFFICIAL_INSTALLER": str(temp / "official-install.sh"),
+            "TMPDIR": str(temp),
+            "LANG": "C",
+        }
+        return log, environment
+
+    def _run_claude_target(self, environment: dict) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [str(ROOT / "scripts" / "install-marketplace.sh"), "--non-interactive", "--target=claude"],
+            cwd=ROOT,
+            env=environment,
+            stdin=subprocess.DEVNULL,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+
+    @unittest.skipUnless(os.name == "posix", "requires a POSIX shell host")
+    def test_linux_installer_installs_missing_claude_cli_then_the_plugin(self) -> None:
+        # SPEC-0068 REQ-008, AC-007.
+        for downloader in ("curl", "wget"):
+            with self.subTest(downloader=downloader), tempfile.TemporaryDirectory() as directory:
+                temp = Path(directory)
+                log, environment = self._isolated_claude_cli_host(temp, downloader=downloader)
+                result = self._run_claude_target(environment)
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                commands = log.read_text(encoding="utf-8")
+                self.assertIn(f"{downloader} ", commands)
+                self.assertIn("https://claude.ai/install.sh", commands)
+                self.assertLess(
+                    commands.index("official-installer"),
+                    commands.index("claude plugin marketplace add ShinWeiPeng/skills"),
+                )
+                self.assertIn(
+                    "claude plugin install mattpocock-skills@mattpocock --scope user", commands
+                )
+                self.assertNotIn("apt-get", commands)
+                self.assertIn("Installing Claude Code with the official installer", result.stdout)
+                self.assertIn("Open a new terminal to run 'claude' directly", result.stdout)
+                self.assertEqual([], list(temp.glob("claude-install.*")))
+
+    @unittest.skipUnless(os.name == "posix", "requires a POSIX shell host")
+    def test_linux_installer_reports_claude_cli_install_failures(self) -> None:
+        # SPEC-0068 REQ-008, AC-007.
+        cases = (
+            ({"DOWNLOAD_EXIT": "22"}, "Could not download the Claude Code installer"),
+            ({"OFFICIAL_INSTALL_EXIT": "5"}, "failed with exit code 5"),
+            ({"OFFICIAL_INSTALL_SKIP": "1"}, "found neither on PATH nor at"),
+        )
+        for extra, message in cases:
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as directory:
+                temp = Path(directory)
+                log, environment = self._isolated_claude_cli_host(temp, downloader="curl")
+                result = self._run_claude_target(environment | extra)
+                self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+                self.assertIn(message, result.stderr)
+                self.assertIn("Claude Code installation failed", result.stderr)
+                if "DOWNLOAD_EXIT" in extra or "OFFICIAL_INSTALL_EXIT" in extra:
+                    self.assertIn("https://code.claude.com/docs/en/setup", result.stderr)
+                self.assertNotIn("plugin install", log.read_text(encoding="utf-8"))
+                self.assertEqual([], list(temp.glob("claude-install.*")))
+
+    @unittest.skipUnless(os.name == "posix", "requires a POSIX shell host")
+    def test_linux_installer_adds_curl_when_no_downloader_exists(self) -> None:
+        # SPEC-0068 REQ-008, AC-007: the fake package manager installs nothing, so the
+        # run stops after asking for curl.
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            log, environment = self._isolated_claude_cli_host(temp, downloader=None)
+            result = self._run_claude_target(environment)
+            self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+            commands = log.read_text(encoding="utf-8")
+            self.assertRegex(commands, r"(apt-get|dnf) install -y git curl\n")
+            self.assertIn("curl or wget is required", result.stderr)
 
     @unittest.skipUnless(os.name == "posix", "requires a POSIX shell host")
     def test_linux_installer_both_reports_codex_failure_and_still_installs_claude(
@@ -502,8 +645,13 @@ class CrossPlatformMarketplaceInstallerTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            def run(listing: str, claude: Path) -> subprocess.CompletedProcess[str]:
+            def run(
+                listing: str, claude: Path, installer: Path | None = None
+            ) -> subprocess.CompletedProcess[str]:
                 command_log.write_text("", encoding="utf-8")
+                installer_arguments = (
+                    ["-ClaudeInstallerScript", str(installer)] if installer else []
+                )
                 return subprocess.run(
                     [
                         "powershell.exe",
@@ -518,6 +666,7 @@ class CrossPlatformMarketplaceInstallerTests(unittest.TestCase):
                         "claude",
                         "-ClaudeCommand",
                         str(claude),
+                        *installer_arguments,
                     ],
                     env=os.environ
                     | {"COMMAND_LOG": str(command_log), "CLAUDE_MARKETPLACES": listing},
@@ -553,9 +702,39 @@ class CrossPlatformMarketplaceInstallerTests(unittest.TestCase):
             self.assertIn("conflicts with the required source", result.stderr)
             self.assertNotIn("plugin install", command_log.read_text(encoding="utf-8"))
 
-            result = run("[]", temp / "missing-claude.exe")
+            # SPEC-0068 REQ-008, AC-007: a missing CLI is installed by the official
+            # installer, then the same run installs the Plugin.
+            installed = temp / "installed" / "claude.ps1"
+            official = temp / "official-install.ps1"
+            official.write_text(
+                "Add-Content -LiteralPath $env:COMMAND_LOG -Value 'official-installer'\n"
+                f"New-Item -ItemType Directory -Force -Path '{installed.parent}' | Out-Null\n"
+                f"Copy-Item -LiteralPath '{fake}' -Destination '{installed}'\n"
+                "exit 0\n",
+                encoding="utf-8",
+            )
+            result = run("[]", installed, official)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            commands = command_log.read_text(encoding="utf-8")
+            self.assertLess(
+                commands.index("official-installer"),
+                commands.index("claude plugin marketplace add ShinWeiPeng/skills"),
+            )
+            self.assertIn("Installing Claude Code with the official installer", result.stdout)
+
+            failing = temp / "failing-install.ps1"
+            failing.write_text("exit 3\n", encoding="utf-8")
+            result = run("[]", temp / "missing-claude.exe", failing)
             self.assertEqual(1, result.returncode)
+            self.assertIn("failed with exit code 3", result.stderr)
             self.assertIn("https://code.claude.com/docs/en/setup", result.stderr)
+            self.assertNotIn("plugin install", command_log.read_text(encoding="utf-8"))
+
+            silent = temp / "silent-install.ps1"
+            silent.write_text("exit 0\n", encoding="utf-8")
+            result = run("[]", temp / "missing-claude.exe", silent)
+            self.assertEqual(1, result.returncode)
+            self.assertIn("found neither on PATH nor at", result.stderr)
 
     @unittest.skipUnless(os.name == "posix", "requires a POSIX shell host")
     def test_linux_claude_install_without_terminal_only_hints_discussion_picker_hook(
@@ -620,6 +799,78 @@ class CrossPlatformMarketplaceInstallerTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("discussion-picker-hook", result.stdout)
             self.assertFalse((home / ".claude" / "settings.json").exists())
+
+    @unittest.skipUnless(os.name == "posix", "requires a POSIX pseudo-terminal")
+    def test_linux_interactive_menu_names_cli_and_reports_installed_hook(self) -> None:
+        # SPEC-0068 REQ-009, REQ-010, AC-008, AC-009.
+        import pty
+        import select
+
+        hook_installer = ROOT.parent / "discussion-picker-hook" / "scripts" / "install.py"
+        if not hook_installer.is_file():
+            self.skipTest("discussion-picker-hook is not beside this package")
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temp = Path(temporary_directory)
+            bin_dir = temp / "bin"
+            bin_dir.mkdir()
+            (bin_dir / "git").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            self._fake_claude_posix(bin_dir)
+            for executable in bin_dir.iterdir():
+                executable.chmod(0o755)
+            environment = self._posix_environment(temp, bin_dir, temp / "commands.log")
+            environment["HOME"] = str(temp / "home")
+            subprocess.run(
+                [shutil.which("python3") or "python3", str(hook_installer), "install", "--home", environment["HOME"]],
+                check=True,
+                capture_output=True,
+            )
+            settings = temp / "home" / ".claude" / "settings.json"
+            before = settings.read_bytes()
+
+            controller, terminal = pty.openpty()
+            process = subprocess.Popen(
+                [str(ROOT / "scripts" / "install-marketplace.sh")],
+                cwd=ROOT,
+                env=environment,
+                stdin=terminal,
+                stdout=terminal,
+                stderr=terminal,
+                close_fds=True,
+            )
+            os.close(terminal)
+            output = b""
+            answered = False
+            try:
+                while True:
+                    ready, _, _ = select.select([controller], [], [], 20)
+                    if not ready:
+                        self.fail("installer stopped producing output: " + output.decode(errors="replace"))
+                    try:
+                        chunk = os.read(controller, 4096)
+                    except OSError:
+                        break
+                    if not chunk:
+                        break
+                    output += chunk
+                    if not answered and b"Choose 1, 2 or 3" in output:
+                        os.write(controller, b"2\n")
+                        answered = True
+            finally:
+                os.close(controller)
+                status = process.wait(timeout=20)
+            text = output.decode(errors="replace")
+            self.assertEqual(0, status, text)
+            self.assertIn("2) Claude Code + CLI", text)
+            self.assertIn("READY: mattpocock-skills", text)
+            self.assertIn("discussion-picker-hook is already installed: ", text)
+            self.assertIn(str(settings), text)
+            self.assertNotIn("[y/N]", text)
+            self.assertEqual(before, settings.read_bytes())
+
+    def test_windows_menu_names_claude_code_and_cli(self) -> None:
+        # SPEC-0068 REQ-009, AC-008: Windows shares the menu text.
+        text = (ROOT / "scripts" / "install-marketplace.ps1").read_text(encoding="utf-8")
+        self.assertIn("'  2) Claude Code + CLI'", text)
 
     def test_launchers_offer_discussion_picker_hook_from_the_same_checkout(self) -> None:
         # SPEC-0071 AC-012, AC-017: Claude only, from the cloned repository, never a download.

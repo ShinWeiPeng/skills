@@ -177,6 +177,8 @@ def interactive():
 
 def offer(home, non_interactive):
     if is_installed(read_settings(home)):
+        # Report the check so a finished installation shows it was done.
+        print(NAME + " is already installed: " + str(settings_path(home)))
         return
     if non_interactive or not interactive():
         hint()

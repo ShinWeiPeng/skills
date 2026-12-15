@@ -30,15 +30,16 @@ Clone this repository, open the `governed-engineering-skills/` directory, then r
 - Ubuntu, Debian, Fedora, or RHEL with GNOME, KDE Plasma, or Xfce:
   double-click **`Install Governed Engineering Skills.desktop`**. On the first
   launch, use the desktop environment's **Allow Launching** or equivalent trust
-  action if prompted. The installer opens in the configured terminal, displays
-  its exit code, and waits for Enter before closing.
+  action if prompted. The desktop entry needs `python3` to locate the installer;
+  the installer opens in the configured terminal, displays its exit code, and
+  waits for Enter before closing.
 - Linux terminal: run **`./Install Governed Engineering Skills.sh`**.
 
 Cinnamon, MATE, and other Freedesktop-compatible environments may also launch
 the desktop entry, but are supported on a best-effort basis.
 
 When launched by double-click, the installer asks which tool to install for:
-**Codex Desktop and CLI**, **Claude Code**, or **both**. Choose without the prompt
+**Codex Desktop and CLI**, **Claude Code + CLI**, or **both**. Choose without the prompt
 from a terminal with `-Target codex|claude|both` on Windows
 (`scripts/install-marketplace.ps1`) or `--target=codex|claude|both` on Linux.
 Non-interactive runs without a target install for Codex, as before.
@@ -58,12 +59,16 @@ Plugin.
 
 ### Claude Code
 
-For Claude Code, the launchers install missing Git, then use the existing
-`claude` CLI to add or update the `mattpocock` Marketplace from
-`ShinWeiPeng/skills` and install the `mattpocock-skills` Plugin at user scope.
-They do not install Claude Code itself: if `claude` is not on `PATH`, install
-[Claude Code](https://code.claude.com/docs/en/setup) first, open a new terminal,
-then rerun the launcher. The same result by hand:
+For Claude Code, the launchers install missing Git, then use the `claude` CLI
+to add or update the `mattpocock` Marketplace from `ShinWeiPeng/skills` and
+install the `mattpocock-skills` Plugin at user scope. If `claude` is not on
+`PATH` or at `~/.local/bin/claude` (Windows: `%USERPROFILE%\.local\bin\claude.exe`),
+they first install Claude Code as the current user with the
+[official native installer](https://code.claude.com/docs/en/setup)
+(`https://claude.ai/install.sh` on Linux, `https://claude.ai/install.ps1` on
+Windows) and continue in the same run; on Linux they add `curl` when neither
+`curl` nor `wget` is present. Open a new terminal afterward to type `claude`
+directly. The same result by hand:
 
 ```sh
 claude plugin marketplace add ShinWeiPeng/skills
@@ -77,8 +82,9 @@ After the Claude Code plugin is installed, the launchers check for
 `discussion-picker-hook/` at the repository root, the Claude Code
 reminder that sends engineering requests to ask-matt and asks for
 working-backwards, ask-matt or doc-coauthoring at each new discussion. If it is
-missing they ask whether to install it from the same checkout (Python 3 is
-needed for that step); `-NonInteractive` / `--non-interactive` runs only print a
+already installed they print `discussion-picker-hook is already installed:` with
+the settings path; if it is missing they ask whether to install it from the same
+checkout (Python 3 is needed for that step); `-NonInteractive` / `--non-interactive` runs only print a
 hint. Installing with `claude plugin install` directly skips this check.
 
 ### Per-repository setup

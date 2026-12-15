@@ -742,6 +742,10 @@ entries:
   role: specification
   provenance: Canonical specification for the Windows SPEC read identity, aliased project roots and unmasked Windows CI steps.
 - include:
+  - specs/SPEC-0073-linux-desktop-launcher-compatibility.md
+  role: specification
+  provenance: Canonical specification for Linux desktop launchers that run under both GLib and Thunar Exec parsing, and their executable Git modes.
+- include:
   - discussion-picker-hook/README.md
   role: documentation
 - include:
