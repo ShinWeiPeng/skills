@@ -275,6 +275,7 @@ modules:
   - governed-engineering-skills/skills/productivity/teach
   - governed-engineering-skills/skills/productivity/writing-for-agents
   - governed-engineering-skills/skills/engineering/implement-spec
+  - governed-engineering-skills/skills/engineering/delivery-quality-gate
   - governed-engineering-skills/skills/engineering/pr
   - governed-engineering-skills/skills/engineering/retro
   - governed-engineering-skills/skills/engineering/wizard

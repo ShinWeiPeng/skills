@@ -397,7 +397,8 @@ of its steps be skipped; the summaries here are orientation only.
 
 After canonical-spec verification and current delivery admission, use `implement`
 for one ticket or explicit `implement-spec` for a whole ticket graph on one
-integration branch. Both retain the fork's governance gates. `pr` provides the PR
+integration branch. Both retain the fork's governance gates and call
+`delivery-quality-gate` before any code-changing work is reported complete. `pr` provides the PR
 body format; it does not itself authorize publication. After the fix or build,
 recommend user-invoked `retro` in the same session to improve the agent environment.
 For a missing test seam, propose `improve-codebase-architecture` separately.

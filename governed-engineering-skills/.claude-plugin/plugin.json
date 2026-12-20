@@ -27,6 +27,7 @@
     "./skills/engineering/domain-modeling",
     "./skills/engineering/engineering-risk-routing",
     "./skills/engineering/explain-code-flow",
+    "./skills/engineering/delivery-quality-gate",
     "./skills/engineering/formatter-governance",
     "./skills/engineering/govern-modular-event-architecture",
     "./skills/engineering/grill-with-docs",

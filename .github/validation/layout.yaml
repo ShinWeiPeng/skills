@@ -480,6 +480,7 @@ entries:
   - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_decision_question_contract.py
   - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_flow_cost_governance.py
   - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_formatter_governance.py
+  - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_delivery_quality_gate.py
   - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_guided_routing.py
   - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_install_local.ps1
   - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_document_writes.py
@@ -577,6 +578,7 @@ entries:
   - governed-engineering-skills/SCOPE.md
   - governed-engineering-skills/docs/agents/triage-labels.md
   - governed-engineering-skills/docs/engineering/implement-spec.md
+  - governed-engineering-skills/docs/engineering/delivery-quality-gate.md
   - governed-engineering-skills/docs/engineering/pr.md
   - governed-engineering-skills/docs/engineering/retro.md
   - governed-engineering-skills/docs/engineering/wizard.md
@@ -587,6 +589,8 @@ entries:
   - governed-engineering-skills/skills/engineering/ask-matt/PHASE-BOUNDARIES.md
   - governed-engineering-skills/skills/engineering/domain-modeling/GLOSSARY-FORMAT.md
   - governed-engineering-skills/skills/engineering/implement-spec/SKILL.md
+  - governed-engineering-skills/skills/engineering/delivery-quality-gate/SKILL.md
+  - governed-engineering-skills/skills/engineering/delivery-quality-gate/references/*.md
   - governed-engineering-skills/skills/engineering/pr/CREDITS.md
   - governed-engineering-skills/skills/engineering/pr/SKILL.md
   - governed-engineering-skills/skills/engineering/retro/SKILL.md
@@ -602,6 +606,7 @@ entries:
   - .github/ISSUE_TEMPLATE/config.yml
   - .github/ISSUE_TEMPLATE/idea.yml
   - governed-engineering-skills/skills/engineering/implement-spec/agents/openai.yaml
+  - governed-engineering-skills/skills/engineering/delivery-quality-gate/agents/openai.yaml
   - governed-engineering-skills/skills/engineering/pr/agents/openai.yaml
   - governed-engineering-skills/skills/engineering/retro/agents/openai.yaml
   - governed-engineering-skills/skills/engineering/wizard/agents/openai.yaml
@@ -780,6 +785,10 @@ entries:
   role: specification
   provenance: Canonical specification for Linux desktop launchers that run under both GLib and Thunar Exec parsing, and their executable Git modes.
 - include:
+  - specs/SPEC-0075-feature-quality-checks.md
+  role: specification
+  provenance: Canonical specification for the delivery-quality-gate skill (functional tests, Lint and Typecheck before every code-changing delivery).
+- include:
   - discussion-picker-hook/README.md
   role: documentation
 - include:
@@ -816,7 +825,7 @@ dynamic_dependencies:
     rationale: Reviewed literal source/assembled-artifact loader constants; assembled
       paths map to these canonical source files, verified by distribution inventory.
   governed-engineering-skills/tests/flows/plugin-integration/distribution/test_shared_skill_distribution.py:
-    sha256: 87dbff3b3c23ea83a13e505ea752ee2f8773631295a099af1f22cb07d8a2d053
+    sha256: 0006f255ea86dee3d1c28afd3c41888c3073c446d59e94aef6ad1ec155baf960
     targets:
     - governed-engineering-skills/scripts/assemble_plugin.py
     - governed-engineering-skills/scripts/validate_distribution.py

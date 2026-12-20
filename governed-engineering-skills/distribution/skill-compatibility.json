@@ -65,6 +65,15 @@
         "architecture views"
       ]
     },
+    "delivery-quality-gate": {
+      "classification": "codex-compatible",
+      "reason": "The gate discovers or records repository check commands, asks before installing missing tools, runs tests, Lint and Typecheck, and reports four results.",
+      "host_dependencies": [
+        "repository filesystem",
+        "terminal execution",
+        "native permission boundary"
+      ]
+    },
     "formatter-governance": {
       "classification": "codex-compatible",
       "reason": "The workflow inspects repository formatter evidence, confirms and protects full-program writes, preflights exact scaffold paths, and evaluates CLI checks.",
