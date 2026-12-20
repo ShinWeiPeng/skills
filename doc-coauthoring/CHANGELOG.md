@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.1
+
+### Breaking Changes
+
+
+### Added
+
+
+### Changed
+
+
+### Fixed
+
+- The Linux desktop entry opens the installer terminal after a clone or ZIP download, because its launcher files are now executable.
+- Double-clicking the desktop entry in Thunar (XFCE) opens the installer instead of closing the terminal immediately.
+
 ## 0.3.0
 
 ### Breaking Changes

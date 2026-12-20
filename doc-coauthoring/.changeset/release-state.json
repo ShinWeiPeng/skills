@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "current_version": "0.3.0",
-  "previous_version": "0.2.1",
-  "production_fingerprint": "sha256:2ce3c580705a0f6752b52bb755fb01611da470846b36ddb3c4a632b89e6850d9",
+  "current_version": "0.3.1",
+  "previous_version": "0.3.0",
+  "production_fingerprint": "sha256:7e5e570bbd88dcef1eefc3116d08e7bfc3ceb98e1bbae70d7b4cc9f5eaed474f",
   "applied_changesets": [
-    "hackmd-and-hook"
+    "linux-launcher-executable"
   ]
 }
