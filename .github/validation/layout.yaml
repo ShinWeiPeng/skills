@@ -742,7 +742,41 @@ entries:
   role: specification
   provenance: Canonical specification for the Windows SPEC read identity, aliased project roots and unmasked Windows CI steps.
 - include:
-  - specs/SPEC-0073-linux-desktop-launcher-compatibility.md
+  - specs/SPEC-0073-upstream-sync-0cf239c.md
+  role: specification
+  provenance: Canonical specification for the mattpocock/skills 0cf239c upstream subtree sync.
+- include:
+  - governed-engineering-skills/.out-of-scope/doc-landing-flow.md
+  - governed-engineering-skills/.out-of-scope/grilling-question-metadata.md
+  - governed-engineering-skills/CONTRIBUTING.md
+  - governed-engineering-skills/docs/upstream-sync-from-0cf239c.md
+  - governed-engineering-skills/docs/upstream-sync-0cf239c-governance-checklist.md
+  - governed-engineering-skills/skills/in-progress/ea/SKILL.md
+  - governed-engineering-skills/skills/in-progress/perfect-docs/*.md
+  - governed-engineering-skills/skills/in-progress/software-factory/*.md
+  role: documentation
+  provenance: Upstream mattpocock/skills 0cf239c documents and in-progress Skills,
+    plus the fork's sync record and governance checklist (SPEC-0073).
+- include:
+  - governed-engineering-skills/skills/in-progress/ea/agents/openai.yaml
+  - governed-engineering-skills/skills/in-progress/perfect-docs/agents/openai.yaml
+  - governed-engineering-skills/package.json
+  - governed-engineering-skills/package-lock.json
+  - governed-engineering-skills/.changeset/*.md
+  - governed-engineering-skills/.github/ISSUE_TEMPLATE/*.yml
+  role: metadata
+  provenance: Upstream mattpocock/skills 0cf239c metadata kept byte-identical for
+    future subtree merges (SPEC-0073 DEC-006). The nested .changeset and .github
+    folders are inert here; fork versions use the plugin .changeset.
+- include:
+  - governed-engineering-skills/scripts/check-frontmatter.mjs
+  - governed-engineering-skills/scripts/sync-plugin-version.mjs
+  - governed-engineering-skills/.github/workflows/check.yml
+  role: tooling
+  provenance: Upstream mattpocock/skills 0cf239c tooling kept byte-identical for
+    future subtree merges (SPEC-0073 DEC-006); the nested workflow does not run.
+- include:
+  - specs/SPEC-0074-linux-desktop-launcher-compatibility.md
   role: specification
   provenance: Canonical specification for Linux desktop launchers that run under both GLib and Thunar Exec parsing, and their executable Git modes.
 - include:

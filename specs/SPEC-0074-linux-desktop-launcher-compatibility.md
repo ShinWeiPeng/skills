@@ -1,6 +1,6 @@
 ---
 spec_version: 1
-spec_id: SPEC-0073
+spec_id: SPEC-0074
 revision: 4
 status: implemented
 change_set: linux-desktop-launcher-compatibility

@@ -2,7 +2,7 @@
 
 GLib unescapes the key-file string before shell parsing, as the Desktop Entry
 specification requires; Thunar shell-parses the raw value. An Exec without
-backslashes reads the same either way (SPEC-0073).
+backslashes reads the same either way (SPEC-0074).
 """
 
 import ctypes

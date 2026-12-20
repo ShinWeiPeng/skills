@@ -1,14 +1,16 @@
 {
   "bump": "minor",
   "changesets": [
-    "claude-cli-auto-install"
+    "claude-cli-auto-install",
+    "upstream-sync-0cf239c"
   ],
   "summary": {
     "Added": [
       "The Windows and Linux installers install a missing Claude Code CLI with Anthropic's official native installer, then install the Plugin in the same run."
     ],
     "Changed": [
-      "The installer target menu reads \"Claude Code + CLI\", and an already installed discussion-picker-hook is reported after a Claude Code install instead of being checked silently."
+      "The installer target menu reads \"Claude Code + CLI\", and an already installed discussion-picker-hook is reported after a Claude Code install instead of being checked silently.",
+      "Skills synced with upstream mattpocock/skills 0cf239c: code-review reviews uncommitted and untracked changes, implement reviews all session commits when a commit is authorized, implement-spec delegates hands-on work to fresh subagents, and grilling looks up every fact itself while keeping one persisted decision at a time."
     ],
     "Fixed": [
       "The Linux desktop entry loads in desktop environments that follow the Desktop Entry escaping rules, not only in Thunar; it now needs python3."

@@ -11,7 +11,7 @@ Before changing domain files or ADRs, invoke the `engineering-risk-routing` skil
 
 ## File structure
 
-Most repos have a single context:
+Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense:
 
 ```
 /
