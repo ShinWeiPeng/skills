@@ -853,7 +853,7 @@ dynamic_dependencies:
     - working-backwards/scripts/install.py
     rationale: Public working-backwards installer contracts load its production installer only to read the retired hook command and inject the hook-offer runner and a simulated release download.
   .github/tests/flows/plugin-integration/monorepo/test_discussion_picker_hook.py:
-    sha256: f3febcfcd02fe4722288ae3c85ba1c9eacfbcdb35a95e0ee36d1ec595f672243
+    sha256: 3bb42d2e5f97c35bfe2c232bb8fcd13fc5ac55959b60b522bdc5c6166e4fdee2
     targets:
     - discussion-picker-hook/scripts/install.py
     rationale: Public discussion-picker-hook contracts load its production installer only to read the hook commands and drive the offer prompt without a real terminal.
