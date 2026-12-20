@@ -1,0 +1,13 @@
+{
+  "bump": "minor",
+  "changesets": [
+    "upstream-sync-0cf239c"
+  ],
+  "summary": {
+    "Added": [],
+    "Changed": [
+      "Skills synced with upstream mattpocock/skills 0cf239c: code-review reviews uncommitted and untracked changes, implement reviews all session commits when a commit is authorized, implement-spec delegates hands-on work to fresh subagents, and grilling looks up every fact itself while keeping one persisted decision at a time."
+    ],
+    "Fixed": []
+  }
+}

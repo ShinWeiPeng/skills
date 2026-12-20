@@ -26,6 +26,8 @@ The mental model is a **decision tree**: every plan branches into decisions, and
 
 Keeping the technique in one place means you can also reach for it directly when you just want the interview — without the ADR-writing or ticket-shaping that its wrappers add on top.
 
+The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a frontier question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, the agent dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to find out rather than asking you. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
+
 ## Where it fits
 
 `grilling` is the interview **primitive** under the main build chain: [grill-with-docs](https://aihero.dev/skills-grill-with-docs) runs it to sharpen context before [to-spec](https://aihero.dev/skills-to-spec) writes the spec. When you're unsure which entry point fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
@@ -93,6 +95,11 @@ and cannot be reported as completed acceptance.
 
 See [spec-governance](https://aihero.dev/skills-spec-governance) for the shared
 responsibility and [implement](https://aihero.dev/skills-implement) for execution.
+
+## It's working if
+
+- It goes and looks facts up (reading files, dispatching a sub-agent) rather than asking you something it could have found out.
+- It stops at the end and asks you to confirm the understanding is shared, instead of starting work.
 
 ## Upstream integration
 

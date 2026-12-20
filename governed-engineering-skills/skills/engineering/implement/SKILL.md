@@ -50,7 +50,7 @@ a `spec-verified: PASS` result. Before implementation, render a REQ → AC → t
 traceability assessment; missing requirements, validation methods, invalid
 references, conflicts, or open decisions are `BLOCKED`.
 
-If the user passes a ticket reference, fetch it from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
+If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
 
 Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
@@ -71,14 +71,14 @@ their owning skill.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
-Once done, call the Skill tool with "code-review" to review the work.
-
 After every AC has actual PASS evidence and the code-review Spec axis reports no
 missing, incorrect, or scope-creep behavior, the implement orchestration may update
 the canonical spec revision to `implemented` and append the evidence. Standalone
 code review remains read-only and never performs this lifecycle mutation.
 
 Commit only when the user or repository instructions explicitly authorize a commit. Otherwise report the completed diff and validation evidence without committing.
+
+When a commit is authorized, commit the completed work to the current branch first, then call the Skill tool with "code-review" to review all commits made in this session, and commit any fixes on top under the same authorization. Without commit authorization, call "code-review" on the uncommitted working tree instead.
 
 ## Project validation obligations
 
