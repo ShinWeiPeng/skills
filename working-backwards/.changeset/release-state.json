@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "current_version": "0.2.0",
-  "previous_version": "0.1.0",
-  "production_fingerprint": "sha256:07bbca09bc9d3c2b8e139a16c5d29b34a476668c658add7af3bec94ce8e69158",
+  "current_version": "0.2.1",
+  "previous_version": "0.2.0",
+  "production_fingerprint": "sha256:174c73dd85f6cb99ae2dcde1769d3a99474cac6c476556a12c35d09b47e8ce4a",
   "applied_changesets": [
-    "discussion-picker-hook"
+    "linux-launcher-executable"
   ]
 }
