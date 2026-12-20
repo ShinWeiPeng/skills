@@ -4,7 +4,9 @@ param(
     [ValidateSet('', 'codex', 'claude', 'both')]
     [string]$Target = '',
     [string]$CodexCommand,
-    [string]$ClaudeCommand
+    [string]$ClaudeCommand,
+    # Test seam: a local script that replaces the downloaded official installer.
+    [string]$ClaudeInstallerScript
 )
 
 Set-StrictMode -Version Latest
@@ -18,6 +20,7 @@ $claudeMarketplace = 'mattpocock'
 $claudeSource = 'ShinWeiPeng/skills'
 $claudePlugin = 'mattpocock-skills'
 $claudeInstallDocs = 'https://code.claude.com/docs/en/setup'
+$claudeInstallerUrl = 'https://claude.ai/install.ps1'
 
 function Invoke-Checked([string]$Command, [string[]]$Arguments) {
     & $Command @Arguments
@@ -84,7 +87,7 @@ function Select-InstallTarget([string]$RequestedTarget) {
     if ($NonInteractive) { return 'codex' }
     Write-Host 'Install Governed Engineering Skills for:'
     Write-Host '  1) Codex Desktop and CLI'
-    Write-Host '  2) Claude Code'
+    Write-Host '  2) Claude Code + CLI'
     Write-Host '  3) Both'
     while ($true) {
         $answer = Read-Host 'Choose 1, 2 or 3 [1]'
@@ -177,10 +180,57 @@ function Test-ClaudeMarketplaceSource($Entry) {
     )
 }
 
-function Install-Claude {
+function Get-ClaudeOfficialPath {
+    return (Join-Path $env:USERPROFILE '.local\bin\claude.exe')
+}
+
+# PATH first, then the official native installer's location, which this
+# session's PATH may not include yet.
+function Resolve-ClaudeCommand {
     $claude = Resolve-NativeCommand $ClaudeCommand @('claude.exe','claude.cmd')
+    if (-not [string]::IsNullOrWhiteSpace($claude) -or -not [string]::IsNullOrWhiteSpace($ClaudeCommand)) { return $claude }
+    $official = Get-ClaudeOfficialPath
+    $result = if (Test-Path -LiteralPath $official -PathType Leaf) { $official } else { $null }
+    return $result
+}
+
+# Runs Anthropic's official native installer as the current user; it verifies the
+# SHA-256 of the binary it downloads.
+function Install-ClaudeCli {
+    Write-Host "Claude Code CLI 'claude' was not found. Installing Claude Code with the official installer."
+    $manual = "Install Claude Code from $claudeInstallDocs, open a new terminal, then rerun this installer."
+    $script = $ClaudeInstallerScript
+    $temporary = $null
+    try {
+        if ([string]::IsNullOrWhiteSpace($script)) {
+            # Download to a file first so an interrupted download never runs a partial script.
+            $temporary = Join-Path ([System.IO.Path]::GetTempPath()) ('claude-install-' + [guid]::NewGuid().ToString('N') + '.ps1')
+            try {
+                [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+                Invoke-WebRequest -Uri $claudeInstallerUrl -OutFile $temporary -UseBasicParsing
+            } catch {
+                throw "Could not download the Claude Code installer from $claudeInstallerUrl. $manual"
+            }
+            $script = $temporary
+        }
+        $powershell = (Get-Process -Id $PID).Path
+        & $powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File $script
+        if ($LASTEXITCODE -ne 0) {
+            throw "The official Claude Code installer failed with exit code $LASTEXITCODE. $manual"
+        }
+    } finally {
+        if ($temporary) { Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue }
+    }
+}
+
+function Install-Claude {
+    $claude = Resolve-ClaudeCommand
     if ([string]::IsNullOrWhiteSpace($claude)) {
-        throw "Claude Code CLI 'claude' was not found on PATH. Install Claude Code from $claudeInstallDocs, open a new terminal, then rerun this installer."
+        Install-ClaudeCli
+        $claude = Resolve-ClaudeCommand
+        if ([string]::IsNullOrWhiteSpace($claude)) {
+            throw "Claude Code was installed, but 'claude' was found neither on PATH nor at $(Get-ClaudeOfficialPath). Open a new terminal, then rerun this installer."
+        }
     }
 
     $marketplaces = Invoke-CodexChecked $claude @('plugin','marketplace','list','--json') 'Claude Code' | ConvertFrom-Json
@@ -199,6 +249,9 @@ function Install-Claude {
         throw 'Claude Code did not report the expected installed Plugin.'
     }
     Write-Host "READY: $claudePlugin is installed from $claudeMarketplace. Start a new Claude Code session."
+    if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
+        Write-Host "Claude Code is installed at $claude. Open a new terminal to run 'claude' directly."
+    }
 }
 
 function Invoke-DiscussionPickerHook {

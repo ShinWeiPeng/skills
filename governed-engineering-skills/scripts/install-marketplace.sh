@@ -13,11 +13,30 @@ CLAUDE_MARKETPLACE=mattpocock
 CLAUDE_SOURCE=ShinWeiPeng/skills
 CLAUDE_PLUGIN=mattpocock-skills
 CLAUDE_INSTALL_DOCS=https://code.claude.com/docs/en/setup
+CLAUDE_INSTALLER_URL=https://claude.ai/install.sh
+CLAUDE_BIN=
 
 log() { printf '%s\n' "$*"; }
 fail() { log "ERROR: $*" >&2; exit 1; }
 run_codex() { (CDPATH='' cd -- "$CODEX_WORKDIR" && codex "$@"); }
-run_claude() { (CDPATH='' cd -- "$CODEX_WORKDIR" && claude "$@"); }
+run_claude() { (CDPATH='' cd -- "$CODEX_WORKDIR" && "$CLAUDE_BIN" "$@"); }
+# PATH first, then the official native installer's location, which a running
+# shell may not have on PATH yet.
+resolve_claude() {
+  if command -v claude >/dev/null 2>&1; then command -v claude; return 0; fi
+  if [ -n "${HOME:-}" ] && [ -x "$HOME/.local/bin/claude" ]; then
+    printf '%s\n' "$HOME/.local/bin/claude"; return 0
+  fi
+  return 1
+}
+has_downloader() { command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1; }
+download_to() {
+  if command -v curl >/dev/null 2>&1; then
+    curl --fail --location --silent --show-error "$1" -o "$2"
+  else
+    wget -q -O "$2" "$1"
+  fi
+}
 codex_version() {
   run_codex --version 2>/dev/null | sed -n 's/.*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' | head -n 1
 }
@@ -56,7 +75,7 @@ if [ -z "$TARGET" ]; then
   if [ "$NON_INTERACTIVE" -eq 0 ] && [ -t 0 ]; then
     log "Install Governed Engineering Skills for:"
     log "  1) Codex Desktop and CLI"
-    log "  2) Claude Code"
+    log "  2) Claude Code + CLI"
     log "  3) Both"
     while [ -z "$TARGET" ]; do
       printf 'Choose 1, 2 or 3 [1]: '
@@ -99,7 +118,13 @@ esac
 if [ "$INSTALL_CODEX" -eq 1 ]; then
   INSTALL="$INSTALL $NODE_PACKAGES"
 fi
-if ! command -v git >/dev/null 2>&1 || {
+# The official Claude Code installer is fetched with curl or wget when 'claude' is missing.
+NEEDS_CURL=0
+if [ "$INSTALL_CLAUDE" -eq 1 ] && ! resolve_claude >/dev/null && ! has_downloader; then
+  NEEDS_CURL=1
+  INSTALL="$INSTALL curl"
+fi
+if ! command -v git >/dev/null 2>&1 || [ "$NEEDS_CURL" -eq 1 ] || {
   [ "$INSTALL_CODEX" -eq 1 ] && { ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; }
 }; then
   log "Installing prerequisites with $PROVIDER."
@@ -177,10 +202,34 @@ claude_marketplace_state() {
   fi
 }
 
+# Runs Anthropic's official native installer as the current user; it verifies the
+# SHA-256 of the binary it downloads and refuses to run under sudo.
+install_claude_cli() {
+  log "Claude Code CLI 'claude' was not found. Installing Claude Code with the official installer."
+  manual="Install Claude Code from $CLAUDE_INSTALL_DOCS, open a new terminal, then rerun this installer."
+  command -v bash >/dev/null 2>&1 || fail_target "bash is required by the official Claude Code installer. $manual"
+  has_downloader || fail_target "curl or wget is required to download the Claude Code installer. $manual"
+  installer_script=$(mktemp "${TMPDIR:-/tmp}/claude-install.XXXXXX") \
+    || fail_target "Could not create a temporary file for the Claude Code installer. $manual"
+  # Download to a file first so an interrupted download never runs a partial script.
+  if ! download_to "$CLAUDE_INSTALLER_URL" "$installer_script"; then
+    rm -f -- "$installer_script"
+    fail_target "Could not download the Claude Code installer from $CLAUDE_INSTALLER_URL. $manual"
+  fi
+  installer_status=0
+  (CDPATH='' cd -- "$CODEX_WORKDIR" && bash "$installer_script") || installer_status=$?
+  rm -f -- "$installer_script"
+  [ "$installer_status" -eq 0 ] \
+    || fail_target "The official Claude Code installer failed with exit code $installer_status. $manual"
+}
+
 install_claude() (
   set -e
-  command -v claude >/dev/null 2>&1 \
-    || fail_target "Claude Code CLI 'claude' was not found on PATH. Install Claude Code from $CLAUDE_INSTALL_DOCS, open a new terminal, then rerun this installer."
+  if ! CLAUDE_BIN=$(resolve_claude); then
+    install_claude_cli
+    CLAUDE_BIN=$(resolve_claude) \
+      || fail_target "Claude Code was installed, but 'claude' was found neither on PATH nor at $HOME/.local/bin/claude. Open a new terminal, then rerun this installer."
+  fi
   CLAUDE_MARKETPLACES=$(run_claude plugin marketplace list --json) \
     || fail_target "Claude Code Marketplace inventory could not be read. Update Claude Code, then rerun."
   case "$(claude_marketplace_state "$CLAUDE_MARKETPLACES")" in
@@ -195,6 +244,8 @@ install_claude() (
   run_claude plugin list --json | tr -d '\n\r\t ' | grep -q "\"id\":\"$CLAUDE_PLUGIN@$CLAUDE_MARKETPLACE\"" \
     || fail_target "Claude Code did not report the expected installed Plugin."
   log "READY: $CLAUDE_PLUGIN is installed from $CLAUDE_MARKETPLACE. Start a new Claude Code session."
+  command -v claude >/dev/null 2>&1 \
+    || log "Claude Code is installed at $CLAUDE_BIN. Open a new terminal to run 'claude' directly."
 )
 
 offer_discussion_picker_hook() {

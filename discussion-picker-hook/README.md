@@ -9,7 +9,7 @@
 
 ## 安裝
 
-working-backwards、doc-coauthoring 和 governed-engineering-skills 的安裝程式裝完後，會檢查這個 hook。沒裝的話會問你要不要裝；你同意，就用同一份內容裡的本套件安裝，不另外下載。沒有人可以回答時（例如自動化腳本），只印一行提示。
+working-backwards、doc-coauthoring 和 governed-engineering-skills 的安裝程式裝完後，會檢查這個 hook。已經裝了就印出 `discussion-picker-hook is already installed:` 和設定檔路徑；沒裝的話會問你要不要裝；你同意，就用同一份內容裡的本套件安裝，不另外下載。沒有人可以回答時（例如自動化腳本），只印一行提示。
 
 也可以從 repo 直接執行：
 

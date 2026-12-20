@@ -129,11 +129,17 @@ class DiscussionPickerHookTests(unittest.TestCase):
         self.cli("status", expected=0)
 
     def test_offer_skips_prompt_when_installed(self):
-        # AC-009: installed means no question.
+        # AC-009: installed means no question; SPEC-0068 REQ-010 shows the result.
         self.cli("install")
-        code, _, prompt = self.run_main("offer")
-        self.assertEqual(code, 0)
-        prompt.assert_not_called()
+        before = self.settings.read_bytes()
+        for args, tty in ((("offer",), True), (("offer", "--non-interactive"), False)):
+            with self.subTest(args=args, tty=tty):
+                code, output, prompt = self.run_main(*args, tty=tty)
+                self.assertEqual(code, 0)
+                prompt.assert_not_called()
+                self.assertIn("discussion-picker-hook is already installed: ", output)
+                self.assertIn(str(self.settings), output)
+                self.assertEqual(self.settings.read_bytes(), before)
 
     def test_offer_installs_after_yes_and_keeps_settings_after_no(self):
         # AC-009
