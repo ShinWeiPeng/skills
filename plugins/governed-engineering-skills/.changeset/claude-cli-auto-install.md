@@ -1,0 +1,5 @@
+---
+"governed-engineering-skills": minor
+---
+
+When the Claude Code target is chosen and the `claude` CLI is missing, the Windows and Linux installers now install Claude Code with Anthropic's official native installer (`https://claude.ai/install.ps1` or `https://claude.ai/install.sh`) as the current user, then add the Marketplace and install the Plugin in the same run, including non-interactive runs. A just-installed CLI is found at `~/.local/bin/claude` (Windows: `%USERPROFILE%\.local\bin\claude.exe`) before the shell's PATH picks it up. On Linux, `curl` is added to the system prerequisites when neither `curl` nor `wget` is present. A failed download or install reports the official setup page and exits non-zero. The target menu now reads `2) Claude Code + CLI`, and after a Claude Code install the installers print `discussion-picker-hook is already installed:` with the settings path when the reminder hook is already present, instead of printing nothing. The Linux desktop entry now starts through `python3` with an `Exec` line free of backslashes, so desktop environments that follow the Desktop Entry escaping rules can load it as well as Thunar.

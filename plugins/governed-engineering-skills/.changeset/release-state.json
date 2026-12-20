@@ -1,10 +1,11 @@
 {
   "schema_version": "2.0",
-  "current_version": "0.25.1",
-  "previous_version": "0.25.0",
-  "bump": "patch",
-  "production_fingerprint": "sha256:16f7e17ff831e3d36ccd47db6bfe3d715991104b8f2d57a49a32e6e5b20903db",
+  "current_version": "0.26.0",
+  "previous_version": "0.25.1",
+  "bump": "minor",
+  "production_fingerprint": "sha256:6b3f03fd110392f508316a61f0c34e36a1ea4bfc6b35d3f3bb12ed7d623d5bf7",
   "applied_changesets": [
-    "windows-spec-read-identity"
+    "claude-cli-auto-install",
+    "upstream-sync-0cf239c"
   ]
 }
