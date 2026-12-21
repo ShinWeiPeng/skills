@@ -34,7 +34,7 @@ Each package has its own license/provenance records. The doc workflow derives fr
 
 ## Repository maintenance files
 
-`.github/workflows/` and `.github/scripts/` maintain reviewed releases. `.github/tests/` holds the cross-package release contracts; `.github/validation/` holds their authored validation definitions and platform cases. The root `.agents/plugins/marketplace.json` and `.claude-plugin/marketplace.json` are the Codex and Claude catalogs, not private session state.
+`.github/workflows/` and `.github/scripts/` maintain reviewed releases. Version jobs push and open Version PRs as a GitHub App; [.github/RELEASE-APP.md](.github/RELEASE-APP.md) lists its one-time setup. `.github/tests/` holds the cross-package release contracts; `.github/validation/` holds their authored validation definitions and platform cases. The root `.agents/plugins/marketplace.json` and `.claude-plugin/marketplace.json` are the Codex and Claude catalogs, not private session state.
 
 Before running repository architecture/layout commands in a fresh checkout:
 
