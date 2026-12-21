@@ -7,16 +7,10 @@
 ```mermaid
 flowchart TD
     n_guided_workflow_router["guided_workflow_router (L0)<br/>軟體工程請求的自動治理路由與流程協調"]
-    n_risk_routing_domain["risk_routing_domain (L1)<br/>工程風險分級、必要閘門與失敗關閉決策"]
-    n_workflow_routing_domain["workflow_routing_domain (L1)<br/>意圖分類、專案狀態評估與技能交接選擇"]
     n_delivery_workflow_domain["delivery_workflow_domain (L1)<br/>從規劃、實作到審查的受治理交付流程"]
     n_governance_workflow_domain["governance_workflow_domain (L1)<br/>決策完整性、架構、流程成本與執行證據治理"]
-    n_guided_workflow_router -.->|depends| n_workflow_routing_domain
-    n_guided_workflow_router -.->|depends| n_risk_routing_domain
     n_guided_workflow_router -.->|depends| n_delivery_workflow_domain
     n_guided_workflow_router -.->|depends| n_governance_workflow_domain
-    n_guided_workflow_router -->|owns| n_risk_routing_domain
-    n_guided_workflow_router -->|owns| n_workflow_routing_domain
     n_guided_workflow_router -->|owns| n_delivery_workflow_domain
     n_guided_workflow_router -->|owns| n_governance_workflow_domain
 ```
@@ -25,71 +19,39 @@ flowchart TD
 
 | ID | Level | Role | Parent | Implementation Status | Purpose |
 |---|---|---|---|---|---|
-| `guided_workflow_router` | L0 | composition | `-` | implemented | Automatically route every software-engineering intent by coordinating workflow selection, repository state, risk, delivery, and governance domains. |
-| `risk_routing_domain` | L1 | domain | `guided_workflow_router` | implemented | Own engineering risk classes, gate selection, fail-closed behavior, and resume targets. |
-| `workflow_routing_domain` | L1 | domain | `guided_workflow_router` | implemented | Own deterministic engineering-intent classification, three-state project assessment, capability fallback, and final skill handoff selection. |
-| `delivery_workflow_domain` | L1 | domain | `guided_workflow_router` | implemented | Move an engineering idea or defect through planning, implementation, and review without bypassing required gates. |
+| `guided_workflow_router` | L0 | composition | `-` | implemented | Automatically route every software-engineering request to the skill its table names, announce the skill on the first reply line, and run the delivery order after the user says 開始執行. |
+| `delivery_workflow_domain` | L1 | domain | `guided_workflow_router` | implemented | Move an engineering idea or defect through discussion, test-first implementation, quality checks, device validation and review. |
 | `governance_workflow_domain` | L1 | domain | `guided_workflow_router` | implemented | Enforce decision completeness, evidence-calibrated Flow cost review, architecture ownership, evidence-backed explanation, and bounded runtime validation. |
 
 ### `guided_workflow_router`
 
-- **Purpose:** Automatically route every software-engineering intent by coordinating workflow selection, repository state, risk, delivery, and governance domains.
+- **Purpose:** Automatically route every software-engineering request to the skill its table names, announce the skill on the first reply line, and run the delivery order after the user says 開始執行.
 - **Parent:** `-`
 - **Implementation Status:** `implemented`
-- **Input Ports:** `guided-routing.route`
+- **Input Ports:** None
 - **Output Ports:** None
 - **Emitted Events:** None
 - **Owned State:** None
 - **Side Effects:** None
 - **Errors:** None
-- **Invariants:** Users never need to know or invoke ask-matt for software-engineering work.; Every design or specification decision offers two or three meaningful options, preferring structured choices and falling back to equivalent numbered text.; Every repository-modifying change set completes grilling before mutation.; Discoverable facts are explored before any unresolved decision is asked.; Every user turn is reassessed, and an active skill reroutes through this module with unresolved-decision evidence before asking a repository-modifying design or specification question.; Unresolved-decision evidence is true exactly while a non-discoverable user choice that shapes the change set remains open; it survives short answers through reconciliation and clears only when no open decisions remain.; A newly discovered discretionary decision stops execution and returns to grilling.; A confirmed specification resumes only when the caller supplies explicit resume evidence or the fresh task is exactly `開始執行` with an optional canonical Spec path; discovery alone proves only durable context.; Never route standalone learning-note or HackMD work.
-- **Entrypoints:** [`ask-matt`](../../governed-engineering-skills/skills/engineering/ask-matt/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/guided_workflow_router.py) (cli)
-- **Public Symbols:** [`ask-matt`](../../governed-engineering-skills/skills/engineering/ask-matt/SKILL.md) (skill)<br>[`route`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/guided_workflow_router.py) (function)
-
-### `risk_routing_domain`
-
-- **Purpose:** Own engineering risk classes, gate selection, fail-closed behavior, and resume targets.
-- **Parent:** `guided_workflow_router`
-- **Implementation Status:** `implemented`
-- **Input Ports:** `risk-routing.classify`
-- **Output Ports:** None
-- **Emitted Events:** None
-- **Owned State:** None
-- **Side Effects:** None
-- **Errors:** None
-- **Invariants:** Higher hard-trigger risk always takes precedence.; Missing required capabilities or evidence cannot be downgraded.
-- **Entrypoints:** [`main`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/classify_risk.py) (cli)
-- **Public Symbols:** [`classify`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/classify_risk.py) (function)
-
-### `workflow_routing_domain`
-
-- **Purpose:** Own deterministic engineering-intent classification, three-state project assessment, capability fallback, and final skill handoff selection.
-- **Parent:** `guided_workflow_router`
-- **Implementation Status:** `implemented`
-- **Input Ports:** `workflow-routing.assess-project`, `workflow-routing.select`
-- **Output Ports:** `repository-evidence.collect`
-- **Emitted Events:** None
-- **Owned State:** None
-- **Side Effects:** None
-- **Errors:** None
-- **Invariants:** Explicit skills outrank inferred intent.; Intent selects the primary flow before project state and risk gates are applied.; A uniquely resolved confirmed specification does not bypass ProjectState interview precedence without explicit resume evidence.; Pending unresolved-decision evidence means a non-discoverable user choice affects implementation behavior, an interface, a persistent parameter, failure policy, specification scope, or an acceptance threshold.; Pending unresolved-decision evidence overrides lexical ambiguity in a short follow-up, selects grilling before the question is presented, and resumes at spec-governance for reconciliation.; Exact fresh-task `開始執行` derives resume evidence; quoted, negated, or conversational uses do not.; Resume evidence fails closed unless it identifies one valid confirmed specification; ambiguous candidates require one explicit selection.; A reopened working canonical specification blocks execution even when completed stages contain evidence from its prior confirmed revision.; Indeterminate intent or project state is never silently guessed.; Risk classification adds gates but never replaces the primary user intent.
-- **Entrypoints:** [`assess_project_state`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/project_state.py) (function)<br>[`select_workflow`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/workflow_selection.py) (function)
-- **Public Symbols:** [`RepositoryEvidencePort`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/project_state.py) (class)<br>[`assess_project_state`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/project_state.py) (function)<br>[`classify_intent`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/workflow_selection.py) (function)<br>[`select_workflow`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/workflow_selection.py) (function)
+- **Invariants:** Users never need to know or invoke ask-matt for software-engineering work.; Every request is looked up in the skill table, the matching skill is loaded, and the reply's first line names it.; Every repository-modifying change has one SPEC, and each answer is recorded before the next question.; Product changes start only after the SPEC is confirmed and the user says the exact phrase 開始執行.; After 開始執行 the order is tdd, delivery-quality-gate, validate-on-device for 實機 rows, code-review, then the commit message.; Never route standalone learning-note or HackMD work.
+- **Entrypoints:** [`ask-matt`](../../governed-engineering-skills/skills/engineering/ask-matt/SKILL.md) (skill)
+- **Public Symbols:** [`ask-matt`](../../governed-engineering-skills/skills/engineering/ask-matt/SKILL.md) (skill)
 
 ### `delivery_workflow_domain`
 
-- **Purpose:** Move an engineering idea or defect through planning, implementation, and review without bypassing required gates.
+- **Purpose:** Move an engineering idea or defect through discussion, test-first implementation, quality checks, device validation and review.
 - **Parent:** `guided_workflow_router`
 - **Implementation Status:** `implemented`
 - **Input Ports:** None
-- **Output Ports:** `delivery-workflow.result`
-- **Emitted Events:** `delivery.tracker-publication-pending`
+- **Output Ports:** None
+- **Emitted Events:** None
 - **Owned State:** None
-- **Side Effects:** Admit and atomically apply one hash-checked file replacement through the managed delivery CLI, leaving arbitrary host tools outside enforcement. (`-`)
+- **Side Effects:** None
 - **Errors:** None
-- **Invariants:** Product mutation and commits require task and repository authorization; specification lifecycle writes do not grant that authority.; Every repository-modifying change set has one canonical specification before implementation.; Governed delivery reloads the current canonical hash, working identity and explicit human execution instruction.; A confirmed specification is verified rather than re-interviewed only with explicit resume evidence and no new decision or conflict.
-- **Entrypoints:** [`implement`](../../governed-engineering-skills/skills/engineering/implement/SKILL.md) (skill)<br>[`assess_delivery_spec_context`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`manage_delivery_discussion`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`assess_delivery_turn_context`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`verify_delivery_admission`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`execute_request`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`audit_trace`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`assess_delivery_compatibility`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)
-- **Public Symbols:** [`implement`](../../governed-engineering-skills/skills/engineering/implement/SKILL.md) (skill)<br>[`assess_delivery_spec_context`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`manage_delivery_discussion`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`assess_delivery_turn_context`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`verify_delivery_admission`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`execute_request`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`audit_trace`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`assess_delivery_compatibility`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)
+- **Invariants:** Every code change is written test-first; hardware-bound code is tested against a fake hardware abstraction.; No code change is reported complete before functional tests, Lint, Typecheck and format pass.; Temporary diagnosis instrumentation is listed, never committed, and removed before diagnosis ends.
+- **Entrypoints:** [`tdd`](../../governed-engineering-skills/skills/engineering/tdd/SKILL.md) (skill)
+- **Public Symbols:** [`tdd`](../../governed-engineering-skills/skills/engineering/tdd/SKILL.md) (skill)<br>[`delivery-quality-gate`](../../governed-engineering-skills/skills/engineering/delivery-quality-gate/SKILL.md) (skill)
 
 ### `governance_workflow_domain`
 
@@ -110,96 +72,33 @@ flowchart TD
 
 | ID | Owner | Direction | Kind | Timing | Description | Symbols |
 |---|---|---|---|---|---|---|
-| `guided-routing.route` | `guided_workflow_router` | input | query | sync | Route one software-engineering request to its safe primary skill.: Task text, project root, explicit skill, available capabilities, risk decision, wayfinder complexity evidence, and caller-supplied unresolved-decision evidence. | `ask-matt` |
-| `risk-routing.classify` | `risk_routing_domain` | input | query | sync | Classify one engineering task and select required gates.: Task text, optional entry skill, available capabilities, and passed gate evidence. | `classify` |
-| `workflow-routing.assess-project` | `workflow_routing_domain` | input | query | sync | Convert repository evidence into a three-state implementation and documentation assessment.: Read-only tracked and non-ignored untracked path evidence. | `assess_project_state` |
-| `workflow-routing.select` | `workflow_routing_domain` | input | query | sync | Select the authoritative skill handoff after intent, project state, risk, capability, and complexity checks.: IntentAssessment, ProjectStateAssessment, RoutingDecision, capabilities, wayfinder threshold evidence, exact fresh-task confirmed-Spec resume intent, and caller-supplied unresolved-decision lifecycle evidence for a non-discoverable choice that shapes the change set. | `select_workflow` |
-| `repository-evidence.collect` | `workflow_routing_domain` | output | query | sync | Read repository paths and Git tracking status for project-state assessment.: One project root produces normalized RepositoryEvidence rows. | `RepositoryEvidencePort` |
-| `delivery-workflow.result` | `delivery_workflow_domain` | output | event | sync | Publish delivery failures that preserve a valid canonical specification.: Canonical specification identity and the pending external delivery action. | `implement` |
 | `libclang_toolchain.resolve` | `governance_workflow_domain` | output | query | sync | Resolve, bind, and verify one lock-pinned target-capable libclang provider.: Toolchain lock and operation mode produce immutable provider evidence or fail-closed CAST diagnostics. | `LibclangToolchainPort` |
 
 ## Event Contracts
 
 | ID | Owner | Delivery | Emitted when | Purpose | Consumers |
 |---|---|---|---|---|---|
-| `delivery.tracker-publication-pending` | `delivery_workflow_domain` | at-most-once | Canonical materialization succeeds and tracker publication fails. | Preserve durable context while reporting that its tracker snapshot remains pending. | `guided_workflow_router` |
 
 ## Type Catalog
 
 | ID | Owner | Declaration | Visibility | Semantic kind | Consumers | References |
 |---|---|---|---|---|---|---|
-| `repository-artifact` | `workflow_routing_domain` | `RepositoryArtifact` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | domain-value | `workflow_routing_domain`, `repository_evidence_adapter` | None |
-| `repository-evidence` | `workflow_routing_domain` | `RepositoryEvidence` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | domain-value | `guided_workflow_router`, `workflow_routing_domain` | None |
-| `project-state-assessment` | `workflow_routing_domain` | `ProjectStateAssessment` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | query | `guided_workflow_router` | `repository-artifact`, `repository-evidence` |
-| `intent-assessment` | `workflow_routing_domain` | `IntentAssessment` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | query | `guided_workflow_router` | None |
-| `workflow-selection-options` | `workflow_routing_domain` | `WorkflowSelectionOptions` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | domain-value | `guided_workflow_router`, `workflow_routing_domain` | None |
-| `guided-route-decision` | `workflow_routing_domain` | `GuidedRouteDecision` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | query | `guided_workflow_router` | `project-state-assessment`, `intent-assessment`, `spec-context-assessment` |
-| `spec-context-assessment` | `workflow_routing_domain` | `SpecContextAssessment` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | query | `guided_workflow_router`, `workflow_routing_domain` | None |
-| `delivery-spec-context` | `delivery_workflow_domain` | `CanonicalSpecReferenceProjection` (interface, `governed-engineering-skills/skills/engineering/implement/SKILL.md`) | cross-module | domain-value | `guided_workflow_router` | `canonical-spec-reference` |
-| `repository-evidence-port` | `workflow_routing_domain` | `RepositoryEvidencePort` (class, `governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/project_state.py`) | module-public | port | `workflow_routing_domain`, `repository_evidence_adapter` | `repository-artifact` |
-| `routing-decision` | `risk_routing_domain` | `RoutingDecision` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/routing-contract.schema.json`) | cross-module | query | `guided_workflow_router` | None |
-| `gate-result` | `risk_routing_domain` | `GateResult` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/routing-contract.schema.json`) | cross-module | domain-value | `guided_workflow_router` | None |
 | `governance-diagnostic` | `governance_workflow_domain` | `Diagnostic` (class, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/check_architecture.py`) | private | private-helper | `governance_workflow_domain` | None |
 | `governance-manifest-error` | `governance_workflow_domain` | `ManifestError` (class, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/check_architecture.py`) | private | private-helper | `governance_workflow_domain` | None |
 | `governance-ast-evidence` | `governance_workflow_domain` | `AstEvidence` (class, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/ast_analyzer.py`) | private | private-helper | `governance_workflow_domain` | None |
 | `libclang-toolchain-port` | `governance_workflow_domain` | `LibclangToolchainPort` (class, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/libclang_toolchain_contract.py`) | cross-module | port | `governance_workflow_domain`, `libclang_toolchain_adapter` | `libclang-toolchain-evidence` |
 | `libclang-toolchain-evidence` | `governance_workflow_domain` | `LibclangToolchainEvidence` (class, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/libclang_toolchain_contract.py`) | cross-module | domain-value | `governance_workflow_domain`, `libclang_toolchain_adapter` | None |
 | `toolchain-provider-error` | `governance_workflow_domain` | `ToolchainProviderError` (class, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/libclang_toolchain_contract.py`) | cross-module | domain-value | `architecture_governance_cli`, `governance_workflow_domain`, `libclang_toolchain_adapter` | None |
-| `collection-input-port` | `governance_workflow_domain` | `CollectionInputPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/execution.py`) | module-public | port | `governance_workflow_domain` | None |
-| `collection-output-port` | `governance_workflow_domain` | `CollectionOutputPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/execution.py`) | module-public | port | `governance_workflow_domain` | None |
-| `transport-port` | `governance_workflow_domain` | `TransportPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/execution.py`) | module-public | port | `governance_workflow_domain` | None |
-| `guided-session-input-port` | `governance_workflow_domain` | `GuidedSessionInputPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/guided.py`) | module-public | port | `governance_workflow_domain` | None |
-| `guided-session-output-port` | `governance_workflow_domain` | `GuidedSessionOutputPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/guided.py`) | module-public | port | `governance_workflow_domain` | None |
-| `runtime-verdict` | `governance_workflow_domain` | `Verdict` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/model.py`) | module-public | domain-value | `governance_workflow_domain` | None |
-| `criterion-result` | `governance_workflow_domain` | `CriterionResult` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/model.py`) | module-public | domain-value | `governance_workflow_domain` | `runtime-verdict` |
-| `verdict-input-port` | `governance_workflow_domain` | `VerdictInputPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/model.py`) | module-public | port | `governance_workflow_domain` | None |
-| `verdict-output-port` | `governance_workflow_domain` | `VerdictOutputPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/model.py`) | module-public | port | `governance_workflow_domain` | None |
-| `validation-profile-error` | `governance_workflow_domain` | `ProfileError` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/profile.py`) | private | private-helper | `governance_workflow_domain` | None |
-| `platform-transport-adapter` | `governance_workflow_domain` | `PlatformTransportAdapter` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/providers.py`) | private | adapter-binding | `governance_workflow_domain` | `transport-port` |
 
 ## State Ownership
 
 | ID | Owner | Declaration | Type | Visibility | Mutability | Read authority | Write authority |
 |---|---|---|---|---|---|---|---|
+| `run-operation-context` | `governance_workflow_domain` | `_active_operation` (thread-local, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/run_storage.py`) | `ContextVar` | private | owner-mutable | `governance_workflow_domain` | `governance_workflow_domain` |
 
 ## Cross-module Mapping
 
 | Interaction | Producer | Consumer | Parent | Producer contract | Consumer contract | Mapping owner | State accessed | Allowed edges | Forbidden edges |
 |---|---|---|---|---|---|---|---|---|---|
-| `routing-assessments-to-guided-handoff`: Combine workflow-owned intent and project state with risk-owned gate evidence without letting either sibling depend directly on the other. | `risk_routing_domain` | `workflow_routing_domain` | `guided_workflow_router` | `routing-decision` | `guided-route-decision` | `guided_workflow_router` | None | `guided_workflow_router->risk_routing_domain`, `guided_workflow_router->workflow_routing_domain` | `risk_routing_domain->workflow_routing_domain`, `workflow_routing_domain->risk_routing_domain` |
-| `delivery-spec-to-routing-context`: Convert delivery-owned canonical specification evidence into the routing domain's request-to-spec context without creating a sibling dependency. | `delivery_workflow_domain` | `workflow_routing_domain` | `guided_workflow_router` | `delivery-spec-context` | `spec-context-assessment` | `guided_workflow_router` | None | `guided_workflow_router->delivery_workflow_domain`, `delivery_workflow_domain->spec_governance_domain`, `guided_workflow_router->workflow_routing_domain` | `spec_governance_domain->workflow_routing_domain`, `workflow_routing_domain->delivery_workflow_domain` |
 
 ## End-to-End Flows
-
-### `governed-engineering-route`
-
-Automatically classify every software-engineering request and turn-boundary decision handoff, inspect project state, preserve risk gates, and select an immediate safe skill.
-
-#### Flow Diagram
-
-```mermaid
-sequenceDiagram
-    participant n_guided_workflow_router as guided_workflow_router<br/>軟體工程請求的自動治理路由與流程協調
-    participant n_workflow_routing_domain as workflow_routing_domain<br/>意圖分類、專案狀態評估與技能交接選擇
-    participant n_risk_routing_domain as risk_routing_domain<br/>工程風險分級、必要閘門與失敗關閉決策
-    n_guided_workflow_router->>+n_workflow_routing_domain: Classify ordered hard intent including exact fresh-task confirmed-Spec resume, preserve caller-supplied unresolved-decision evidence from before the first design question through answer reconciliation, and assess implementation and durable context from repository evidence.
-    n_workflow_routing_domain-->>-n_guided_workflow_router: workflow-routing.assess-project result
-    n_guided_workflow_router->>+n_risk_routing_domain: Match ordered risk hard triggers and preserve the required governance gates. Add project-policy and AC-plan obligations from fresh validation facts, preserving them on reload and short commands.
-    n_risk_routing_domain-->>-n_guided_workflow_router: risk-routing.classify result
-    n_guided_workflow_router->>+n_workflow_routing_domain: Apply explicit-skill, intent, project-state, confirmed-spec resume evidence, unresolved-decision handoff, risk-gate, capability, and wayfinder precedence to produce the authoritative GuidedRouteDecision.
-    n_workflow_routing_domain-->>-n_guided_workflow_router: workflow-routing.select result
-```
-
-#### Ordered Steps
-
-| # | Module | Action | Receives | Emits | State changes | Side effects |
-|---|---|---|---|---|---|---|
-| 1 | `workflow_routing_domain` | Classify ordered hard intent including exact fresh-task confirmed-Spec resume, preserve caller-supplied unresolved-decision evidence from before the first design question through answer reconciliation, and assess implementation and durable context from repository evidence. | `workflow-routing.assess-project`, `repository-evidence.collect` | None | None | None |
-| 2 | `risk_routing_domain` | Match ordered risk hard triggers and preserve the required governance gates. Add project-policy and AC-plan obligations from fresh validation facts, preserving them on reload and short commands. | `risk-routing.classify` | None | None | None |
-| 3 | `workflow_routing_domain` | Apply explicit-skill, intent, project-state, confirmed-spec resume evidence, unresolved-decision handoff, risk-gate, capability, and wayfinder precedence to produce the authoritative GuidedRouteDecision. | `workflow-routing.select` | None | None | None |
-
-- **Success:** A PASS or DEGRADED decision selects an immediate safe handoff; pending design or specification decisions select grilling before the previous skill asks them and name spec-governance as the immediate reconciliation target, while invalid evidence or missing non-substitutable capability returns BLOCKED.
-
-#### Execution efficiency
-
-- Workload `governed-routing-workload`: `best-effort`; steps `governed-engineering-route.assess`, `governed-engineering-route.classify-risk`, `governed-engineering-route.select`; profiles None.

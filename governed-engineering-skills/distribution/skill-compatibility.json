@@ -29,11 +29,6 @@
         "parallel sub-agents"
       ]
     },
-    "codebase-design": {
-      "classification": "codex-compatible",
-      "reason": "Its read-only deep-module vocabulary works in Codex; modification requests hand off to architecture governance.",
-      "host_dependencies": []
-    },
     "diagnosing-bugs": {
       "classification": "codex-compatible",
       "reason": "The workflow requires repository inspection, instrumentation, and regression-test execution.",
@@ -49,14 +44,6 @@
         "repository filesystem"
       ]
     },
-    "engineering-risk-routing": {
-      "classification": "codex-compatible",
-      "reason": "The classifier selects proposal, architecture, code-flow, and runtime-evidence gates available in Codex.",
-      "host_dependencies": [
-        "Codex skill inventory",
-        "repository evidence"
-      ]
-    },
     "explain-code-flow": {
       "classification": "codex-compatible",
       "reason": "Formal System and Parent explanations require repository architecture manifests and generated views.",
@@ -70,16 +57,6 @@
       "reason": "The gate discovers or records repository check commands, asks before installing missing tools, runs tests, Lint and Typecheck, and reports four results.",
       "host_dependencies": [
         "repository filesystem",
-        "terminal execution",
-        "native permission boundary"
-      ]
-    },
-    "formatter-governance": {
-      "classification": "codex-compatible",
-      "reason": "The workflow inspects repository formatter evidence, confirms and protects full-program writes, preflights exact scaffold paths, and evaluates CLI checks.",
-      "host_dependencies": [
-        "repository filesystem",
-        "Git status",
         "terminal execution",
         "native permission boundary"
       ]
@@ -116,29 +93,6 @@
         "spec governance"
       ]
     },
-    "handoff": {
-      "classification": "codex-compatible",
-      "reason": "The handoff is written to the operating-system temporary directory.",
-      "host_dependencies": [
-        "local filesystem"
-      ]
-    },
-    "implement": {
-      "classification": "codex-compatible",
-      "reason": "The workflow edits repository files and executes governed tests and review gates.",
-      "host_dependencies": [
-        "repository filesystem",
-        "test execution"
-      ]
-    },
-    "improve-codebase-architecture": {
-      "classification": "codex-compatible",
-      "reason": "The workflow scans a repository and writes a local visual report.",
-      "host_dependencies": [
-        "repository filesystem",
-        "local artifact generation"
-      ]
-    },
     "prototype": {
       "classification": "codex-compatible",
       "reason": "The workflow builds and runs repository-local prototype artifacts.",
@@ -153,21 +107,6 @@
       "host_dependencies": [
         "repository filesystem",
         "sub-agent execution"
-      ]
-    },
-    "resolving-merge-conflicts": {
-      "classification": "codex-compatible",
-      "reason": "The workflow operates on an in-progress Git merge or rebase.",
-      "host_dependencies": [
-        "Git repository"
-      ]
-    },
-    "setup-matt-pocock-skills": {
-      "classification": "codex-compatible",
-      "reason": "Setup creates repository configuration, labels, and domain-document structure.",
-      "host_dependencies": [
-        "repository filesystem",
-        "issue tracker"
       ]
     },
     "spec-governance": {
@@ -186,35 +125,6 @@
         "test execution"
       ]
     },
-    "teach": {
-      "classification": "codex-compatible",
-      "reason": "The multi-session course stores state in the current workspace directory.",
-      "host_dependencies": [
-        "workspace filesystem"
-      ]
-    },
-    "to-spec": {
-      "classification": "codex-compatible",
-      "reason": "The workflow reconciles repository spec files and publishes to the configured issue tracker.",
-      "host_dependencies": [
-        "repository filesystem",
-        "issue tracker"
-      ]
-    },
-    "to-tickets": {
-      "classification": "codex-compatible",
-      "reason": "The workflow writes local ticket files or creates native issue-tracker dependencies.",
-      "host_dependencies": [
-        "repository filesystem or issue tracker"
-      ]
-    },
-    "triage": {
-      "classification": "codex-compatible",
-      "reason": "The state machine reads and updates issues and pull requests through a configured tracker.",
-      "host_dependencies": [
-        "issue tracker"
-      ]
-    },
     "validate-on-device": {
       "classification": "codex-compatible",
       "reason": "Runtime acceptance requires physical-device or operating-system access, permissions, and native capture tools.",
@@ -222,32 +132,6 @@
         "device or OS access",
         "native capture tools",
         "runtime permissions"
-      ]
-    },
-    "verification-ladder": {
-      "classification": "codex-compatible",
-      "reason": "Layer planning uses repository contracts and host tests, then delegates selected physical or native evidence to validate-on-device.",
-      "host_dependencies": [
-        "repository filesystem",
-        "test execution",
-        "validate-on-device for selected device layers"
-      ]
-    },
-    "wayfinder": {
-      "classification": "codex-compatible",
-      "reason": "The workflow creates and resolves a durable map of issue-tracker decision tickets.",
-      "host_dependencies": [
-        "issue tracker"
-      ]
-    },
-    "implement-spec": {
-      "classification": "codex-compatible",
-      "reason": "Whole-spec parallel implementation shares canonical specification and governed delivery admission.",
-      "host_dependencies": [
-        "repository filesystem",
-        "Git worktrees",
-        "parallel sub-agents",
-        "test execution"
       ]
     },
     "pr": {
@@ -261,36 +145,10 @@
       "host_dependencies": [
         "repository inspection"
       ]
-    },
-    "wizard": {
-      "classification": "codex-compatible",
-      "reason": "Creates and validates human-operated Bash procedures with explicit secret handling.",
-      "host_dependencies": [
-        "bash",
-        "shellcheck",
-        "repository inspection"
-      ]
-    },
-    "to-questionnaire": {
-      "classification": "codex-compatible",
-      "reason": "Produces a questionnaire for another person; sending it requires explicit authorization.",
-      "host_dependencies": [
-        "repository filesystem"
-      ]
-    },
-    "wait-what": {
-      "classification": "codex-compatible",
-      "reason": "Rephrases an unclear explanation using the project glossary.",
-      "host_dependencies": []
-    },
-    "writing-for-agents": {
-      "classification": "codex-compatible",
-      "reason": "Instruction-only reference for skills and documents read by agents.",
-      "host_dependencies": []
     }
   },
   "representative_invocations": {
-    "engineering": "codebase-design",
-    "productivity": "writing-for-agents"
+    "engineering": "tdd",
+    "productivity": "grilling"
   }
 }

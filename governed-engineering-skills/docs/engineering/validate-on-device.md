@@ -1,39 +1,26 @@
-Availability:
-
-Install **Governed Engineering Skills** in Codex from the personal Git Marketplace or in Claude Code as the `mattpocock-skills` plugin, then start a new Codex task or Claude Code session.
-
-[Source](https://github.com/mattpocock/skills/tree/main/skills/engineering/validate-on-device)
-
 ## What it does
 
-`validate-on-device` collects bounded runtime evidence from physical devices and operating-system applications and turns it into PASS, FAIL, or BLOCKED evidence. A build result or unstructured log is never treated as runtime proof.
+`validate-on-device` captures what a real device or running application prints, for a bounded time, and judges it against a scenario: **PASS**, **FAIL** or **BLOCKED**. A build that succeeds, or a log that looks fine, is not runtime proof.
+
+The verdict separates "it broke" from "we could not tell". A missing event in a capture that never finished is `BLOCKED`, not `FAIL`, and `FAIL` always outranks `BLOCKED`.
 
 ## When to reach for it
 
-Type `/validate-on-device`, or the agent reaches for it when acceptance depends on hardware, firmware, native tracing, serial or network capture, permissions, or guided user-operated testing.
+The agent reaches for it automatically for every SPEC acceptance row marked `實機`, and for Windows ETW or Linux perf evidence. For logic behind a hardware abstraction, use [tdd](https://aihero.dev/skills-tdd) on the development machine instead.
 
 ## Prerequisites
 
-The target device or operating-system application, required permissions, and a bounded validation profile must be available. Missing non-substitutable access remains BLOCKED.
+A small profile in `validation/on-device.yaml`: the serial or TCP connection and one scenario per check, with the events to expect in order, the patterns to forbid and the metric thresholds. The firmware prints `VAL_EVENT`, `VAL_SAMPLE`, `VAL_STAT` and `VAL_DROP` lines.
 
-## Bounded evidence
+## Common questions
 
-Its leading idea is **measure the claim**: each capture names the criterion, environment, time bound, evidence source, and verdict instead of collecting an open-ended log.
+**Will it flash or reset my board?**
+Not without asking. Opening a serial port can reset some boards through DTR/RTS, so the runner refuses until the profile sets both lines or you agree.
 
-During an active scenario, every operation includes a concise higher-level purpose before the current action, completion signal, and timeout. The purpose explains how the result will be used and which failure or uncertainty it helps prevent, rather than merely restating the command. The complete pre-test brief still appears only once.
+**What happened to guided sessions and evidence bundles?**
+They were removed in 0.28.0 because they made the first setup too heavy to use. The capture, the statistics and the verdict rules remain.
 
-## Where it fits
+## It's working if
 
-This is the runtime-evidence gate after ordinary tests and architecture checks. [ask-matt](https://aihero.dev/skills-ask-matt) invokes it only when the task needs native or physical evidence.
-
-Project verification requirements now follow the current specification across reloads and short continuation commands. The workflow distinguishes implementation progress from acceptance: missing hardware evidence cannot be replaced by host tests or a successful build. The shared validation plan records the applicable layers and their evidence sources.
-
-## Test and evidence boundaries
-
-Tests now have explicit Module or Flow ownership under `tests/`. Authored validation
-plans stay under `validation/`; each execution keeps its own immutable run under
-`artifacts/`. This keeps specifications readable and prevents later runs from
-replacing the evidence they cite. Whole-project checks include existing files and
-report misplaced files and broken references. Layout does not impose language
-analysis, dependency or isolation proofs; independent architecture and runtime
-verification requirements remain applicable; project-specific retention and Git ignore choices remain separate.
+- Every timing or peripheral claim in a delivery report carries a verdict and a log link.
+- A capture that stopped early reports `BLOCKED` instead of a confident pass or fail.

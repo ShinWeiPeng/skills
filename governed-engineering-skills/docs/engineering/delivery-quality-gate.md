@@ -16,7 +16,7 @@ after you agree, and a failed install is reported with its error.
 
 ## When to reach for it
 
-The agent reaches for it automatically: `implement` and `implement-spec` call it
+The agent reaches for it automatically: `ask-matt` calls it after 開始執行
 before they report work complete. Name it yourself when you want a delivery
 checked, or when a project has never recorded its Lint and Typecheck commands.
 

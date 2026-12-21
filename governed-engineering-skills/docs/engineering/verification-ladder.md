@@ -1,3 +1,5 @@
+> **Archived.** Removed in governed-engineering-skills 0.28.0 (SPEC-0079 skill package audit). validate-on-device states the verification-layer rule; SPEC acceptance rows name host or device.
+
 ## What it does
 
 `verification-ladder` selects the lowest sufficient additive evidence layers for

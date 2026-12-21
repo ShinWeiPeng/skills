@@ -56,7 +56,7 @@ No skill ships the file. The first time a session finds a judgement-call rule fo
 
 **How is it different from `improve-codebase-architecture`?**
 
-The input is different. [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) needs only the code, and looks for structural improvements to it. `retro` needs a session history, and improves the environment the agent works in, not the code. You use both; neither replaces the other.
+The input is different. `improve-codebase-architecture` (removed in 0.28.0) needs only the code, and looks for structural improvements to it. `retro` needs a session history, and improves the environment the agent works in, not the code. You use both; neither replaces the other.
 
 ## It's working if
 
@@ -70,12 +70,11 @@ The input is different. [improve-codebase-architecture](https://aihero.dev/skill
 `retro` is the last step of the main chain, where you review how the chain went:
 
 ```txt
-grill-with-docs → to-spec → to-tickets → implement → code-review → retro
+grilling → 開始執行 → tdd → delivery-quality-gate → validate-on-device → code-review → pr → retro
 ```
 
 Run it after a build worth learning from, in the same session or pointed at that session's log. You can skip it after a smooth build.
 
 - [code-review](https://aihero.dev/skills-code-review) is the reviewer agent that `retro` most often tunes. New coding standards go where its Standards axis reads them.
-- [writing-for-agents](https://aihero.dev/skills-writing-for-agents) sets the writing style for every steering file and skill that `retro` proposes, and `retro` loads it before it starts.
 
 [ask-matt](https://aihero.dev/skills-ask-matt) routes across the whole set when you are unsure which skill the situation needs.

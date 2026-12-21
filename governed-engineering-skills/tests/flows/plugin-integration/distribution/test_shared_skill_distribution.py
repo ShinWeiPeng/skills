@@ -206,7 +206,7 @@ class SharedSkillDistributionTests(unittest.TestCase):
             if path.is_dir()
         ]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(37, len(names))
+        self.assertEqual(18, len(names))
 
     def test_clean_assembly_is_deterministic_and_detects_drift(self) -> None:
         module = load_assembler()
@@ -398,17 +398,17 @@ class SharedSkillDistributionTests(unittest.TestCase):
     def test_assembly_removes_claude_only_invocation_metadata(self) -> None:
         module = load_assembler()
         source = (
-            REPO_ROOT / "skills" / "engineering" / "implement" / "SKILL.md"
+            REPO_ROOT / "skills" / "engineering" / "retro" / "SKILL.md"
         ).read_text(encoding="utf-8")
         self.assertIn("disable-model-invocation: true", source)
         with tempfile.TemporaryDirectory() as output_dir:
             artifact = Path(output_dir) / "plugin"
             module.assemble(REPO_ROOT, artifact)
-            assembled = (artifact / "skills" / "implement" / "SKILL.md").read_text(
+            assembled = (artifact / "skills" / "retro" / "SKILL.md").read_text(
                 encoding="utf-8"
             )
             metadata = (
-                artifact / "skills" / "implement" / "agents" / "openai.yaml"
+                artifact / "skills" / "retro" / "agents" / "openai.yaml"
             ).read_text(encoding="utf-8")
             self.assertNotIn("disable-model-invocation", assembled)
             self.assertIn("allow_implicit_invocation: false", metadata)
@@ -828,59 +828,22 @@ class SharedSkillDistributionTests(unittest.TestCase):
         ask_matt = (
             REPO_ROOT / "skills" / "engineering" / "ask-matt" / "SKILL.md"
         ).read_text(encoding="utf-8")
-        self.assertIn("bundled contracts", ask_matt)
-        self.assertIn("Never require", ask_matt)
+        self.assertIn("使用 skill：<name>", ask_matt)
+        self.assertIn("never has to know a skill name", ask_matt)
 
     def test_assembled_plugin_routes_without_repository_agents_file(self) -> None:
         module = load_assembler()
         with tempfile.TemporaryDirectory() as output_dir:
             root = Path(output_dir)
             artifact = root / "plugin"
-            project = root / "consumer"
-            project.mkdir()
-            self.assertFalse((project / "AGENTS.md").exists())
-            subprocess.run(
-                ["git", "init"], cwd=project, check=True, capture_output=True, text=True
-            )
             repository = make_source_repository(root / "repository")
             module.assemble(repository, artifact)
-            self.assertTrue((artifact / "skills" / "ask-matt" / "SKILL.md").is_file())
-            completed = subprocess.run(
-                [
-                    sys.executable,
-                    str(
-                        artifact
-                        / "skills"
-                        / "engineering-risk-routing"
-                        / "scripts"
-                        / "guided_workflow_router.py"
-                    ),
-                    "--prompt",
-                    "add a payment retry feature",
-                    "--task-ref",
-                    "fixture-distribution-task",
-                    "--turn-ref",
-                    "fixture-distribution-turn",
-                    "--source-ref",
-                    "fixture-distribution-user",
-                    "--project-root",
-                    str(project),
-                    "--branch",
-                    "unrelated",
-                    "--json",
-                ],
-                cwd=artifact,
-                text=True,
-                capture_output=True,
-                check=False,
-                encoding="utf-8",
+            ask_matt = (artifact / "skills" / "ask-matt" / "SKILL.md").read_text(
+                encoding="utf-8"
             )
-            result = json.loads(completed.stdout)
-            self.assertEqual(
-                0, completed.returncode, completed.stdout + completed.stderr
-            )
-            self.assertEqual("grill-me", result["selected_skill"])
-            self.assertEqual("to-spec", result["resume_target"])
+            self.assertIn("使用 skill：<name>", ask_matt)
+            for skill in ("tdd", "delivery-quality-gate", "code-review"):
+                self.assertTrue((artifact / "skills" / skill / "SKILL.md").is_file())
 
     def test_readme_invocation_groups_match_skill_metadata(self) -> None:
         root_readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")

@@ -17,16 +17,16 @@ DOCS = (ROOT.parents[2] / "docs" / "engineering" / "diagnosing-bugs.md").read_te
 
 class DiagnosingBugsContractTests(unittest.TestCase):
     def test_model_alignment_follows_reproduction_and_precedes_hypotheses(self) -> None:
-        phase_2 = SKILL.index("## Phase 2 — Reproduce + minimise")
-        phase_2_5 = SKILL.index("## Phase 2.5 — Align a shared computation model")
-        phase_3 = SKILL.index("## Phase 3 — Hypothesise")
+        phase_2 = SKILL.index("## Phase 2: Reproduce + minimise")
+        phase_2_5 = SKILL.index("## Phase 2.5: Align a shared computation model")
+        phase_3 = SKILL.index("## Phase 3: Hypothesise")
 
         self.assertLess(phase_2, phase_2_5)
         self.assertLess(phase_2_5, phase_3)
 
     def test_existing_red_capable_gate_is_preserved(self) -> None:
-        phase_1 = SKILL.split("## Phase 1 — Build a feedback loop", 1)[1].split(
-            "## Phase 2 — Reproduce + minimise", 1
+        phase_1 = SKILL.split("## Phase 1: Build a feedback loop", 1)[1].split(
+            "## Phase 2: Reproduce + minimise", 1
         )[0]
         self.assertIn("one command", phase_1)
         self.assertIn("already run at least once", phase_1)
@@ -34,9 +34,9 @@ class DiagnosingBugsContractTests(unittest.TestCase):
         self.assertIn("No red-capable command, no Phase 2", phase_1)
 
     def test_risk_triggers_and_stateless_skip_are_explicit(self) -> None:
-        alignment = SKILL.split("## Phase 2.5 — Align a shared computation model", 1)[
+        alignment = SKILL.split("## Phase 2.5: Align a shared computation model", 1)[
             1
-        ].split("## Phase 3 — Hypothesise", 1)[0]
+        ].split("## Phase 3: Hypothesise", 1)[0]
         for required in (
             "multiple counters",
             "state machines",
@@ -50,7 +50,7 @@ class DiagnosingBugsContractTests(unittest.TestCase):
 
     def test_understanding_gate_blocks_premature_diagnosis(self) -> None:
         alignment = SKILL.split("### Understanding gate", 1)[1].split(
-            "## Phase 3 — Hypothesise", 1
+            "## Phase 3: Hypothesise", 1
         )[0]
         for required in (
             "stop and ask the user to confirm",

@@ -1,6 +1,6 @@
 ---
 name: delivery-quality-gate
-description: Run the functional tests, Lint, and Typecheck gate before any code-changing delivery is reported complete, in any project and language. Use before declaring a new feature, bug fix, or refactor done; when a project has no recorded Lint or Typecheck command; or when a delivery report must list check results. Model-invoked by implement and implement-spec.
+description: Run the functional tests, Lint, and Typecheck gate before any code-changing delivery is reported complete, in any project and language. Use before declaring a new feature, bug fix, or refactor done; when a project has no recorded Lint or Typecheck command; or when a delivery report must list check results. Model-invoked by ask-matt after 開始執行.
 ---
 
 # Delivery quality gate
@@ -60,6 +60,15 @@ Ask these on every delivery. Never reuse an answer from an earlier delivery.
 Write the delivery report in the format of
 [references/delivery-report.md](references/delivery-report.md). It lists four
 items with the actual command and result for each: functional tests, Lint,
-Typecheck, and format. The format result comes from the `formatter-governance`
-skill, which keeps owning formatting. If any of the four items is missing,
-`FAIL`, or `BLOCKED`, do not report the delivery as complete.
+Typecheck, and format. If any of the four items is missing, `FAIL`, or `BLOCKED`,
+do not report the delivery as complete.
+
+## 6. Formatting
+
+Keep the project's own formatter settings (for example `.clang-format`,
+`pyproject.toml`, `.editorconfig`) and format only the code this change touched.
+Never reformat whole files or the whole project: unrelated formatting noise hides
+the real change in review. When the project has no formatter settings, ask the
+user which formatter and settings to use before the first format, and record the
+answer in the build system with the other check commands. A new project settles
+this while agreeing its directory structure.

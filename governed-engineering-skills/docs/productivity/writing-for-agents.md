@@ -1,3 +1,5 @@
+> **Archived.** Removed in governed-engineering-skills 0.28.0 (SPEC-0079 skill package audit). Use the built-in skill-creator skill.
+
 ## What it does
 
 `writing-for-agents` is the reference for writing agent-facing documents: a skill, an `AGENTS.md` or `CLAUDE.md`, a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), a runtime prompt, a README, any doc an [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reads. The format differs, but the writing does not. The same levers make each one predictable, so the agent follows the same *process* on every run (not necessarily to the same output).

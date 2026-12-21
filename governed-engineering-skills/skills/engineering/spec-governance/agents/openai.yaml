@@ -1,4 +1,4 @@
 interface:
   display_name: "Spec Governance"
-  short_description: "Govern canonical change-set specs and traceability"
-  default_prompt: "Reconcile or verify the active canonical change-set specification."
+  short_description: "One SPEC per change, answers recorded first, code after 開始執行"
+  default_prompt: "Use $spec-governance to keep the change's SPEC file current before asking the next question."

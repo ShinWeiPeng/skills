@@ -1,22 +1,14 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the SPEC asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
 Two-axis review of the changes since a fixed point the user supplies:
 
 - **Standards**: does the code conform to this repo's documented coding standards?
-- **Spec**: does the code faithfully implement the originating issue / spec?
-
-Invoke the `engineering-risk-routing` skill and follow its shared governed entry gate. Report governance checker and runtime-evidence status as prerequisites alongside, but not merged into or used to reorder, the existing Standards and Spec findings.
-
-The delivery parent also invokes the `formatter-governance` skill in non-mutating check mode.
-Report its evidence as a prerequisite; standalone review never authorizes a format
-write and does not copy the formatter mapping.
+- **Spec**: does the code faithfully implement the change's SPEC in `specs/`?
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
-
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
 
 ## Process
 
@@ -32,14 +24,11 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 Look for the originating spec, in this order:
 
-1. The canonical path already resolved by `spec-governance`.
-2. A canonical `specs/SPEC-####-<slug>.md` path the user passed.
-3. A tracker snapshot's explicit canonical local path.
-4. A canonical spec matching the branch, then the unique confirmed spec.
-5. Legacy issue/PRD sources only when no canonical spec exists.
+1. The SPEC the current change is working from.
+2. A `specs/SPEC-####-<slug>.md` path the user passed.
+3. The SPEC whose title or slug matches the branch, then the only `confirmed` SPEC.
 
-Never choose the newest of multiple candidates. Report `BLOCKED` and ask once for the
-canonical path. The local canonical spec is authoritative over tracker text.
+When several SPECs could match, never pick the newest: ask once which one.
 
 ### 3. Identify the standards sources
 
@@ -83,10 +72,7 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
-The Spec axis must additionally report uncovered REQ IDs, unverified AC IDs, and
-scope creep as a `SpecTraceabilityAssessment`. This standalone review is read-only;
-it must not change spec status. The enclosing `implement` orchestration performs the
-`implemented` transition only after both required evidence and Spec PASS exist.
+The Spec axis also lists REQ IDs with no matching change and AC rows with no evidence yet. An AC row marked `實機` is only covered by `validate-on-device` evidence; host tests, builds and smoke runs never cover it. The review is read-only and never changes the SPEC status.
 
 ### 5. Aggregate
 
@@ -102,16 +88,3 @@ A change can pass one axis and fail the other:
 - Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
 
 Reporting them separately stops one axis from masking the other.
-
-## Project validation obligations
-
-The Spec axis must verify the project validation plan and shared acceptance assessment. Check reload/continuation preserves project requirements, required AC/layer/scenario coverage and current hashes. Host, build, AST and smoke results cannot discharge HIL claims. Report missing or stale evidence as BLOCKED alongside valid partial host results. Review approval does not substitute for executable completion assessment.
-
-## Test and validation storage governance
-
-Apply [the shared test/validation contract](../govern-modular-event-architecture/references/test-validation-architecture.md). Keep test source and support
-in tests/ by Module/Flow ownership, authored validation definitions in validation/,
-and generated evidence in unique immutable artifacts/ runs. specs/ only references
-fixed runs. Run the whole-project layout gate for positions, roles, owners and references.
-Language, dependency and isolation checks are outside layout scope; independently
-required architecture or device checks retain their own completion requirements. Do not change project Git policy.

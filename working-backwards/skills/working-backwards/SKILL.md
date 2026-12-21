@@ -17,12 +17,12 @@ description: 用 Amazon 的 Working Backwards（逆向工作法）引導討論�
 
 ## 紀錄方式
 
-本技能需要已安裝 `mattpocock-skills`，並用 `mattpocock-skills:spec-governance` 在目前專案的 `specs/` 建立或延續 `SPEC-####-<slug>.md`：
+本技能需要已安裝 `mattpocock-skills`，並依 `mattpocock-skills:spec-governance` 的規則在目前專案的 `specs/` 建立或延續 `SPEC-####-<slug>.md`：
 
-- 開始討論時用 spec-governance 建立 working SPEC；同一個主題繼續討論時延續同一份 SPEC。
-- 每題先用 spec-governance 登記為待決問題，使用者回答後把答案寫成新的 Discussion Context 紀錄並 reconcile。
+- 開始討論時依 spec-governance 的範本建立 SPEC（`status: working`）；同一個主題繼續討論時延續同一份 SPEC。
+- 每題問之前先寫進 SPEC 的 **Pending Question**；使用者回答後，把答案寫進 **Discussion**、更新 **Decisions**，才問下一題。
 - 新聞稿（客戶、標題、痛點）寫在 **Problem**。
-- FAQ 的問題與答案寫在 **Discussion Context**。
+- FAQ 的問題與答案寫在 **Discussion**。
 - 往回推的計畫寫在 **Solution**。
 
 如果 `mattpocock-skills:spec-governance` 無法使用，告訴使用者需要先安裝 `mattpocock-skills`，然後停止；不改用其他格式或位置存紀錄。
@@ -78,6 +78,6 @@ description: 用 Amazon 的 Working Backwards（逆向工作法）引導討論�
 3. **先停在這裡**：SPEC 維持 working，當作待辦。
 4. **繼續用 working-backwards 討論**：還有想問的 FAQ。
 
-計畫不需要改程式碼或 repo、也不需要寫文件時，請使用者確認結論，再用 spec-governance 把 SPEC 定稿。
+計畫不需要改程式碼或 repo、也不需要寫文件時，請使用者確認結論，再依 spec-governance 把 SPEC 改為 `status: confirmed`。
 
 討論的結論是不做時，請使用者確認後把 SPEC 定稿，在 Solution 寫明「決定不做」與理由，沒有實作範圍。使用者選擇先停在這裡時，SPEC 維持 working。

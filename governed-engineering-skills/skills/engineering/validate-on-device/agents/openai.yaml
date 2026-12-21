@@ -1,4 +1,4 @@
 interface:
   display_name: "Validate On Device"
-  short_description: "Validate software with native traces and device evidence."
-  default_prompt: "Use $validate-on-device to collect bounded device or operating-system evidence linked to governed Flow and accepted Execution Profile IDs."
+  short_description: "Capture bounded device output and judge it PASS, FAIL or BLOCKED."
+  default_prompt: "Use $validate-on-device for SPEC acceptance rows marked 實機: capture COM or TCP output and judge it against the scenario."

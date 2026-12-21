@@ -21,8 +21,7 @@ class PreparationTests(unittest.TestCase):
         self.root = Path(temporary.name)
         self.source = self.root / ".github/validation"
         self.source.mkdir(parents=True)
-        for name in ("layout.yaml", "verification-ladder.yaml"):
-            (self.source / name).write_bytes(b"schema_version: 1\n")
+        (self.source / "layout.yaml").write_bytes(b"schema_version: 1\n")
 
     def run_prepare(self):
         return subprocess.run(
@@ -42,15 +41,11 @@ class PreparationTests(unittest.TestCase):
 
     def test_human_edit_is_preserved_before_any_other_update(self):
         self.assertEqual(0, self.run_prepare().returncode)
-        (self.root / "validation/verification-ladder.yaml").write_bytes(b"my edit\n")
+        (self.root / "validation/layout.yaml").write_bytes(b"my edit\n")
         (self.source / "layout.yaml").write_bytes(b"changed upstream\n")
         self.assertNotEqual(0, self.run_prepare().returncode)
         self.assertEqual(
-            b"my edit\n",
-            (self.root / "validation/verification-ladder.yaml").read_bytes(),
-        )
-        self.assertEqual(
-            b"schema_version: 1\n", (self.root / "validation/layout.yaml").read_bytes()
+            b"my edit\n", (self.root / "validation/layout.yaml").read_bytes()
         )
 
     def test_existing_equivalent_configuration_is_adopted(self):
