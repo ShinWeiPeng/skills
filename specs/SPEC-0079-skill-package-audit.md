@@ -614,7 +614,7 @@ diagnosing-bugs 與除錯 log 的 Working Backwards 自問（使用者於 Q-025 
 |---|---|---|---|---|
 | AC-001 | REQ-001 | `governed-engineering-skills/skills/` 只剩 17 個保留的 skill（`govern-modular-event-architecture` 在 REQ-005 完成前暫留），`plugin.json` 的 skills 清單與目錄一致，misc 與 in-progress 已刪除。 | 開發機：列目錄並與 `plugin.json` 比對 | 開發機 2026-12-22：skills/ 剩 18 個（17 個保留加上等 SPEC-0077 的 govern-modular-event-architecture），misc 與 in-progress 已清空；test_ask_matt_routing.PackageInventoryTests PASS。 |
 | AC-002 | REQ-001 | monorepo 跨套件測試、套件自己的測試與組裝演練全部通過。 | 開發機：`python -m unittest discover -s .github/tests/flows/plugin-integration/monorepo -p "test_*.py" -v`、套件測試、`python governed-engineering-skills/scripts/assemble_plugin.py rehearse` | 開發機 2026-12-22：assemble／validate_distribution／validate／validate_integration／version_governance PASS；release gate PASS；architecture 105、governance 19、device 17、diagnosis 10、plugin 60、monorepo 108（1 項 doc 安裝偶發失敗，單獨重跑 PASS）、distribution 50（1 項 Windows 安裝程式測試因 worktree 路徑過長使錯誤訊息折行而失敗，在 origin/main 乾淨路徑 PASS，與本變更無關）。 |
-| AC-003 | REQ-001 | 新版本發佈並安裝後，本機 Claude Code 的 skill 清單只出現保留的 skill。 | 開發機：`/reload-plugins` 後檢查 skill 清單 | 待執行 |
+| AC-003 | REQ-001 | 新版本發佈並安裝後，本機 Claude Code 的 skill 清單只出現保留的 skill。 | 開發機：`/reload-plugins` 後檢查 skill 清單 | PASS 2026-12-21：governed-engineering-skills@0.28.0 發佈後執行 `claude plugin update mattpocock-skills@mattpocock`；`claude plugin list` 顯示 mattpocock-skills 1.5.0 已啟用，`installed_plugins.json` 指向 cache 1.5.0，安裝目錄只有 18 個 skill，session 的 skill 清單已無任何刪除的 skill。 |
 | AC-004 | REQ-002 | `spec-governance` 只含三條規則與章節範本；結構檢查程式對合格 SPEC 回 PASS、缺必要章節回 FAIL；`working-backwards` 不再要求執行 `spec_contract.py` 的操作。 | 開發機：讀檔檢查與結構檢查程式的測試 | 開發機 2026-12-22：test_spec_check 10 項 PASS；working-backwards 測試 PASS。 |
 | AC-005 | REQ-003 | `ask-matt` 含 11 項對照表、「開始執行」後的順序與第一行標示規則；在一個產品專案試跑一次「開始執行」，回覆第一行依序出現對應的 skill。 | 開發機：讀檔檢查；實際 session 試跑 | 開發機 2026-12-22：讀檔檢查 test_ask_matt_routing PASS；實際 session 試跑待發版安裝後進行。 |
 | AC-006 | REQ-004 | 保留的 skill 中搜尋不到任何已刪除 skill 的名稱，也沒有重複的治理段落；`tdd`、`delivery-quality-gate`、`diagnosing-bugs`、`validate-on-device`、`explain-code-flow`、`pr` 含 Solution 表列出的修改。 | 開發機：全文搜尋與讀檔檢查 | 開發機 2026-12-22：test_ask_matt_routing（無已刪 skill 引用、無重複治理段落）、explain-code-flow／clarify／device／delivery-quality-gate 契約測試 PASS。 |
@@ -812,6 +812,7 @@ diagnosing-bugs 與除錯 log 的 Working Backwards 自問（使用者於 Q-025 
 - Q-006 回答：刪 resolving-merge-conflicts，保留大改 12 個與 delivery-quality-gate（DEC-008）；新增 6 個 fork skill 功能表。
 - Q-011 回答：只有測試輸出不進 git（DEC-020）。
 - Q-028 回答：交給 ask-matt，使用者確認 SPEC 定稿。
+- 2026-12-21 AC-003 PASS：發佈 0.28.0（Claude 外掛 1.5.0）並更新安裝後，本機只剩保留的 18 個 skill。
 - 2026-12-22 實作（開始執行）：AC-001、AC-002、AC-004、AC-006 有開發機證據；AC-003（安裝後 skill 清單）、AC-005 實際試跑、AC-007（等 SPEC-0077）、AC-008 兩週後統計仍待完成，SPEC 維持 confirmed。
 - 改號：origin/main 已有 SPEC-0078（claude-plugin-version-bump，PR #84），本 SPEC 由 SPEC-0078 改為 SPEC-0079；內容與決定不變。
 - Q-027 回答：刪除 govern-modular-event-architecture 等 SPEC-0077（DEC-038）；寫入 Solution（每個 skill 的結論、觸發策略、往回推的計畫）、User Stories、REQ-001～REQ-006 與 AC-001～AC-008。
