@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.2
+
+### Breaking Changes
+
+
+### Added
+
+
+### Changed
+
+- Discussions are recorded with the lighter spec-governance rules: Pending Question before asking, Discussion and Decisions after each answer, and status: confirmed to finish.
+
+### Fixed
+
+
 ## 0.2.1
 
 ### Breaking Changes
