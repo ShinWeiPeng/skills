@@ -1,6 +1,6 @@
 {
   "name": "governed-engineering-skills",
-  "version": "0.27.0",
+  "version": "0.27.1",
   "private": true,
   "description": "Version metadata for the governed Codex engineering plugin.",
   "scripts": {

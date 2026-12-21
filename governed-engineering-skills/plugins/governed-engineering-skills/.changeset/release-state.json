@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
-  "current_version": "0.27.0",
-  "previous_version": "0.26.0",
-  "bump": "minor",
-  "production_fingerprint": "sha256:5f1bac365d0d600700167c052a4e6bd27180f2d21fe8994e255f7edd6358a941",
+  "current_version": "0.27.1",
+  "previous_version": "0.27.0",
+  "bump": "patch",
+  "production_fingerprint": "sha256:f2ba7322bcb59da511db61254ac728f63908b992aa2b37867787bdcecd6d1b68",
   "applied_changesets": [
-    "delivery-quality-gate"
+    "claude-plugin-version"
   ]
 }
