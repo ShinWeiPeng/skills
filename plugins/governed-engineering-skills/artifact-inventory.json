@@ -1,5 +1,5 @@
 {
-  "content_fingerprint": "sha256:71eab1eead7af5be3474604f4908ae090e8a0e8d842693eb680f3887f5982d77",
+  "content_fingerprint": "sha256:5dbf5ba2d3307a79ee5fa0d43cbcb3cb68750d449edcfd505408eae6b415469c",
   "files": [
     {
       "path": ".changeset/applied/0.10.0/formatter-governance.md",
@@ -125,6 +125,16 @@
       "path": ".changeset/applied/0.25.1/windows-spec-read-identity.md",
       "sha256": "b92aba8f374330a19a4c211c8b7eaf5127d6a856ce9b2f0c8eec95344311d3b0",
       "size": 461
+    },
+    {
+      "path": ".changeset/applied/0.26.0/claude-cli-auto-install.md",
+      "sha256": "7e8277256488b7e51415de4b8f411050000c149e12a5e762499a2bc89b986e11",
+      "size": 1161
+    },
+    {
+      "path": ".changeset/applied/0.26.0/upstream-sync-0cf239c.md",
+      "sha256": "c8989d90be8ca4d2c266737e72462e87689b85d678ce71911061c0cf0c02cf37",
+      "size": 980
     },
     {
       "path": ".changeset/applied/0.3.0/explicit-prerelease-group.md",
@@ -257,29 +267,24 @@
       "size": 190
     },
     {
-      "path": ".changeset/claude-cli-auto-install.md",
-      "sha256": "7e8277256488b7e51415de4b8f411050000c149e12a5e762499a2bc89b986e11",
-      "size": 1161
-    },
-    {
       "path": ".changeset/config.json",
       "sha256": "5bd71de4057916664ead40f77614bf86624e5b463469ab72276d103bd21b8192",
       "size": 343
     },
     {
-      "path": ".changeset/release-state.json",
-      "sha256": "dc8e0d83b63f4189dd0273bdac792d423c0d2b384d76152910f3768c26114976",
-      "size": 305
+      "path": ".changeset/delivery-quality-gate.md",
+      "sha256": "8da80a92918bb52401aca9dcd83f8c5dd94b5d49a4d70972b28cee27f93c8e7d",
+      "size": 737
     },
     {
-      "path": ".changeset/upstream-sync-0cf239c.md",
-      "sha256": "c8989d90be8ca4d2c266737e72462e87689b85d678ce71911061c0cf0c02cf37",
-      "size": 980
+      "path": ".changeset/release-state.json",
+      "sha256": "8e4669c07405fd5fa449411d7d8522796980a19649520e12881274d1fea5bf72",
+      "size": 274
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "2539d4f2866e62fba0f2358cb08a46675b5e6a99df8ce01456575f3a14b1e1b1",
-      "size": 3089
+      "sha256": "70bf47a5760f8d780a1dda0208b45cf4ab61ede23116857475789a636fff36b2",
+      "size": 3262
     },
     {
       "path": "AGENTS.md",
@@ -288,8 +293,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "40e6ae8769caba6d13653a47d57388e6db351df06c749203d220c16e961f3820",
-      "size": 16107
+      "sha256": "42a8a1171061659fbe87dff5afbe6e067587dd2cd3666ee7c25b0eddd0084fee",
+      "size": 16518
     },
     {
       "path": "docs/versioning.md",
@@ -298,7 +303,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "3deb57ece846f02aa3935e9dd5f2ed7cf3ec5b9bf627470e26be725524e20fb9",
+      "sha256": "c95da6881689d1e1d4cf81e21ef5b2270798f744e859d798f21b5ce17c407f3d",
       "size": 402
     },
     {
@@ -308,8 +313,8 @@
     },
     {
       "path": "scripts/validate_integration.py",
-      "sha256": "b75477bfb5e017896f7b2c8755e89ec7cbcc8fdbc889b2696d9ad27bc2be363c",
-      "size": 4469
+      "sha256": "2c6af7cc7d02b9dce4d9af99e0865f330f8a88cfe30a291903db97d16f04bdd3",
+      "size": 4498
     },
     {
       "path": "scripts/version_governance.py",
@@ -323,8 +328,8 @@
     },
     {
       "path": "skills/ask-matt/SKILL.md",
-      "sha256": "a7514c3668596c0a377bcdecd98c114e83723547572605473c1ea0b51a635e9e",
-      "size": 26095
+      "sha256": "4f9d5fbc907ceed1eb6dbbe37d05487a9dd0ad00eaa8560b9673074255512604",
+      "size": 26179
     },
     {
       "path": "skills/ask-matt/agents/openai.yaml",
@@ -375,6 +380,26 @@
       "path": "skills/codebase-design/agents/openai.yaml",
       "sha256": "edebc9e4fcfe102114012575eaa9600b9b5fd08c311664f389c36e7bc717740f",
       "size": 102
+    },
+    {
+      "path": "skills/delivery-quality-gate/SKILL.md",
+      "sha256": "9ef8dae52ec9a3ae1c3309d5ce8644d4d9b56d190d88e5edeb9894a798fce71e",
+      "size": 3529
+    },
+    {
+      "path": "skills/delivery-quality-gate/agents/openai.yaml",
+      "sha256": "07e3645e735464c4752fd05d9dc55a5de165694b09dc3e81bfd2d689274a8c7b",
+      "size": 223
+    },
+    {
+      "path": "skills/delivery-quality-gate/references/delivery-report.md",
+      "sha256": "44c485f607be235b78bb75f761a0a7d53907b0686a7e52709738b6fe553494f4",
+      "size": 855
+    },
+    {
+      "path": "skills/delivery-quality-gate/references/tool-defaults.md",
+      "sha256": "b5a4998374337e41388056a166ee212cf7708ee7efa2e013df6cf77e16594e75",
+      "size": 842
     },
     {
       "path": "skills/diagnosing-bugs/SKILL.md",
@@ -973,8 +998,8 @@
     },
     {
       "path": "skills/implement-spec/SKILL.md",
-      "sha256": "68d081ce3341c5e25cbe40c082153ddd15c90afaa58e52f046d2efbeac75da8a",
-      "size": 3663
+      "sha256": "706b44dadac62456a59f528dad423ff1006e2511b3ebe9de50098ccded5565ab",
+      "size": 3905
     },
     {
       "path": "skills/implement-spec/agents/openai.yaml",
@@ -983,8 +1008,8 @@
     },
     {
       "path": "skills/implement/SKILL.md",
-      "sha256": "52017b34ece0064e76387454ae31d7df8b9d64e264b7a32b085b21b7eca3ff07",
-      "size": 9765
+      "sha256": "8f620d555a767f27b462e701284ee27b3f94f5fef225451a64276df48ac6bbc0",
+      "size": 10025
     },
     {
       "path": "skills/implement/agents/openai.yaml",
@@ -1594,5 +1619,5 @@
   ],
   "plugin_name": "governed-engineering-skills",
   "schema_version": "1.0.0",
-  "version": "0.26.0"
+  "version": "0.27.0"
 }

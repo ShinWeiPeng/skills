@@ -1,11 +1,10 @@
 {
   "schema_version": "2.0",
-  "current_version": "0.26.0",
-  "previous_version": "0.25.1",
+  "current_version": "0.27.0",
+  "previous_version": "0.26.0",
   "bump": "minor",
-  "production_fingerprint": "sha256:6b3f03fd110392f508316a61f0c34e36a1ea4bfc6b35d3f3bb12ed7d623d5bf7",
+  "production_fingerprint": "sha256:9de3cadb4018e9d53a2e2be48d6dfff3882fa4880d0c6fa3a22b821638b85897",
   "applied_changesets": [
-    "claude-cli-auto-install",
-    "upstream-sync-0cf239c"
+    "delivery-quality-gate"
   ]
 }

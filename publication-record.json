@@ -1,9 +1,9 @@
 {
   "artifact": {
-    "content_fingerprint": "sha256:71eab1eead7af5be3474604f4908ae090e8a0e8d842693eb680f3887f5982d77",
+    "content_fingerprint": "sha256:5dbf5ba2d3307a79ee5fa0d43cbcb3cb68750d449edcfd505408eae6b415469c",
     "inventory": "plugins/governed-engineering-skills/artifact-inventory.json",
     "name": "governed-engineering-skills",
-    "version": "0.26.0"
+    "version": "0.27.0"
   },
   "channel": "personal-git-marketplace",
   "evidence_checklist": [
@@ -22,15 +22,15 @@
   "repository_url": "https://github.com/ShinWeiPeng/skills.git",
   "rollback": {
     "method": "Restore marketplace-release to the previous validated generated commit",
-    "previous_publication_commit": "3b0264a8ccd46a9f016986536ba7ff54fdce90b1"
+    "previous_publication_commit": "e3b30d409ca20584cf46ecd3b170967a322b5bf7"
   },
   "schema_version": "1.0.0",
-  "source_commit": "3a3c0c8dd7248e58993b6c60c00fe2eeb24a30de",
-  "source_tag": "governed-engineering-skills@0.26.0",
-  "source_tag_commit": "3a3c0c8dd7248e58993b6c60c00fe2eeb24a30de",
+  "source_commit": "037dad856824a2185c477a1e0474a0b58a6aba75",
+  "source_tag": "governed-engineering-skills@0.27.0",
+  "source_tag_commit": "037dad856824a2185c477a1e0474a0b58a6aba75",
   "sparse_paths": [
     ".agents/plugins",
     "plugins/governed-engineering-skills"
   ],
-  "tree_fingerprint": "sha256:49234098dfbfd836a7a2165e0dde5ede69bab03166e6e773c2ffa3b25861b25d"
+  "tree_fingerprint": "sha256:74c533b7f2bebe6a37623e4e661ef9d12c8102cc571572adfff750cf9c73cb15"
 }

@@ -1,5 +1,15 @@
 # Governed Engineering Skills
 
+## 0.27.0
+
+### Added
+
+- The delivery-quality-gate skill runs functional tests, Lint and Typecheck before any code-changing delivery is reported complete, records missing check commands in the project, and ends with a four-row report of functional tests, Lint, Typecheck and format.
+
+### Changed
+
+- implement, implement-spec and ask-matt call delivery-quality-gate before reporting code-changing work complete.
+
 ## 0.26.0
 
 ### Added

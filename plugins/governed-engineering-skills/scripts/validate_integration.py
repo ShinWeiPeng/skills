@@ -47,6 +47,7 @@ EXPECTED_SKILLS = {
     "clarify-improvement-proposals",
     "explain-code-flow",
     "formatter-governance",
+    "delivery-quality-gate",
     "govern-modular-event-architecture",
     "validate-on-device",
     "verification-ladder",

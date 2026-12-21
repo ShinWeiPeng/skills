@@ -1,0 +1,4 @@
+interface:
+  display_name: "Delivery Quality Gate"
+  short_description: "Run tests, Lint, and Typecheck before delivery."
+  default_prompt: "Use $delivery-quality-gate before reporting any code-changing delivery complete."

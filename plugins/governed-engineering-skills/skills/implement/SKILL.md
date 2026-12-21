@@ -70,6 +70,11 @@ their owning skill.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
+Before reporting any code-changing work complete, call the Skill tool with
+"delivery-quality-gate" and include its four-row delivery report (functional tests,
+Lint, Typecheck, format). Work whose report has a missing, `FAIL` or `BLOCKED` row
+is not complete.
+
 After every AC has actual PASS evidence and the code-review Spec axis reports no
 missing, incorrect, or scope-creep behavior, the implement orchestration may update
 the canonical spec revision to `implemented` and append the evidence. Standalone
