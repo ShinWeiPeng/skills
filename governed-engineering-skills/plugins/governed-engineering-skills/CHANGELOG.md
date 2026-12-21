@@ -1,5 +1,11 @@
 # Governed Engineering Skills
 
+## 0.27.1
+
+### Fixed
+
+- Every release now also advances the Claude Code plugin version in .claude-plugin/plugin.json by the same bump, so installed mattpocock-skills plugins receive released skills through claude plugin update.
+
 ## 0.27.0
 
 ### Added
