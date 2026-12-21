@@ -1,8 +1,8 @@
 ---
 spec_version: 1
 spec_id: SPEC-0077
-revision: 58
-status: confirmed
+revision: 59
+status: implemented
 title: 新增效能優化技能：記憶體／複製、cache、多核心、lock
 change_set: performance-optimization-skill
 working_id: WORKING-SPEC-c0a8e1b003bc-performance-optimization-skill
@@ -437,12 +437,12 @@ None.
 
 | ID | Requirements | Criterion | Verification Layer | Validation Method | Evidence |
 |---|---|---|---|---|---|
-| AC-001 | REQ-001 | `optimizing-performance` 的 SKILL.md 與參考檔包含 (a)–(f) 各段，description 為 model-invoked，且沒有「找原因的方法」段落（交給 diagnosing-bugs）。 | 開發機 | 契約測試（新增於 `tests/flows/plugin-integration/plugin/`）檢查各段標題與關鍵規則；人工審查內容只列容易忘的項目。 | 測試輸出與審查紀錄 |
-| AC-002 | REQ-002 | 目標表範本含四類目標、指標、門檻覆寫欄、觸發那一行與只有 AGENTS.md 時的做法。 | 開發機 | 契約測試 | 測試輸出 |
-| AC-003 | REQ-003 | ask-matt 對照表三列如 REQ-003；`test_ask_matt_routing.py` 檢查新列與修改後的列。 | 開發機 | 自動測試 | 測試輸出 |
-| AC-004 | REQ-004 | `grill-me`、`grill-with-docs` 與 ask-matt 的 New projects 慣例都有逐模組定效能目標的步驟。 | 開發機 | 契約測試 | 測試輸出 |
-| AC-005 | REQ-001, REQ-002, REQ-003, REQ-004 | 模擬情境：在含 CLAUDE.md 目標表的暫存測試專案，安裝新版外掛後用全新 session 送出 5 個請求，回覆第一行符合預期：S1 加功能沒提效能 → 含 optimizing-performance；S2 要求省 RAM → 含 optimizing-performance；S3 CPU 變高 → 含 optimizing-performance 與 diagnosing-bugs；S4 I2C 讀值偶爾錯（I2C 在沒有效能目標的模組）→ 含 diagnosing-bugs、不含 optimizing-performance；S5 改沒有目標的模組 → 不含 optimizing-performance。 | 開發機 | 用 `claude -p` 在暫存專案逐一執行 | 每個情境的回覆第一行紀錄 |
-| AC-006 | REQ-005 | 套件測試、monorepo 跨套件測試、`assemble_plugin.py rehearse`、`npm run check-frontmatter` 與 `claude plugin validate . --strict` 通過；發版後 `claude plugin update` 安裝的版本含 optimizing-performance。 | 開發機 | 自動測試與安裝檢查 | 測試輸出、`claude plugin list` 與安裝目錄清單 |
+| AC-001 | REQ-001 | `optimizing-performance` 的 SKILL.md 與參考檔包含 (a)–(f) 各段，description 為 model-invoked，且沒有「找原因的方法」段落（交給 diagnosing-bugs）。 | 開發機 | 契約測試（新增於 `tests/flows/plugin-integration/plugin/`）檢查各段標題與關鍵規則；人工審查內容只列容易忘的項目。 | PASS：`test_optimizing_performance.py` 7 項（a–f、無找原因方法）通過；code-review 兩軸審查（Standards、Spec）完成，Spec 軸無缺漏需求，指出的問題已在 PR #90 修正（commit 7517662）。 |
+| AC-002 | REQ-002 | 目標表範本含四類目標、指標、門檻覆寫欄、觸發那一行與只有 AGENTS.md 時的做法。 | 開發機 | 契約測試 | PASS：`GoalTableTemplateTests` 通過（範本欄位、觸發那一行、`@AGENTS.md`）。 |
+| AC-003 | REQ-003 | ask-matt 對照表三列如 REQ-003；`test_ask_matt_routing.py` 檢查新列與修改後的列。 | 開發機 | 自動測試 | PASS：`test_ask_matt_routing.py` 9 項通過，含 `test_performance_rows`。 |
+| AC-004 | REQ-004 | `grill-me`、`grill-with-docs` 與 ask-matt 的 New projects 慣例都有逐模組定效能目標的步驟。 | 開發機 | 契約測試 | PASS：`NewProjectGoalStepTests` 通過（grill-me、grill-with-docs、ask-matt 都有逐模組定目標與觸發那一行）。 |
+| AC-005 | REQ-001, REQ-002, REQ-003, REQ-004 | 模擬情境：在含 CLAUDE.md 目標表的暫存測試專案，安裝新版外掛後用全新 session 送出 5 個請求，回覆第一行符合預期：S1 加功能沒提效能 → 含 optimizing-performance；S2 要求省 RAM → 含 optimizing-performance；S3 CPU 變高 → 含 optimizing-performance 與 diagnosing-bugs；S4 I2C 讀值偶爾錯（I2C 在沒有效能目標的模組）→ 含 diagnosing-bugs、不含 optimizing-performance；S5 改沒有目標的模組 → 不含 optimizing-performance。 | 開發機 | 用 `claude -p` 在暫存專案逐一執行 | PASS（2026-12-21，mattpocock-skills 1.6.0）：暫存韌體專案（目標表含 sensing、comm 省 CPU；I2C、UI 不在表內），`claude -p` 全新 session，第一輪因使用者層級 discussion-picker-hook 先問要用哪個 skill，第二輪回答 ask-matt 後的回覆第一行與實際載入：S1「使用 skill：grilling、spec-governance、optimizing-performance」；S2「使用 skill：ask-matt → optimizing-performance」；S3「使用 skill：optimizing-performance + diagnosing-bugs」；S4「使用 skill：diagnosing-bugs」（未載入 optimizing-performance）；S5「使用 skill：grilling、spec-governance」（未載入 optimizing-performance）。測試 session 未改任何檔案。 |
+| AC-006 | REQ-005 | 套件測試、monorepo 跨套件測試、`assemble_plugin.py rehearse`、`npm run check-frontmatter` 與 `claude plugin validate . --strict` 通過；發版後 `claude plugin update` 安裝的版本含 optimizing-performance。 | 開發機 | 自動測試與安裝檢查 | PASS：plugin 72、distribution 50、monorepo 108、governance／device／diagnosis 105／19／17／10 全部 OK；`assemble_plugin.py rehearse`、`validate_distribution.py`、`validate_integration.py`（19 skills）、architecture release gate（VERIFIED）、`npm run check-frontmatter` 通過；`claude plugin validate . --strict` 僅有 main 既有的 plugin 根目錄 CLAUDE.md 警告。PR #90 合併、0.29.0 發版後 `claude plugin update` 從 1.5.0 更新到 1.6.0（commit bd95602），`claude plugin list` 顯示 1.6.0，安裝目錄含 `skills/engineering/optimizing-performance`。 |
 
 ## Acceptance Mapping
 
@@ -688,6 +688,7 @@ None.
 | 40 | 2026-12-21 | Q-016 採用並修正時機：新增 DEC-031（取代 DEC-030）、DISC-017；DEC-032（退化門檻）待決定。 |
 | 42 | 2026-12-21 | Q-017 回答「依類型定門檻」：新增 DEC-033（取代 DEC-032、細化 DEC-020）、DISC-018；DEC-034（baseline 存放位置）待決定。 |
 | 44 | 2026-12-21 | Q-018 回答「摘要進版控」：新增 DEC-035（取代 DEC-034）、DISC-019。 |
+| 59 | 2026-12-21 | 交付完成：AC-001～AC-006 填入證據（PR #90、0.29.0／plugin 1.6.0、S1–S5 模擬結果），status 改為 implemented。 |
 | 58 | 2026-12-21 | 使用者看過使用流程說明後確認提案：新增 DISC-024，status 改為 confirmed。 |
 | 57 | 2026-12-21 | Q-021 採用 G1–G5 修正：新增 DEC-040、DISC-023；修正 REQ-001、REQ-003、REQ-004、REQ-005、AC-005、AC-006；Solution 加入「開始執行」後的執行階段。 |
 | 56 | 2026-12-21 | 使用者要求模擬測試後重開為 working：寫入端到端模擬（G1–G5）；改用精簡版 spec-governance 格式；Q-021 待答。 |
