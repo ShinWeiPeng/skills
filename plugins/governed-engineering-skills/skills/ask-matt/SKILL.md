@@ -26,7 +26,9 @@ When a step uses two skills, name both. When no row fits, say `使用 skill：as
 | Discussing a change in a project that already has code | `grilling` |
 | Discussing a new project with no code and no docs | `grill-me` |
 | Discussing a project with docs (`GLOSSARY.md`, ADRs, SPECs) but no code yet | `grill-with-docs`, with `domain-modeling` for glossary terms and ADRs |
-| Something is broken, failing, flaky or slow | `diagnosing-bugs` |
+| Something is broken, failing or flaky | `diagnosing-bugs` |
+| Something got slower, or its CPU or RAM use went up: a performance regression (變慢、CPU／RAM 變高) | `optimizing-performance` and `diagnosing-bugs`: the first says what to measure, the second finds where, then the first fixes and measures again |
+| Asked to optimize, save CPU or RAM, or use more cores (優化、省 CPU／RAM、多核心) | `optimizing-performance` |
 | Writing code: a new feature, a bug fix or a refactor | `tdd` |
 | Before reporting any code change as done | `delivery-quality-gate` |
 | An acceptance row in the SPEC has verification layer `實機` | `validate-on-device` |
@@ -54,6 +56,6 @@ If a step shows that the SPEC itself must change, stop, update the SPEC with the
 
 ## Project conventions
 
-- **New projects:** before any code, agree the directory structure with the user and record it in the SPEC.
+- **New projects:** before any code, agree the directory structure with the user and record it in the SPEC. When the whole project has been discussed, and before implementation starts, agree a performance goal for each module and record it in the SPEC; writing the `CLAUDE.md` goal table and its trigger line from `optimizing-performance` is the first step after 開始執行.
 - **Test output:** logs, captures, measurements and reports go in their own folder and into `.gitignore`. Test source code stays in Git.
 - **Debug logs while diagnosing:** `diagnosing-bugs` may add temporary logging without 開始執行; it lists what it added, never commits it, and removes it before it finishes.

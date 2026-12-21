@@ -1,5 +1,5 @@
 {
-  "content_fingerprint": "sha256:502d1bead3a029447d32867d4288a960e21b6b2a9a777cacffb7e4ec90d3b3b0",
+  "content_fingerprint": "sha256:2ff5c91ac856dc4825521210e0441739c862ea3b1d9338f03f14e09e3aa55f65",
   "files": [
     {
       "path": ".changeset/applied/0.10.0/formatter-governance.md",
@@ -147,6 +147,11 @@
       "size": 378
     },
     {
+      "path": ".changeset/applied/0.28.0/skill-package-audit.md",
+      "sha256": "fe5ccfe97a1ed6d72868fb0d05e3db580a933ecfe7d0c3adf13033014a6b6f2d",
+      "size": 1265
+    },
+    {
       "path": ".changeset/applied/0.3.0/explicit-prerelease-group.md",
       "sha256": "eb45c1bb276d6e6dcdaace79742e3ced496226b3ad4c3e0734663ebd862cc316",
       "size": 180
@@ -282,18 +287,18 @@
       "size": 343
     },
     {
-      "path": ".changeset/release-state.json",
-      "sha256": "fd5fc236daaad223556366751190501c317e152deb460b71f43226ebfa8cd082",
-      "size": 272
+      "path": ".changeset/optimizing-performance.md",
+      "sha256": "55ff51298f7ba639286ec05423b89e3f4b3ba7fb725a24292c2fdb6fbbe4435c",
+      "size": 897
     },
     {
-      "path": ".changeset/skill-package-audit.md",
-      "sha256": "fe5ccfe97a1ed6d72868fb0d05e3db580a933ecfe7d0c3adf13033014a6b6f2d",
-      "size": 1265
+      "path": ".changeset/release-state.json",
+      "sha256": "3493dc11b836dd7ae3915df2bec4fa3948ad2b6c8f9c28056bdd141d8dff9210",
+      "size": 275
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "cb471b15cbf11d39060be19725e26fd3cc47194aaa09a2a8b85cc6577c3b706d",
+      "sha256": "7ef21326d94c9e11aef41e31ba71dc8a87127751fd0f414ca38945192bcd3890",
       "size": 1792
     },
     {
@@ -303,8 +308,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "34ec9975a81159f6eb8b8995e7c3bedd21cdfd0c37a24cbc9c5544fbe6b4ce34",
-      "size": 18462
+      "sha256": "980bffdb403f05b6da887f7029d776b75d33028c84d98a1716c967e3b8aec794",
+      "size": 19101
     },
     {
       "path": "docs/versioning.md",
@@ -313,7 +318,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "c3e0c1f191846d0ebd39a516a8993e5950fb8921413560aea3640a6392c0c8be",
+      "sha256": "db2a293a9e93145a8c26025da003c7db38f29f9de89f2375a6e8be38cb08729c",
       "size": 402
     },
     {
@@ -323,8 +328,8 @@
     },
     {
       "path": "scripts/validate_integration.py",
-      "sha256": "950a33433fe57f8fe282542aa3f535cd6f186f81fe20697090b54e4091ad84a4",
-      "size": 4276
+      "sha256": "ef98f2a91a24874a764accee21f3a8ec3fc1c44e50b8f2e4c97424ec35f2084f",
+      "size": 4336
     },
     {
       "path": "scripts/version_governance.py",
@@ -333,8 +338,8 @@
     },
     {
       "path": "skills/ask-matt/SKILL.md",
-      "sha256": "e7b3ae42454175945e44a0790a7dfdbe37760388c3967f1bede55049fba3095c",
-      "size": 3816
+      "sha256": "359abb6198669b09726e61a0886b1a25f25972e202ce490681481483dd763ae7",
+      "size": 4457
     },
     {
       "path": "skills/ask-matt/agents/openai.yaml",
@@ -853,8 +858,8 @@
     },
     {
       "path": "skills/grill-me/SKILL.md",
-      "sha256": "127843a2ba510b943c2a6645f4cce37884b681d09c66eae964d8b6e6bf671a13",
-      "size": 641
+      "sha256": "e26599a312f654ce14bf8ae641e8b3c938b44fe0319aa529573fcb389d50129d",
+      "size": 1050
     },
     {
       "path": "skills/grill-me/agents/openai.yaml",
@@ -863,8 +868,8 @@
     },
     {
       "path": "skills/grill-with-docs/SKILL.md",
-      "sha256": "26742f4e23c8208c22945a13d91f4a8e7ad5998ffc6efd815c1b8051b85d1193",
-      "size": 612
+      "sha256": "1f539b3cc0b0b5f368c5656c329d13cdce0ba39b36a7e75be3520ef5ad0d60e8",
+      "size": 1050
     },
     {
       "path": "skills/grill-with-docs/agents/openai.yaml",
@@ -880,6 +885,36 @@
       "path": "skills/grilling/agents/openai.yaml",
       "sha256": "6f980463e9a2baa4268395e52f18a8401eb461be4595e8e6de90a1c143b72797",
       "size": 114
+    },
+    {
+      "path": "skills/optimizing-performance/SKILL.md",
+      "sha256": "985156450ea4bb230e391706882f569c4c22371dbee10721d146a9b0470e0937",
+      "size": 4799
+    },
+    {
+      "path": "skills/optimizing-performance/agents/openai.yaml",
+      "sha256": "2482109fee9047c23095ca716b795c07612d36109b90810deaa504e45c4255cc",
+      "size": 130
+    },
+    {
+      "path": "skills/optimizing-performance/references/baseline.md",
+      "sha256": "d8c185bd879e9a4b29e59a804703bd509eacb09b03cff89adb149e73614d6ea3",
+      "size": 1502
+    },
+    {
+      "path": "skills/optimizing-performance/references/firmware-c.md",
+      "sha256": "89d5c9a500e50b2d867f3c20996d5e0a64a3a1195a0e931c85b922c3c9f2191b",
+      "size": 2879
+    },
+    {
+      "path": "skills/optimizing-performance/references/goal-table.md",
+      "sha256": "3fa1b8b697912400fe0ca04f93df3e5504ac1d5fb336ba8be7427627bf5cb378",
+      "size": 2071
+    },
+    {
+      "path": "skills/optimizing-performance/references/python.md",
+      "sha256": "3c7f9afb15337fd8a6e2788bedcc80c5caebb0ef15baf06670f61807c19d4295",
+      "size": 2073
     },
     {
       "path": "skills/pr/CREDITS.md",
@@ -999,5 +1034,5 @@
   ],
   "plugin_name": "governed-engineering-skills",
   "schema_version": "1.0.0",
-  "version": "0.28.0"
+  "version": "0.29.0"
 }
