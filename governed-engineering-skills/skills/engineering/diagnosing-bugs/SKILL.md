@@ -3,41 +3,20 @@ name: diagnosing-bugs
 description: Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow.
 ---
 
-## Engineering discussion entry
-
-For every engineering task, `grilling` owns discussion state from entry, including
-read-only diagnosis, explanation and proposal exploration. Start or resume the
-same task's canonical working SPEC in `specs/` before a substantive answer. Initial
-fact discovery may precede entry; ask only genuine unresolved user decisions.
-Supporting skills still diagnose, explain and compare alternatives.
-
-Use the spec-governance discussion entry contract at
-`references/discussion-entry.md` in the resolved spec-governance skill. Save sourced
-goals, constraints, facts, answers and candidate suggestions. A candidate is not an
-adopted requirement or execution grant; rejected/deferred candidates do not block
-the original task. If saving fails, disclose the gap and continue discussion or repair; only dependent product changes wait for synchronization. Pure discussion may finish with a saved working record and no
-formal SPEC. Materialize only a complete adopted change scope, expected behavior,
-decisions and acceptance criteria. Reopen confirmed changes and create successors
-for implemented contracts using the existing lifecycle.
-
-Explicitly invoke the discussion owner and router with the actual task, turn and
-source references. Save and verify the current discussion before dependent product
-operations and before completing the turn. The bundle registers no lifecycle hooks
-and requires no host trust, loading or firing evidence. Preserve legacy observations
-as history. Permit bounded repair; after failed synchronization, report the unsaved
-scope and keep reading, discussion and document repair available. Product changes
-still require the current SPEC and valid execution authorization. Reply hashes are
-audit evidence; they do not prove semantic completeness or intercept host tools.
-
-
-
 # Diagnosing Bugs
 
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
-## Governed entry gate
+## Debug logs and 開始執行
 
-Invoke the `engineering-risk-routing` skill and follow its shared governed entry gate before instrumentation or repair. A request to diagnose authorizes finding and explaining the cause; it does not by itself authorize mutation. Obtain implementation authority before fixing or adding persistent instrumentation.
+Diagnosing is allowed before 開始執行, and so is temporary instrumentation: debug logs, probes and measurement code you add to find the cause. Rules for it:
+
+- List every file and line you instrumented in your reply.
+- Note when the instrumentation may change timing (common on firmware: a serial log inside an ISR or a tight loop).
+- Never commit it, and remove all of it before you finish (see Phase 6).
+- Flashing, resetting or driving real hardware still needs the user's permission first.
+
+The fix itself is a product change: agree it in the change's SPEC and wait for 開始執行 before writing it.
 
 When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear mental model of the relevant modules, and check ADRs in the area you're touching.
 
@@ -117,7 +96,7 @@ Done when **every remaining element is load-bearing**: removing any one of them 
 
 Do not proceed until you have reproduced **and** minimised.
 
-## Phase 2.5 — Align a shared computation model
+## Phase 2.5: Align a shared computation model
 
 Before hypotheses, decide whether the bug has **model-alignment risk**. This phase is required when the failure depends on any of:
 
@@ -136,7 +115,7 @@ After presenting the packet, **stop and ask the user to confirm the computation 
 
 Do not generate ranked hypotheses, declare a root cause, or compare repairs until the user confirms the model. If the user corrects it, revise the packet and repeat the gate. If the user is unavailable, report the diagnosis as `BLOCKED` at the understanding gate rather than silently treating the model as confirmed.
 
-## Phase 3 — Hypothesise
+## Phase 3: Hypothesise
 
 Generate **3–5 ranked hypotheses** before testing any of them. Single-hypothesis generation anchors on the first plausible idea.
 
@@ -168,7 +147,7 @@ Write the regression test **before the fix**, but only if there is a **correct s
 
 A correct seam is one where the test exercises the **real bug pattern** as it occurs at the call site. If the only available seam is too shallow (single-caller test when the bug needs multiple callers, unit test that can't replicate the chain that triggered the bug), a regression test there gives false confidence.
 
-**If no correct seam exists, that itself is the finding.** Note it. The codebase architecture is preventing the bug from being locked down. Record the missing seam for a separate architecture proposal.
+**If no correct seam exists, that itself is the finding.** Note it. The codebase architecture is preventing the bug from being locked down. Record the missing seam in the SPEC so the fix can add one.
 
 If a correct seam exists:
 
@@ -186,16 +165,5 @@ Required before declaring done:
 - [ ] Regression test passes (or absence of seam is documented)
 - [ ] All `[DEBUG-...]` instrumentation removed (`grep` the prefix)
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
-- [ ] The hypothesis that turned out correct is stated in the commit / PR message, so the next debugger learns
+- [ ] The hypothesis that turned out correct is stated in the commit message, so the next debugger learns
 - [ ] For model-alignment bugs, the confirmed Debug Model Packet still explains the final evidence, or its correction is recorded
-
-## Compare the proposed fix with the adopted contract
-
-Before turning a diagnosis into tests or a code repair, register every new or
-changed fix and complete the spec-governance
-[fix contract review](../spec-governance/references/discussion-entry.md#diagnosis-fix-contract-review).
-Present specific clauses for applicable states, ordering, success, failure,
-rollback and retry. Do not turn a shared goal into implied adopted behavior.
-Covered repairs retain valid authority. Changed or unknown behavior returns to
-grilling before dependent mutation; investigation remains available. Answering
-why a failure occurs does not confirm its repair or resolve the pending question.

@@ -9,187 +9,55 @@ ROOT = (
     / "skills/engineering/explain-code-flow"
 )
 SKILL = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-METADATA = (ROOT / "agents" / "openai.yaml").read_text(encoding="utf-8")
 
 
 class ExplainCodeFlowContractTests(unittest.TestCase):
-    def test_only_schema_2_1_and_2_2_have_formal_support(self) -> None:
-        matrix = SKILL.split("### Enforce the capability matrix", 1)[1].split(
-            "### Route a blocked request through governance", 1
-        )[0]
-        data_rows = [
-            line
-            for line in matrix.splitlines()
-            if line.startswith("| ")
-            and not line.startswith("| Standard ")
-            and not line.startswith("|---")
+    def test_works_without_architecture_files(self) -> None:
+        self.assertIn("no architecture files are required", SKILL)
+        for removed in (
+            "architecture/manifest.yaml",
+            "govern-modular-event-architecture",
+            "architecture_cli.py",
+            "capability matrix",
+        ):
+            self.assertNotIn(removed, SKILL)
+
+    def test_reading_levels_are_ordered(self) -> None:
+        levels = [
+            "Level 0 - System",
+            "Level 1 - Flow",
+            "Level 2 - Module or symbol",
+            "Level 3 - Code region",
         ]
-
-        self.assertEqual(3, len(data_rows))
-        self.assertTrue(
-            data_rows[0].startswith("| `2.1.0` | `2.1.0` | Supported | Supported after")
-        )
-        self.assertTrue(
-            data_rows[1].startswith("| `2.2.0` | `2.2.0` | Supported | Supported after")
-        )
-        self.assertTrue(data_rows[2].startswith("| Any other pair, including `1.x` |"))
-
-    def test_governance_owns_formal_view_translation(self) -> None:
-        self.assertIn(
-            "Read the validated generated System or Parent view as the formal architecture input.",
-            SKILL,
-        )
-        self.assertIn(
-            "Do not reinterpret the complete manifest schema or independently regenerate a competing formal view",
-            SKILL,
-        )
-        self.assertIn(
-            "it owns manifest validation, generated-view comparison, baseline reconciliation, adoption readiness, and applicable language analyzers",
-            SKILL,
-        )
-        self.assertIn(
-            "Let the governance checker and renderer own the expected-page inventory",
-            SKILL,
-        )
-
-    def test_local_explanation_is_not_blocked_by_schema_gate(self) -> None:
-        self.assertIn(
-            "Apply this gate only to Level 0 System requests and Level 1 Parent requests.",
-            SKILL,
-        )
-        self.assertIn(
-            "Do not apply it to a Flow, module, symbol, function, method, or code-region request.",
-            SKILL,
-        )
-        self.assertIn(
-            "For a Flow, module, symbol, function, method, or code-region request, continue with static analysis even when the gate would fail.",
-            SKILL,
-        )
-
-    def test_capability_and_project_validity_are_distinct(self) -> None:
-        self.assertIn("Distinguish capability from project validity:", SKILL)
-        self.assertIn("it is not evidence that the project itself is invalid", SKILL)
-        self.assertIn(
-            "lacks complete evidence is `BLOCKED` for formal System/Parent guidance",
-            SKILL,
-        )
-
-    def test_coverage_separates_inspection_from_analyzer_verdict(self) -> None:
-        self.assertIn("Inspection coverage", SKILL)
-        self.assertIn("Analyzer verdict", SKILL)
-        self.assertIn("Never translate `已檢視` into analyzer `PASS`", SKILL)
-
-    def test_schema_2_1_and_2_2_evidence_is_exposed(self) -> None:
-        for required in (
-            "production, generated-production, development, derived-documentation, and build-output",
-            "Type ownership, State ownership, and cross-module Boundary Mapping",
-            "For schema 2.1.0 or 2.2.0, include the inherited execution contract",
-            "schema 2.1.0/2.2.0 inherited workload",
-            "C/C++ consistency requires complete AST evidence",
-        ):
-            with self.subTest(required=required):
-                self.assertIn(required, SKILL)
-
-    def test_ui_metadata_still_invokes_the_updated_skill(self) -> None:
-        self.assertIn('display_name: "迭代式程式資料流與架構導讀"', METADATA)
-        self.assertIn("$explain-code-flow", METADATA)
-        self.assertIn("所有程式理解問題", METADATA)
-        self.assertIn("Schema 2.1.0/2.2.0 正式視圖", METADATA)
-        self.assertIn("原始碼與 AST 證據", METADATA)
-        self.assertNotIn("allow_implicit_invocation", METADATA)
-
-    def test_every_code_understanding_request_is_in_scope(self) -> None:
-        frontmatter = SKILL.split("---", 2)[1]
-        for required in (
-            "Use for every code-understanding request",
-            "what code does",
-            "how data reaches a driver or other sink",
-            "where state changes",
-            "why a branch exists",
-        ):
-            with self.subTest(required=required):
-                self.assertIn(required, frontmatter)
-
-    def test_routing_is_deterministic_and_level_specific(self) -> None:
-        routing = SKILL.split("## Route every code-understanding request", 1)[1].split(
-            "## Apply the formal-governance gate", 1
-        )[0]
-        expected_cases = {
-            "講解專案內多關節路徑規劃到實際 driver 輸出": "Level 1 Flow",
-            "MJ_SetupTrajectory() 做什麼？": "Level 2 Module or symbol",
-            "第 120–145 行的 branch 為什麼 early return？": "Level 3 Code region",
-        }
-        for prompt, expected_level in expected_cases.items():
-            with self.subTest(prompt=prompt):
-                row = next(line for line in routing.splitlines() if prompt in line)
-                self.assertIn(expected_level, row)
-        self.assertIn("cross-module path from A to B", routing)
-
-    def test_specialized_workflows_keep_primary_ownership(self) -> None:
-        routing = SKILL.split("## Route every code-understanding request", 1)[1].split(
-            "## Distinguish the two level systems", 1
-        )[0]
-        self.assertIn("implementation or TDD workflow lead", routing)
-        self.assertIn("the `diagnosing-bugs` skill lead", routing)
-        self.assertIn("The `code-review` skill lead", routing)
-        self.assertIn("this skill is supporting only", routing)
-
-    def test_attachments_cannot_replace_code_flow_guidance(self) -> None:
-        self.assertIn(
-            "Do not let an attached presentation, document, spreadsheet, diagram, or note replace the code-understanding deliverable.",
-            SKILL,
-        )
-        self.assertIn(
-            "A code-understanding response is not replaced by an artifact-editing plan or general summary",
-            SKILL,
-        )
-
-    def test_level_1_flow_final_self_check_is_complete(self) -> None:
-        checks = SKILL.split("## Validate the response contract before returning", 1)[
-            1
-        ].split("## Save only on explicit request", 1)[0]
-        for required in (
-            "project-to-Parent-to-Flow breadcrumb",
-            "owner, description, trigger, source data meaning, and entrypoint",
-            "Mermaid sequence diagram",
-            "#｜Module｜Action｜Receives｜Emits｜State changes｜Side effects｜程式錨點",
-            "success result and committed state",
-            "every evidenced error branch and handling outcome",
-            "timing and task/thread/interrupt/queue/callback boundaries",
-            "inherited execution evidence when declared",
-            "implementation links and core function roles",
-            "evidence-backed risks and uncertainties",
-            "compact navigation block",
-        ):
-            with self.subTest(required=required):
-                self.assertIn(required, checks)
-
-    def test_existing_output_api_is_preserved(self) -> None:
-        headings = (
-            "## 1. 專案定位",
-            "## 2. 架構地圖",
-            "## 3. 開發者閱讀導覽",
-            "## 4. 完整資料流索引",
-            "## 5. 開發任務索引",
-            "## 6. Coverage ledger",
-            "## 7. 架構與資料流風險",
-            "## 8. 下一層導讀選項",
-        )
-        positions = [SKILL.index(heading) for heading in headings]
-
+        positions = [SKILL.index(level) for level in levels]
         self.assertEqual(sorted(positions), positions)
-        for heading in headings:
-            with self.subTest(heading=heading):
-                self.assertEqual(1, SKILL.splitlines().count(heading))
-        self.assertIn(
-            "`**正式架構脈絡：可用** — Standard/Schema: <validated pair>`",
-            SKILL,
-        )
-        self.assertIn(
-            "`**正式架構脈絡：受限** — <missing, legacy, unsupported, invalid, or stale reason>`",
-            SKILL,
-        )
-        self.assertIn("### 精簡導覽", SKILL)
+        self.assertIn("Expand one level per follow-up", SKILL)
+
+    def test_level_zero_headings_are_in_order(self) -> None:
+        headings = [
+            "## 1. \u5c08\u6848\u5b9a\u4f4d",
+            "## 2. \u67b6\u69cb\u5730\u5716",
+            "## 3. \u958b\u767c\u8005\u95b1\u8b80\u5c0e\u89bd",
+            "## 4. \u5b8c\u6574\u8cc7\u6599\u6d41\u7d22\u5f15",
+            "## 5. \u958b\u767c\u4efb\u52d9\u7d22\u5f15",
+            "## 6. \u67b6\u69cb\u8207\u8cc7\u6599\u6d41\u98a8\u96aa",
+            "## 7. \u4e0b\u4e00\u5c64\u5c0e\u8b80\u9078\u9805",
+        ]
+        positions = [SKILL.index(heading) for heading in headings]
+        self.assertEqual(sorted(positions), positions)
+
+    def test_other_skills_lead_when_the_goal_is_to_change_code(self) -> None:
+        for lead in ("`tdd` leads", "`diagnosing-bugs` leads", "`code-review` leads"):
+            self.assertIn(lead, SKILL)
+
+    def test_evidence_labels_and_navigation(self) -> None:
+        for label in ("`\u5df2\u78ba\u8a8d`", "`\u63a8\u8ad6`", "`\u5f85\u78ba\u8a8d`"):
+            self.assertIn(label, SKILL)
+        self.assertIn("### \u7cbe\u7c21\u5c0e\u89bd", SKILL)
+        self.assertIn("never invent a line number", SKILL)
+
+    def test_explanation_is_read_only(self) -> None:
+        self.assertIn("This skill only reads.", SKILL)
 
 
 if __name__ == "__main__":

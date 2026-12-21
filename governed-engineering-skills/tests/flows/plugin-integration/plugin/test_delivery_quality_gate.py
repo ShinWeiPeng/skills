@@ -46,9 +46,7 @@ class DeliveryQualityGateContractTests(unittest.TestCase):
 
     def test_delivery_workflows_call_the_gate(self) -> None:
         # AC-001
-        for name in ("implement", "implement-spec", "ask-matt"):
-            with self.subTest(skill=name):
-                self.assertIn("delivery-quality-gate", read(ENGINEERING / name / "SKILL.md"))
+        self.assertIn("delivery-quality-gate", read(ENGINEERING / "ask-matt" / "SKILL.md"))
 
     def test_checks_are_found_or_recorded_in_the_project(self) -> None:
         # AC-002
@@ -80,7 +78,8 @@ class DeliveryQualityGateContractTests(unittest.TestCase):
             with self.subTest(row=row):
                 self.assertIn(f"| {row} |", self.report)
         self.assertIn("all four rows are `PASS`", self.report)
-        self.assertIn("`formatter-governance`", self.skill)
+        self.assertIn("format only the code this change touched", self.skill)
+        self.assertIn("Never reformat whole files or the whole project", self.skill)
         self.assertIn("do not report the delivery as complete", self.skill)
 
     def test_default_tools_and_install_consent(self) -> None:

@@ -188,7 +188,7 @@ def _gate_command(args: argparse.Namespace) -> int:
         )
     if args.evidence:
         storage_path = (
-            Path(__file__).resolve().parents[2] / "verification-ladder/scripts"
+            Path(__file__).resolve().parent
         )
         if storage_path.is_dir():
             sys.path.insert(0, str(storage_path))

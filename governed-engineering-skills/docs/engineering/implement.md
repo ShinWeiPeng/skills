@@ -1,3 +1,5 @@
+> **Archived.** Removed in governed-engineering-skills 0.28.0 (SPEC-0079 skill package audit). ask-matt runs tdd, delivery-quality-gate, validate-on-device and code-review after 開始執行.
+
 Availability:
 
 Install **Governed Engineering Skills** in Codex from the personal Git Marketplace or in Claude Code as the `mattpocock-skills` plugin, then start a new Codex task or Claude Code session.

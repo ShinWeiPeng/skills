@@ -1,16 +1,31 @@
-# Native evidence providers
+# Operating-system evidence providers
 
-- `etw-wpr`: Windows ETW/WPR for scheduler, context-switch, CPU, waits, memory, I/O, and networking. Native artifacts are ETL plus a bounded export usable by the evaluator.
-- `perf-ftrace`: Linux perf and tracefs/ftrace scheduler events such as `sched_switch` and `sched_waking`. Preserve trace-loss counters and a text/JSON export.
-- `instruments-xctest`: iOS Instruments, xctrace, XCTest metrics, and os_signpost. When the agent is not running on macOS, generate guided capture/export steps for the user.
-- `structured-log`: application events and O(1) statistics for bare-metal targets or an explicitly allowed fallback.
+Read this only when a claim is about scheduling, CPU, memory, I/O or network behaviour of an application running on Windows or Linux. Application logs prove what the program did; only the operating system's own trace proves how it was scheduled and what resources it used.
 
-Native traces are authoritative for scheduler/resource criteria. Application events are authoritative for domain semantics. Correlate both with a run ID and monotonic markers. If correlation is required but missing, return `BLOCKED`; never choose whichever source gives the more favorable result.
+## Windows: ETW with WPR
 
-If a required Windows, Linux, or iOS native provider is unavailable, return `BLOCKED`. Structured application logs remain valid for domain semantics but cannot pass scheduler, CPU, memory, I/O, or network resource criteria. Bare-metal and custom targets may use structured logs and O(1) statistics as their selected provider.
+Recording needs an elevated prompt, so ask the user first.
 
-## Profile action examples
+```powershell
+wpr -start CPU -start DiskIO -filemode
+# run the workload for a bounded time
+wpr -stop artifacts\validation\<run>\trace.etl
+```
 
-Declare native commands as bounded executable-plus-argv actions and review them for the installed tool version before execution. Because WPR start is asynchronous, wrap Windows start/workload/size-monitor/stop in one reviewed foreground helper and expose it as `trace_role: record`; a raw `wpr -start` action is rejected. Typical Linux phases use `perf sched record -o <perf.data> -- <declared workload>` and `perf script -i <perf.data>`. Typical iOS phases use `xcrun xctrace record` and a separate `xcrun xctrace export` action on macOS.
+Open the `.etl` in Windows Performance Analyzer, or export the tables you need with `wpaexporter`, and quote the numbers that decide the criterion. Keep `-start` and `-stop` in one script so a trace is never left running.
 
-These are patterns, not permission to invent a workload, provider profile, process scope, or output path. Put the exact reviewed argv in the target project's profile. Mark native capture actions with `risk: trace`, the appropriate `trace_role`, a monitored `bounded_artifact`/`max_artifact_bytes` for start or record, and an idempotent stop/cancel cleanup. Administrator/root/Developer Mode remains an explicit approval boundary. If trace approval is withheld, record the decision and return `BLOCKED` for affected native-resource criteria.
+## Linux: perf and ftrace
+
+```bash
+perf sched record -o artifacts/validation/<run>/perf.data -- <workload>
+perf sched latency -i artifacts/validation/<run>/perf.data
+perf script -i artifacts/validation/<run>/perf.data > artifacts/validation/<run>/perf.txt
+```
+
+Check perf's lost-event count: a trace that lost events cannot prove a scheduling claim, so the verdict is `BLOCKED`.
+
+## Rules
+
+- Bound every trace by time and file size, and stop it even when the workload fails.
+- Mark the start and end of the workload in the application log with a run ID, so the trace and the log can be matched.
+- When the trace is missing or incomplete, the verdict for that criterion is `BLOCKED`; never fall back to the application log for a resource claim.

@@ -7,7 +7,7 @@ description: Build and sharpen a project's domain model. Use when discussing cod
 
 Actively build and sharpen the project's domain model as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `GLOSSARY.md` for vocabulary is not this skill: that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
 
-Before changing domain files or ADRs, invoke the `engineering-risk-routing` skill and follow its shared governed entry gate. In Plan mode, propose the exact diff but do not write it. Never mark an ADR accepted or invent approval metadata.
+Never mark an ADR accepted or invent approval metadata: the user accepts ADRs.
 
 ## File structure
 
@@ -79,5 +79,5 @@ If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](
 
 Prefer `GLOSSARY.md` and `GLOSSARY-MAP.md`. If only legacy `CONTEXT.md` or
 `CONTEXT-MAP.md` exists, read it before creating a glossary, preserve its content,
-and use the existing governed document-update workflow for an authorized rename.
+and rename it only when the user asks.
 Do not silently create a second glossary or rename project files during discovery.

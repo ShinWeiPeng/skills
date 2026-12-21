@@ -42,8 +42,8 @@ def _governance_files(
     files: dict[Path, str | Path] = {
         project_root / "tools/architecture/validation_layout.py": SKILL_ROOT
         / "scripts/validation_layout.py",
-        project_root / "tools/architecture/run_storage.py": SKILL_ROOT.parent
-        / "verification-ladder/scripts/run_storage.py",
+        project_root / "tools/architecture/run_storage.py": SKILL_ROOT
+        / "scripts/run_storage.py",
         project_root / "AGENTS.md": ASSETS / "AGENTS.md.tmpl",
         project_root
         / "architecture"

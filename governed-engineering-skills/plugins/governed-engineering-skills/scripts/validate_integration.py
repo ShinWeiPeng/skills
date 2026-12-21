@@ -19,47 +19,38 @@ EXPECTED_SKILLS = {
     "ask-matt",
     "diagnosing-bugs",
     "grill-with-docs",
-    "triage",
-    "improve-codebase-architecture",
-    "setup-matt-pocock-skills",
     "tdd",
-    "to-spec",
-    "to-tickets",
-    "wayfinder",
-    "implement",
     "prototype",
     "research",
     "domain-modeling",
-    "codebase-design",
     "code-review",
-    "resolving-merge-conflicts",
     "grill-me",
     "grilling",
-    "handoff",
-    "teach",
-    "writing-for-agents",
-    "implement-spec",
     "pr",
     "retro",
-    "wizard",
-    "to-questionnaire",
-    "wait-what",
     "clarify-improvement-proposals",
     "explain-code-flow",
-    "formatter-governance",
     "delivery-quality-gate",
     "govern-modular-event-architecture",
     "validate-on-device",
-    "verification-ladder",
-    "engineering-risk-routing",
     "spec-governance",
 }
 IMPLICIT_ROUTE_SKILLS = {
     "ask-matt",
     "grill-me",
     "grill-with-docs",
-    "wayfinder",
+    "grilling",
     "spec-governance",
+    "tdd",
+    "delivery-quality-gate",
+    "validate-on-device",
+    "code-review",
+    "diagnosing-bugs",
+    "explain-code-flow",
+    "clarify-improvement-proposals",
+    "research",
+    "prototype",
+    "pr",
 }
 
 
@@ -73,7 +64,7 @@ def main() -> int:
         )
     if "hackmd-note-writer" in actual:
         errors.append("hackmd-note-writer must remain outside this plugin")
-    for route_name in ("ask-matt", "handoff"):
+    for route_name in ("ask-matt",):
         route_text = (
             (SKILLS_ROOT / route_name / "SKILL.md")
             .read_text(encoding="utf-8")

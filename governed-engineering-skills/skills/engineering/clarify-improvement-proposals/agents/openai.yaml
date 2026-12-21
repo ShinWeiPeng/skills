@@ -1,4 +1,4 @@
 interface:
   display_name: "Clarify Improvement Proposals"
-  short_description: "Clarify flow, cost, evidence, and tradeoffs."
-  default_prompt: "Use $clarify-improvement-proposals to clarify every ambiguity, compare Flow execution cost and evolution impact, screen product features for algorithm decisions, and produce a proposal that distinguishes estimated, calibrated, validated, and blocked evidence."
+  short_description: "Clarify every ambiguity, then compare options with costs and evidence."
+  default_prompt: "Use $clarify-improvement-proposals to clarify every ambiguity one question at a time, screen product features for algorithm decisions, and produce a proposal whose validation rows name 開發機 or 實機."

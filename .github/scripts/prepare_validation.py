@@ -11,7 +11,7 @@ import stat
 import tempfile
 
 
-FILES = ("layout.yaml", "verification-ladder.yaml")
+FILES = ("layout.yaml",)
 
 
 def safe(path: Path) -> Path:

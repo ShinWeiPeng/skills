@@ -179,34 +179,6 @@ class LayoutTests(unittest.TestCase):
         self.policy["required_analyzers"] = ["rust"]
         self.assertEqual(self.assess()["verdict"], "PASS")
 
-    def test_terminal_test_run_is_not_a_legacy_test_root(self):
-        sys.path.insert(0, str(ROOT / "skills/engineering/verification-ladder/scripts"))
-        from run_storage import allocate_run, finalize_run
-
-        self.write("architecture/manifest.yaml", json.dumps(self.manifest))
-        self.policy["entries"].extend(
-            [
-                {"include": ["architecture/**"], "role": "metadata"},
-                {"include": ["artifacts/tests/**"], "role": "run-output"},
-            ]
-        )
-        run = allocate_run(
-            self.root,
-            "tests",
-            metadata={
-                "target": {"module": "one"},
-                "scenario": "fixture",
-                "tool": {"name": "fixture", "version": "1"},
-                "command": ["fixture"],
-                "source": {"revision": "fixture", "dirty_sha256": "0" * 64},
-                "inputs": {},
-            },
-        )
-        (run / "result.txt").write_text("observed")
-        finalize_run(self.root, run, "PASS")
-        result = self.assess()
-        self.assertEqual(result["verdict"], "PASS", result)
-
     def test_flat_artifact_cannot_pass(self):
         self.policy["entries"].append(
             {"include": ["artifacts/**"], "role": "run-output"}

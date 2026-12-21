@@ -7,101 +7,63 @@
 ```mermaid
 flowchart TD
     n_delivery_workflow_domain["delivery_workflow_domain (L1)<br/>從規劃、實作到審查的受治理交付流程"]
-    n_spec_governance_domain["spec_governance_domain (L2)<br/>規格保存、調和、具體化與追溯驗證"]
-    n_formatter_governance_domain["formatter_governance_domain (L2)<br/>在產品程式碼修改前選擇並執行單一格式化政策"]
+    n_spec_governance_domain["spec_governance_domain (L2)<br/>每個變更一份 SPEC，答案先記錄再問下一題，並檢查章節結構"]
     n_delivery_workflow_domain -.->|depends| n_spec_governance_domain
-    n_delivery_workflow_domain -.->|depends| n_formatter_governance_domain
     n_delivery_workflow_domain -->|owns| n_spec_governance_domain
-    n_delivery_workflow_domain -->|owns| n_formatter_governance_domain
 ```
 
 ## Modules
 
 | ID | Level | Role | Parent | Implementation Status | Purpose |
 |---|---|---|---|---|---|
-| `delivery_workflow_domain` | L1 | domain | `guided_workflow_router` | implemented | Move an engineering idea or defect through planning, implementation, and review without bypassing required gates. |
-| `spec_governance_domain` | L2 | component | `delivery_workflow_domain` | implemented | Persist and reconcile engineering discussion into one canonical change-set specification, materialize it when decision-complete, and verify traceability before implementation. Verify the emitted completed-SPEC link, summary and authorization status. Own task/turn discussion entry, sourced candidate observations and durable repair-input deduplication across host continuations and restarts; saving and recovery remain available. |
-| `formatter_governance_domain` | L2 | component | `delivery_workflow_domain` | implemented | Select and enforce one formatter policy before product-code mutation, preserving repository CLI style, applying governed fallbacks, and governing confirmed full-program formatting writes. |
+| `delivery_workflow_domain` | L1 | domain | `guided_workflow_router` | implemented | Move an engineering idea or defect through discussion, test-first implementation, quality checks, device validation and review. |
+| `spec_governance_domain` | L2 | component | `delivery_workflow_domain` | implemented | Keep one SPEC file per engineering change, record every answer before the next question, and check the SPEC structure before it is presented or confirmed. |
 
 ### `delivery_workflow_domain`
 
-- **Purpose:** Move an engineering idea or defect through planning, implementation, and review without bypassing required gates.
+- **Purpose:** Move an engineering idea or defect through discussion, test-first implementation, quality checks, device validation and review.
 - **Parent:** `guided_workflow_router`
 - **Implementation Status:** `implemented`
 - **Input Ports:** None
-- **Output Ports:** `delivery-workflow.result`
-- **Emitted Events:** `delivery.tracker-publication-pending`
+- **Output Ports:** None
+- **Emitted Events:** None
 - **Owned State:** None
-- **Side Effects:** Admit and atomically apply one hash-checked file replacement through the managed delivery CLI, leaving arbitrary host tools outside enforcement. (`-`)
+- **Side Effects:** None
 - **Errors:** None
-- **Invariants:** Product mutation and commits require task and repository authorization; specification lifecycle writes do not grant that authority.; Every repository-modifying change set has one canonical specification before implementation.; Governed delivery reloads the current canonical hash, working identity and explicit human execution instruction.; A confirmed specification is verified rather than re-interviewed only with explicit resume evidence and no new decision or conflict.
-- **Entrypoints:** [`implement`](../../governed-engineering-skills/skills/engineering/implement/SKILL.md) (skill)<br>[`assess_delivery_spec_context`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`manage_delivery_discussion`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`assess_delivery_turn_context`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`verify_delivery_admission`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`execute_request`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`audit_trace`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`assess_delivery_compatibility`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)
-- **Public Symbols:** [`implement`](../../governed-engineering-skills/skills/engineering/implement/SKILL.md) (skill)<br>[`assess_delivery_spec_context`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`manage_delivery_discussion`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`assess_delivery_turn_context`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`verify_delivery_admission`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`execute_request`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`audit_trace`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`assess_delivery_compatibility`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)
+- **Invariants:** Every code change is written test-first; hardware-bound code is tested against a fake hardware abstraction.; No code change is reported complete before functional tests, Lint, Typecheck and format pass.; Temporary diagnosis instrumentation is listed, never committed, and removed before diagnosis ends.
+- **Entrypoints:** [`tdd`](../../governed-engineering-skills/skills/engineering/tdd/SKILL.md) (skill)
+- **Public Symbols:** [`tdd`](../../governed-engineering-skills/skills/engineering/tdd/SKILL.md) (skill)<br>[`delivery-quality-gate`](../../governed-engineering-skills/skills/engineering/delivery-quality-gate/SKILL.md) (skill)
 
 ### `spec_governance_domain`
 
-- **Purpose:** Persist and reconcile engineering discussion into one canonical change-set specification, materialize it when decision-complete, and verify traceability before implementation. Verify the emitted completed-SPEC link, summary and authorization status. Own task/turn discussion entry, sourced candidate observations and durable repair-input deduplication across host continuations and restarts; saving and recovery remain available.
+- **Purpose:** Keep one SPEC file per engineering change, record every answer before the next question, and check the SPEC structure before it is presented or confirmed.
 - **Parent:** `delivery_workflow_domain`
 - **Implementation Status:** `implemented`
-- **Input Ports:** `spec-governance.start`, `spec-governance.reconcile`, `spec-governance.materialize`, `spec-governance.reopen`, `spec-governance.prepare-commit`, `spec-governance.verify`
-- **Output Ports:** `spec-governance.result`, `project-validation.assess`
-- **Emitted Events:** `spec-governance.blocked`
+- **Input Ports:** `spec-governance.check`
+- **Output Ports:** None
+- **Emitted Events:** None
 - **Owned State:** None
-- **Side Effects:** Persist project and task scoped execution receipts; suspend product authority independently of SPEC discussion. (`-`); Atomically persist one canonical project-root SPEC Markdown snapshot with structured, visibly redacted Discussion Context and embed its normalized audit without full transcripts or hidden-reasoning prose; discussion observations may include bounded redacted goals, summaries and candidate metadata with sources. (`-`); Materialize one decision-complete canonical specification under specs/. (`-`)
-- **Errors:** `specification_unresolved`: Conflicts, open decisions, invalid references, or missing requirement-to-acceptance traceability remain. → `spec-governance.blocked` → Preserve the last confirmed specification and return to grilling with exactly one conclusion-changing question.; `stale_working_spec`: The caller's expected revision or snapshot hash does not match the persisted working specification. → `spec-governance.blocked` → Preserve the persisted snapshot, reload it, and reconcile the answer again without allocating replacement IDs.
-- **Invariants:** Every answered decision is persisted before the next decision question.; Versioned pending questions survive timeout and mode changes without a deadline.; New diagnosis fixes are registered in the same canonical audit and require current six-dimension behavioral clause comparisons before related managed edits.; Only an explicit matching answer with a new DISC record clears a pending question.; Specification lifecycle writes never authorize product, Git, or external mutations.; Every completed specification is presented in the emitted reply with its current ID, title, canonical link, summary and authorization state.; Confirmed specifications have unique stable IDs, resolved relations, no open decisions, and at least one acceptance criterion per requirement.; Confirmed unimplemented specifications reopen in place before a possible contract change; implemented specifications never reopen.; Implemented specifications record PASS evidence for every acceptance criterion and a passing Spec review.
-- **Entrypoints:** [`spec-governance`](../../governed-engineering-skills/skills/engineering/spec-governance/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (cli)<br>[`project_state_lock`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`check_spec_dependencies`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`assess_turn_context`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`assess_fix_comparisons`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/discussion_state.py) (function)<br>[`discussion_request`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/discussion_state.py) (function)<br>[`assess_discussion_completion`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`finish_discussion_turn`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`record_question`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`question_surface_policy`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`update_question`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`pending_decision`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`execution_binding`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)<br>[`read_execution_state`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)<br>[`write_execution_state`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)<br>[`assess_execution_compatibility`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)
-- **Public Symbols:** [`spec-governance`](../../governed-engineering-skills/skills/engineering/spec-governance/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`project_state_lock`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`check_spec_dependencies`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`assess_turn_context`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`assess_fix_comparisons`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/discussion_state.py) (function)<br>[`discussion_request`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/discussion_state.py) (function)<br>[`assess_discussion_completion`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`finish_discussion_turn`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`record_question`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`question_surface_policy`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`update_question`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`pending_decision`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`execution_binding`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)<br>[`read_execution_state`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)<br>[`write_execution_state`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)<br>[`assess_spec_evidence_update`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`assess_execution_compatibility`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)
-
-### `formatter_governance_domain`
-
-- **Purpose:** Select and enforce one formatter policy before product-code mutation, preserving repository CLI style, applying governed fallbacks, and governing confirmed full-program formatting writes.
-- **Parent:** `delivery_workflow_domain`
-- **Implementation Status:** `implemented`
-- **Input Ports:** `formatter-governance.evaluate`
-- **Output Ports:** `formatter-governance.result`
-- **Emitted Events:** `formatter-governance.blocked`
-- **Owned State:** None
-- **Side Effects:** Permit only collision-free minimal scaffold and formatter configuration writes before product behavior exists. (`-`); Invoke the selected formatter only after its availability and exact target root are verified. (`-`); Format the confirmed clean product-source and test scope only after affirmative authorization, then run the same CLI's non-mutating check. (`-`)
-- **Errors:** `formatter_policy_unresolved`: ProjectState, repository formatter identity, command policy, or prerequisite evidence is missing or indeterminate. → `formatter-governance.blocked` → Preserve the repository and stop before scaffold or product-code mutation.; `formatter_target_unsafe`: The exact target root is invalid, a scaffold path escapes or repeats the root, or any target or ancestor path already exists. → `formatter-governance.blocked` → Report structured collision evidence and preserve every existing byte.; `formatter_check_failed`: Tool authorization, availability, non-mutating check, or observed check semantics do not pass. → `formatter-governance.blocked` → Stop product-code mutation and report the failed prerequisite.; `formatter_full_write_blocked`: Canonical SPEC confirmation is absent or ambiguous, a targeted program file is dirty, CLI evidence is missing, or installation fails. → `formatter-governance.blocked` → Preserve all target bytes and stop before the full-format write.
-- **Invariants:** Greenfield selection uses one governed language mapping; existing projects preserve their repository formatter and style or use the governed fallback only when no repository CLI formatter is discoverable.; Indeterminate project state, target-root ambiguity, path collisions, missing authorization, unavailable tooling, or a failing non-mutating check blocks product-code mutation.; Minimal scaffold never overwrites an existing path and never creates an accidental nested project.; Canonical SPEC presence triggers one confirmation but never proves AI authorship or authorizes a formatting write.; Full-program formatting includes clean product source and tests while excluding documentation, configuration, generated, vendor, and build paths.
-- **Entrypoints:** [`formatter-governance`](../../governed-engineering-skills/skills/engineering/formatter-governance/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/formatter-governance/scripts/formatter_policy.py) (cli)
-- **Public Symbols:** [`formatter-governance`](../../governed-engineering-skills/skills/engineering/formatter-governance/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/formatter-governance/scripts/formatter_policy.py) (function)
+- **Side Effects:** None
+- **Errors:** None
+- **Invariants:** Every answered question is written into the SPEC before the next question.; Writing a SPEC never authorizes product, Git, or external changes.; A confirmed SPEC has no pending question and at least one acceptance row per requirement.
+- **Entrypoints:** [`main`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/check_spec.py) (function)
+- **Public Symbols:** [`spec-governance`](../../governed-engineering-skills/skills/engineering/spec-governance/SKILL.md) (skill)<br>[`check_text`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/check_spec.py) (function)
 
 ## Port Contracts
 
 | ID | Owner | Direction | Kind | Timing | Description | Symbols |
 |---|---|---|---|---|---|---|
-| `spec-governance.start` | `spec_governance_domain` | input | command | sync | Create, migrate, or resolve one canonical project-root working specification with embedded audit.: Project root, change-set slug and optional working, task, or branch evidence produce one immutable WorkingSpecReference. | `spec-governance` |
-| `formatter-governance.evaluate` | `formatter_governance_domain` | input | query | sync | Evaluate formatter selection, exact-root scaffold safety, full-program confirmation and scope, and the pre-product mutation gate through one stable CLI contract.: ProjectState, language or repository formatter identity and argv, exact root and scaffold paths, prior evidence statuses, tool availability, check status, canonical SPEC, confirmation, clean-target evidence, CLI write and check outcomes, and native permission outcome. | `main` |
-| `formatter-governance.result` | `formatter_governance_domain` | output | event | sync | Publish the formatter policy PASS or BLOCKED decision with bounded evidence.: Project kind and root, formatter identity, check and write argv, program and dirty file scopes, confirmation, installation and execution outcomes, mutation allowances, and diagnostic reason. | `main` |
-| `spec-governance.reconcile` | `spec_governance_domain` | input | command | sync | Reconcile and persist one newly confirmed discussion statement before another decision question.: Expected working revision and hash, existing durable context, and one confirmed statement produce a new snapshot, normalized journal event, and consistency verdict. | `spec-governance` |
-| `spec-governance.materialize` | `spec_governance_domain` | input | command | sync | Persist one decision-complete working specification as the canonical repository artifact.: A PASS SpecConsistencyAssessment produces one versioned Markdown specification without granting product execution authority. | `spec-governance` |
-| `spec-governance.reopen` | `spec_governance_domain` | input | command | sync | Reopen a confirmed unimplemented specification in place before clarifying a possible contract change.: Expected canonical revision, reason, and specification path produce a working canonical revision in the same SPEC file with embedded audit. | `spec-governance` |
-| `spec-governance.prepare-commit` | `spec_governance_domain` | input | query | sync | Detect staged local WORKING-SPEC pairs and require an explicit retention disposition.: Project Git state and known working pairs produce delete, keep-local, or archive choices without performing Git actions. | `spec-governance` |
-| `spec-governance.verify` | `spec_governance_domain` | input | query | sync | Verify a canonical specification and its requirement-to-validation traceability.: A resolved canonical specification and current request produce a PASS or BLOCKED assessment. | `spec-governance` |
-| `spec-governance.result` | `spec_governance_domain` | output | event | sync | Publish one specification lifecycle result to the delivery parent.: Consistency or traceability verdict with canonical specification identity. | `spec-governance` |
-| `delivery-workflow.result` | `delivery_workflow_domain` | output | event | sync | Publish delivery failures that preserve a valid canonical specification.: Canonical specification identity and the pending external delivery action. | `implement` |
-| `project-validation.assess` | `spec_governance_domain` | output | query | sync | Assess project planning or completion before recording acceptance.: Project root, canonical SPEC and phase produce a validation verdict with source hashes and diagnostics. | `assess_spec_evidence_update` |
+| `spec-governance.check` | `spec_governance_domain` | input | query | sync | Check one SPEC file's structure before it is presented or confirmed.: A SPEC Markdown file produces a list of structural errors, empty when it passes. | `check_text` |
 
 ## Event Contracts
 
 | ID | Owner | Delivery | Emitted when | Purpose | Consumers |
 |---|---|---|---|---|---|
-| `formatter-governance.blocked` | `formatter_governance_domain` | at-most-once | Any formatter-governance prerequisite fails closed. | Report that formatter selection, scaffold safety, permission, or the non-mutating check prevents delivery from continuing. | `delivery_workflow_domain` |
-| `spec-governance.blocked` | `spec_governance_domain` | at-most-once | A reconciliation or verification has unresolved blocking evidence. | Tell delivery orchestration that specification work cannot continue safely. | `delivery_workflow_domain` |
-| `delivery.tracker-publication-pending` | `delivery_workflow_domain` | at-most-once | Canonical materialization succeeds and tracker publication fails. | Preserve durable context while reporting that its tracker snapshot remains pending. | `guided_workflow_router` |
 
 ## Type Catalog
 
 | ID | Owner | Declaration | Visibility | Semantic kind | Consumers | References |
 |---|---|---|---|---|---|---|
-| `working-spec-reference` | `spec_governance_domain` | `WorkingSpecReference` (interface, `governed-engineering-skills/skills/engineering/spec-governance/references/spec-contract.schema.json`) | module-public | domain-value | `delivery_workflow_domain` | None |
-| `discussion-context-record` | `spec_governance_domain` | `DiscussionContextRecord` (interface, `governed-engineering-skills/skills/engineering/spec-governance/references/spec-contract.schema.json`) | module-public | domain-value | `delivery_workflow_domain` | None |
-| `spec-consistency-assessment` | `spec_governance_domain` | `SpecConsistencyAssessment` (interface, `governed-engineering-skills/skills/engineering/spec-governance/references/spec-contract.schema.json`) | module-public | query | `delivery_workflow_domain` | None |
-| `canonical-spec-reference` | `spec_governance_domain` | `CanonicalSpecReference` (interface, `governed-engineering-skills/skills/engineering/spec-governance/references/spec-contract.schema.json`) | module-public | domain-value | `delivery_workflow_domain` | None |
-| `delivery-spec-context` | `delivery_workflow_domain` | `CanonicalSpecReferenceProjection` (interface, `governed-engineering-skills/skills/engineering/implement/SKILL.md`) | cross-module | domain-value | `guided_workflow_router` | `canonical-spec-reference` |
-| `spec-traceability-assessment` | `spec_governance_domain` | `SpecTraceabilityAssessment` (interface, `governed-engineering-skills/skills/engineering/spec-governance/references/spec-contract.schema.json`) | module-public | query | `delivery_workflow_domain` | `canonical-spec-reference` |
 
 ## State Ownership
 
@@ -112,63 +74,5 @@ flowchart TD
 
 | Interaction | Producer | Consumer | Parent | Producer contract | Consumer contract | Mapping owner | State accessed | Allowed edges | Forbidden edges |
 |---|---|---|---|---|---|---|---|---|---|
-| `canonical-spec-to-delivery-context`: Project the child-owned canonical specification result into its parent delivery workflow without leaking the child contract to a sibling. | `spec_governance_domain` | `delivery_workflow_domain` | `delivery_workflow_domain` | `canonical-spec-reference` | `delivery-spec-context` | `delivery_workflow_domain` | None | `delivery_workflow_domain->spec_governance_domain` | `spec_governance_domain->delivery_workflow_domain` |
 
 ## End-to-End Flows
-
-### `governed-change-set-lifecycle`
-
-Persist and reconcile one modifying change set into a canonical specification, materialize it when decision-complete, wait for product execution authorization, verify traceability, implement it, and close it only after Spec review and commit disposition pass. Reject unsupported AC PASS evidence updates through project-validation.assess.
-
-#### Flow Diagram
-
-```mermaid
-sequenceDiagram
-    participant n_delivery_workflow_domain as delivery_workflow_domain<br/>從規劃、實作到審查的受治理交付流程
-    participant n_spec_governance_domain as spec_governance_domain<br/>規格保存、調和、具體化與追溯驗證
-    participant n_governance_workflow_domain as governance_workflow_domain<br/>決策完整性、架構、流程成本與執行證據治理
-    participant n_formatter_governance_domain as formatter_governance_domain<br/>在產品程式碼修改前選擇並執行單一格式化政策
-    n_delivery_workflow_domain->>+n_spec_governance_domain: Create, transactionally migrate, or resolve one canonical SPEC before the first decision question; migration validates legacy identity and history and restores the legacy source on failure.
-    n_spec_governance_domain-->>-n_delivery_workflow_domain: step 1
-    n_spec_governance_domain->>n_spec_governance_domain: Classify the confirmed statement, update stable relationships, and report and persist the working specification delta, conflicts, and open decisions before another decision question.
-    n_spec_governance_domain->>+n_governance_workflow_domain: Review every material as-is and target Flow through functional admission, execution and real-time feasibility, maintainability and extensibility change scenarios, and model assurance; keep unresolved load-bearing evidence BLOCKED.
-    n_governance_workflow_domain-->>-n_spec_governance_domain: step 3
-    n_governance_workflow_domain->>+n_spec_governance_domain: Materialize the decision-complete canonical specification under specs/ without granting product execution authorization.
-    n_spec_governance_domain-->>-n_governance_workflow_domain: step 4
-    n_spec_governance_domain->>+n_delivery_workflow_domain: Present the confirmed specification and wait for exact product execution authorization; reopen it before clarification when a possible contract change appears.
-    n_delivery_workflow_domain-->>-n_spec_governance_domain: step 5
-    n_delivery_workflow_domain->>n_delivery_workflow_domain: Publish a tracker snapshot that names the repository specification as canonical.
-    n_delivery_workflow_domain->>+n_spec_governance_domain: Verify requirement-to-acceptance-to-validation traceability and return to grilling only when the request introduces a new decision or conflict.
-    n_spec_governance_domain-->>-n_delivery_workflow_domain: spec-governance.verify result
-    n_delivery_workflow_domain->>+n_formatter_governance_domain: Select the repository formatter policy or governed fallback, confirm and protect any full-program write, reject ambiguous, colliding, or dirty targets, and require an available CLI formatter plus a passing non-mutating check before product-code mutation.
-    Note right of n_formatter_governance_domain: formatter-governance.blocked
-    n_formatter_governance_domain-->>-n_delivery_workflow_domain: formatter-governance.evaluate result
-    n_delivery_workflow_domain->>n_delivery_workflow_domain: Implement through the agreed test seams, run two-axis review, and mark the canonical specification implemented only after the Spec axis passes.
-    n_delivery_workflow_domain->>+n_spec_governance_domain: Reject staged local working state and require delete, keep-local, or archive disposition before the delivery workflow commits.
-    n_spec_governance_domain-->>-n_delivery_workflow_domain: spec-governance.prepare-commit result
-```
-
-#### Ordered Steps
-
-| # | Module | Action | Receives | Emits | State changes | Side effects |
-|---|---|---|---|---|---|---|
-| 1 | `spec_governance_domain` | Create, transactionally migrate, or resolve one canonical SPEC before the first decision question; migration validates legacy identity and history and restores the legacy source on failure. | `spec-governance.start` | None | None | Write one canonical SPEC Markdown file with structured Discussion Context and an embedded normalized audit epoch. |
-| 2 | `spec_governance_domain` | Classify the confirmed statement, update stable relationships, and report and persist the working specification delta, conflicts, and open decisions before another decision question. | `spec-governance.reconcile` | None | None | Atomically replace the working snapshot and append one normalized journal event containing affected REQ DEC AC and DISC identities without transcript prose. |
-| 3 | `governance_workflow_domain` | Review every material as-is and target Flow through functional admission, execution and real-time feasibility, maintainability and extensibility change scenarios, and model assurance; keep unresolved load-bearing evidence BLOCKED. | None | None | None | None |
-| 4 | `spec_governance_domain` | Materialize the decision-complete canonical specification under specs/ without granting product execution authorization. | `spec-governance.materialize` | None | None | Write one canonical specification revision. |
-| 5 | `delivery_workflow_domain` | Present the confirmed specification and wait for exact product execution authorization; reopen it before clarification when a possible contract change appears. | `spec-governance.reopen` | None | None | Reopen one confirmed unimplemented specification in place when required. |
-| 6 | `delivery_workflow_domain` | Publish a tracker snapshot that names the repository specification as canonical. | None | None | None | Create or update one tracker Issue when configured. |
-| 7 | `spec_governance_domain` | Verify requirement-to-acceptance-to-validation traceability and return to grilling only when the request introduces a new decision or conflict. | `spec-governance.verify` | None | None | None |
-| 8 | `formatter_governance_domain` | Select the repository formatter policy or governed fallback, confirm and protect any full-program write, reject ambiguous, colliding, or dirty targets, and require an available CLI formatter plus a passing non-mutating check before product-code mutation. | `formatter-governance.evaluate` | `formatter-governance.blocked` | None | Create only collision-free minimal scaffold and formatter configuration when the confirmed change set targets a greenfield project.; Format clean product source and tests only after affirmative confirmation and follow the write with the selected formatter CLI's non-mutating check. |
-| 9 | `delivery_workflow_domain` | Implement through the agreed test seams, run two-axis review, and mark the canonical specification implemented only after the Spec axis passes. | None | None | None | Update the canonical specification with PASS evidence and implemented status. |
-| 10 | `spec_governance_domain` | Reject staged local working state and require delete, keep-local, or archive disposition before the delivery workflow commits. | `spec-governance.prepare-commit` | None | None | None |
-
-- **Success:** The implemented behavior is traceable to one canonical specification whose requirements and acceptance criteria have verified PASS evidence.
-- **Errors:** Reconciliation finds an unresolved conflict or conclusion-changing decision. → `spec-governance.blocked` → Remain in grilling and ask exactly one conclusion-changing question.
-- **Errors:** A material Flow has unresolved platform units, cost paths, budgets, model error, reserve, interference, or scenario coverage. → `spec-governance.blocked` → Preserve directional analysis but keep the performance or real-time claim BLOCKED until the required evidence is calibrated.
-- **Errors:** Canonical materialization succeeds but tracker publication fails. → `delivery.tracker-publication-pending` → Preserve the canonical specification and report BLOCKED with a retry target.
-- **Errors:** Local working state is staged or its retention disposition is missing. → `spec-governance.blocked` → Preserve the bundle, block commit, and ask exactly one disposition question.
-
-#### Execution efficiency
-
-- Workload `governed-change-set-workload`: `best-effort`; steps `governed-change-set-lifecycle.start`, `governed-change-set-lifecycle.reconcile`, `governed-change-set-lifecycle.review-flow-cost`, `governed-change-set-lifecycle.materialize`, `governed-change-set-lifecycle.authorize`, `governed-change-set-lifecycle.publish`, `governed-change-set-lifecycle.verify`, `governed-change-set-lifecycle.implement-review`, `governed-change-set-lifecycle.prepare-commit`; profiles None.

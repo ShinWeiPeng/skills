@@ -167,7 +167,7 @@ def assess_layout(project_root, manifest, *, analyzer_evidence=None):
         module_ids = {m["id"] for m in manifest.get("modules", [])}
         flow_ids = {f["id"] for f in manifest.get("flows", [])}
         storage_path = (
-            Path(__file__).resolve().parents[2] / "verification-ladder/scripts"
+            Path(__file__).resolve().parent
         )
         if storage_path.is_dir():
             sys.path.insert(0, str(storage_path))
@@ -386,7 +386,7 @@ def assess_layout(project_root, manifest, *, analyzer_evidence=None):
         )
         if run_roots:
             storage_path = (
-                Path(__file__).resolve().parents[2] / "verification-ladder/scripts"
+                Path(__file__).resolve().parent
             )
             if storage_path.is_dir():
                 sys.path.insert(0, str(storage_path))

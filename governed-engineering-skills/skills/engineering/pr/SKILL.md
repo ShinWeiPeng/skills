@@ -1,6 +1,6 @@
 ---
 name: pr
-description: "Use when writing a PR body."
+description: "Use when writing a commit message for Gerrit review: a short subject, a summary, before/after evidence, and whether the change is easy to undo. Model-invoked by ask-matt at the end of a delivery."
 metadata:
   credits:
     skill: show-me
@@ -9,162 +9,36 @@ metadata:
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
-Use this template for writing the PR body:
+The reviewer reads the commit message in Gerrit, so the message carries everything a PR body would. Use this template:
 
-```markdown
-## Summary
+```text
+<area>: <what changed, imperative, at most 72 characters>
 
-<diagram, diff-sketch, or tree>
+Summary:
+<two to five lines: what changed and why, in the project's GLOSSARY.md terms>
 
-## Evidence
+Evidence:
+- Before: <failing test, wrong output, or measurement>
+- After: <passing test, correct output, or measurement>
+- Device: <validate-on-device verdict, or "not needed: no 實機 rows">
 
-- **Before:** <screenshot/output/failing test run>
-  **After:** <screenshot/output/passing test run>
+Undo: <easy | hard> - <one line: why, and what is affected if it goes wrong>
 
-## Merge Danger
-
-**Door:** <one-way or two-way>
-
-<optional: description>
-
-**Blast Radius:** <one-word description>
-
-<optional: potential ramifications of merge>
+SPEC: specs/SPEC-####-<slug>.md
 ```
 
 ## Sections
 
-Skip all preambles and keep prose brief. Use the user's domain language from `GLOSSARY.md`.
+Skip preambles and keep prose brief. Wrap body lines at 72 characters. Keep any trailer lines the project already uses (for example Gerrit's `Change-Id:`) at the very end, after the SPEC line.
 
 ### Summary
 
-Pick the smallest view that makes the key point clear.
-
-- Show logic or an algorithm as pseudocode:
-
-```text
-on(save)
-  if content is unchanged
-    return cached result
-  write new content
-  return fresh result
-```
-
-- Show runtime control flow as a call tree:
-
-```text
-submitForm
-  createSession
-    persistPrompt
-    launchAgent
-  navigateToSession
-```
-
-- Show UI structure as a component tree, including state and module boundaries that matter:
-
-```text
-<SessionPage> (apps/example/src/routes/session.tsx)
-  useSessionEvents()
-  <SessionToolbar>
-    <RunSkillButton> (packages/ui)
-```
-
-- Show file responsibility or a broad refactor as a shallow file tree:
-
-```text
-src/
-├── commands/       # parses user actions
-├── sessions/       # owns session state
-└── transport/      # sends API requests
-```
-
-- Show component interaction, control flow, or data flow with Mermaid:
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant UI
-    participant Daemon
-    User->>UI: choose command
-    UI->>Daemon: send expanded prompt
-    Daemon-->>UI: stream result
-```
-
-- Use `diff` when the point is what changes and the surrounding shape already exists. Match the diff shape to the topic.
-
-For a component change:
-
-```diff
- <SessionPage>
-   useSessionEvents()
-   <SessionToolbar>
-+    <RunSkillButton />
-   <SessionTimeline>
-+    <SkillResultCard />
-```
-
-For a file-layout change:
-
-```diff
- src/
- ├── commands/
-+│   └── show-me.ts       # expands the slash command
- ├── sessions/
--└── transport.ts
-+└── transport/
-+    ├── client.ts
-+    └── stream.ts
-```
-
-For a call-tree or call-stack change:
-
-```diff
- submitForm
-   createSession
-     persistPrompt
-+    expandSkillMention
-     launchAgent
--  navigateToSession
-+  navigateToSession
-+    subscribeToEvents
-```
-
-For a state or control-flow change:
-
-```diff
- on(save)
--  write content
-+  if content is unchanged
-+    return cached result
-+  write new content
-+  invalidate cache
-```
-
-- Show the whole block when most of it is new, when omitted context would hide ownership or order, or when the user needs a copyable target shape:
-
-```ts
-function expandSkill(command: string): string {
-  const skillName = command.slice(1);
-  return `use the ${skillName} skill`;
-}
-```
-
-#### Guidance
-
-Place each visual next to the short text it supports. Keep only the calls, files, props, states, and boundaries needed to answer the user's current question or the options to resolve the current discussion point.
-
-You may use one of these, you may use several, it is unlikely you will use all of them. Use your judgement and don't overwhelm the user.
+Say what changed and why, not how the diff is laid out. When a tiny call tree or file tree explains the change faster than prose, include it as indented text, kept to the few lines the reviewer needs.
 
 ### Evidence
 
-Concrete evidence that the change works. Show a before and after.
+Concrete proof that the change works, with a before and after. Test results and console output are the best evidence a commit message can carry: name the exact test that failed before and passes now. For acceptance rows marked `實機`, quote the `validate-on-device` verdict.
 
-Screenshots are S-tier - when the environment is set up for it and the change is visual.
+### Undo
 
-Execution-based evidence is A-tier. Test results, console output. Show the exact test that now fails and passes, using pseudocode.
-
-### Merge Danger
-
-Describe whether it's a one-way or two-way door. You can walk back through two-way doors, but not one-way doors. A PR that is cheap to roll back is lower risk. Changes that involve destructive actions or hard-to-reverse decisions are one-way doors.
-
-The blast radius is the potential impact or scope of the changes introduced by this PR. Consider all possibilities. Examples are layout shift, breakages for consumers, mobile responsiveness, etc.
+`easy` when reverting the commit restores the old behaviour with no side effects. `hard` when the change writes persistent data, changes a protocol or file format, alters flash layout, or anything else a revert cannot take back. Name what is affected if the change goes wrong.

@@ -11,7 +11,7 @@ sys.path.insert(
     0,
     str(
         Path(__file__).resolve().parents[1]
-        / "skills/engineering/verification-ladder/scripts"
+        / "skills/engineering/govern-modular-event-architecture/scripts"
     ),
 )
 from run_storage import allocate_run, finalize_run, source_snapshot

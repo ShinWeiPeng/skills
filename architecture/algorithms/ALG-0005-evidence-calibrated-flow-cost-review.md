@@ -5,12 +5,10 @@
 - Status: proposed
 - Owner module: `governance_workflow_domain`
 - Product feature: Flow cost review and model assurance
-- Flow IDs: `governed-change-set-lifecycle`
+- Flow IDs: none
 - Related ADRs: none
 - Source paths:
   - `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/references/flow-cost-review.md`
-  - `governed-engineering-skills/skills/engineering/improve-codebase-architecture/SKILL.md`
-  - `governed-engineering-skills/skills/engineering/clarify-improvement-proposals/SKILL.md`
 - Test and benchmark paths:
   - `governed-engineering-skills/tests/flows/plugin-integration/plugin/test_flow_cost_governance.py`
 - Supersedes: none

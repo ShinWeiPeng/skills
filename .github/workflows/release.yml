@@ -86,9 +86,8 @@ jobs:
         shell: bash
         run: |
           python -m unittest discover -s tests/modules/governance_workflow_domain -p "test_*.py" -v
-          python -m unittest discover -s tests/modules/verification_ladder_domain -p "test_*.py" -v
-          python -m unittest discover -s tests/modules/verification_ladder_domain/ladder -p "test_*.py" -v
           python -m unittest discover -s tests/modules/governance_workflow_domain/device -p "test_*.py" -v
+          python -m unittest discover -s tests/modules/delivery_workflow_domain/diagnosis -p "test_*.py" -v
 
       - name: Assemble and validate shared Plugin distribution
         run: >-

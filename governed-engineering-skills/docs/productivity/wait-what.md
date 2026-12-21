@@ -1,3 +1,5 @@
+> **Archived.** Removed in governed-engineering-skills 0.28.0 (SPEC-0079 skill package audit). Ask the agent to rephrase directly.
+
 ## What it does
 
 You type `wait-what` when you did not understand a message. The [agent](https://www.aihero.dev/ai-coding-dictionary/agent) then re-pitches what it just said. It adds the context you were missing, writes in plain English, and uses the vocabulary from your project's `GLOSSARY.md`.

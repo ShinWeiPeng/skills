@@ -70,7 +70,7 @@ class WorkingBackwardsSkillTests(unittest.TestCase):
         # AC-006, AC-011
         self.assertIn("mattpocock-skills:spec-governance", self.body)
         self.assertIn("specs/", self.body)
-        for section in ("Problem", "Discussion Context", "Solution"):
+        for section in ("Problem", "Discussion", "Pending Question", "Solution"):
             self.assertIn(section, self.body)
         self.assertIn("同一份 SPEC", self.body)
         self.assertIn("簡短的事實問答", self.body)

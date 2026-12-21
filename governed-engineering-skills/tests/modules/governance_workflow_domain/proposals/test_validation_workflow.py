@@ -10,53 +10,44 @@ ROOT = (
     )
     / "skills/engineering/clarify-improvement-proposals"
 )
+TEXT = (ROOT / "SKILL.md").read_text(encoding="utf-8")
 
 
 class ValidationWorkflowSkillTests(unittest.TestCase):
-    def test_four_gates_and_evidence_rules_are_explicit(self) -> None:
-        text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+    def test_validation_rows_name_a_verification_layer(self) -> None:
         for phrase in (
-            "Validation Enablement",
-            "Per-change Development Validation",
-            "Final Runtime Acceptance",
-            "Release Acceptance",
-            "never invent a universal 30-second acceptance window",
-            "calculable sampling plan",
-            "structured logs cannot pass supported-OS scheduler/resource criteria",
-            "all four gates are `PASS`",
-            "Treat ordinary Gate 1 checks as host-side development tests",
-            "Fake child Ports",
-            "Fake dependency Ports",
-            "demand-owned reusable contract suite",
-            "Do not plan flash, Serial/TCP capture",
-            "A smoke result can support Gate 1 but cannot satisfy Gate 2",
+            "| Criterion | Verification layer |",
+            "`\u958b\u767c\u6a5f`",
+            "`\u5be6\u6a5f`",
+            "`validate-on-device`",
+            "A host test, build or smoke run never proves them",
+            "never invent a universal time window",
         ):
-            self.assertIn(phrase, text)
+            self.assertIn(phrase, TEXT)
 
     def test_product_algorithm_decisions_are_required(self) -> None:
-        text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         metadata = (ROOT / "agents" / "openai.yaml").read_text(encoding="utf-8")
         for phrase in (
             "Screen every product feature",
-            "Algorithm Design Record",
             "specific `not applicable` reason",
-            "risk-required",
             "Algorithm impact",
             "quantitative acceptance thresholds",
         ):
-            self.assertIn(phrase, text)
+            self.assertIn(phrase, TEXT)
         self.assertIn("screen product features for algorithm decisions", metadata)
 
-    def test_realtime_scheduling_is_discussed_before_implementation(self) -> None:
-        text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-        for phrase in (
-            "references/realtime-scheduling-analysis.md",
-            "every hard/soft real-time workload",
-            "scheduler-compatible provisional analysis",
-            "human-readable Markdown study report",
-            "RTOS alone does not trigger RMA",
+    def test_no_removed_governance_dependencies(self) -> None:
+        for removed in (
+            "govern-modular-event-architecture",
+            "engineering-risk-routing",
+            "spec-governance.reconcile",
+            "architecture_cli.py",
         ):
-            self.assertIn(phrase, text)
+            self.assertNotIn(removed, TEXT)
+
+    def test_questions_go_through_grilling_and_the_spec(self) -> None:
+        self.assertIn("through `grilling`: one question at a time", TEXT)
+        self.assertIn("\u958b\u59cb\u57f7\u884c", TEXT)
 
 
 if __name__ == "__main__":

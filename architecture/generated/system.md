@@ -5,15 +5,10 @@
 ```mermaid
 flowchart TD
     n_guided_workflow_router["guided_workflow_router (L0)<br/>軟體工程請求的自動治理路由與流程協調"]
-    n_risk_routing_domain["risk_routing_domain (L1)<br/>工程風險分級、必要閘門與失敗關閉決策"]
-    n_workflow_routing_domain["workflow_routing_domain (L1)<br/>意圖分類、專案狀態評估與技能交接選擇"]
     n_delivery_workflow_domain["delivery_workflow_domain (L1)<br/>從規劃、實作到審查的受治理交付流程"]
-    n_spec_governance_domain["spec_governance_domain (L2)<br/>規格保存、調和、具體化與追溯驗證"]
-    n_formatter_governance_domain["formatter_governance_domain (L2)<br/>在產品程式碼修改前選擇並執行單一格式化政策"]
+    n_spec_governance_domain["spec_governance_domain (L2)<br/>每個變更一份 SPEC，答案先記錄再問下一題，並檢查章節結構"]
     n_governance_workflow_domain["governance_workflow_domain (L1)<br/>決策完整性、架構、流程成本與執行證據治理"]
-    n_verification_ladder_domain["verification_ladder_domain (L2)<br/>選擇模組契約所需驗證層並阻擋跨層證據替代"]
     n_codex_plugin_adapter["codex_plugin_adapter (L3+)<br/>將整合技能目錄接入 Codex 外掛探索機制"]
-    n_repository_evidence_adapter["repository_evidence_adapter (L3+)<br/>以唯讀方式蒐集可稽核的儲存庫狀態證據"]
     n_plugin_assembly_composition["plugin_assembly_composition (L0)<br/>組裝單一外掛並產生個人 Git 市集發佈樹"]
     n_python_runtime_selection_domain["python_runtime_selection_domain (L1)<br/>選取並驗證相容的 Python 執行環境"]
     n_python_runtime_discovery_adapter["python_runtime_discovery_adapter (L3+)<br/>探測 Windows Python 候選並套用相容性政策"]
@@ -23,25 +18,12 @@ flowchart TD
     n_plugin_release_governance_technical["plugin_release_governance_technical (L3+)<br/>以穩定語意版本治理唯一外掛發佈單元"]
     n_architecture_governance_cli["architecture_governance_cli (L0)<br/>透過單一命令列介面執行架構治理與原生分析"]
     n_libclang_toolchain_adapter["libclang_toolchain_adapter (L3+)<br/>安裝並驗證鎖定版本的 Espressif libclang 工具鏈"]
-    n_project_validation_adapter["project_validation_adapter (L3+)<br/>呼叫專案驗證工具並回傳可追溯結果"]
-    n_project_validation_composition["project_validation_composition (L0)<br/>在入口注入專案驗證工具"]
-    n_guided_workflow_router -.->|depends| n_workflow_routing_domain
-    n_guided_workflow_router -.->|depends| n_risk_routing_domain
     n_guided_workflow_router -.->|depends| n_delivery_workflow_domain
     n_guided_workflow_router -.->|depends| n_governance_workflow_domain
-    n_guided_workflow_router -.->|depends| n_repository_evidence_adapter
-    n_guided_workflow_router -.->|depends| n_project_validation_adapter
-    n_guided_workflow_router -->|owns| n_risk_routing_domain
-    n_guided_workflow_router -->|owns| n_workflow_routing_domain
     n_guided_workflow_router -->|owns| n_delivery_workflow_domain
     n_delivery_workflow_domain -.->|depends| n_spec_governance_domain
-    n_delivery_workflow_domain -.->|depends| n_formatter_governance_domain
     n_delivery_workflow_domain -->|owns| n_spec_governance_domain
-    n_delivery_workflow_domain -->|owns| n_formatter_governance_domain
     n_guided_workflow_router -->|owns| n_governance_workflow_domain
-    n_governance_workflow_domain -.->|depends| n_verification_ladder_domain
-    n_governance_workflow_domain -->|owns| n_verification_ladder_domain
-    n_repository_evidence_adapter -.->|depends| n_workflow_routing_domain
     n_plugin_assembly_composition -.->|depends| n_codex_plugin_adapter
     n_plugin_assembly_composition -.->|depends| n_local_install_adapter
     n_plugin_assembly_composition -.->|depends| n_python_runtime_selection_domain
@@ -54,25 +36,17 @@ flowchart TD
     n_architecture_governance_cli -.->|depends| n_governance_workflow_domain
     n_architecture_governance_cli -.->|depends| n_libclang_toolchain_adapter
     n_libclang_toolchain_adapter -.->|depends| n_governance_workflow_domain
-    n_project_validation_adapter -.->|depends| n_spec_governance_domain
-    n_project_validation_composition -.->|depends| n_delivery_workflow_domain
-    n_project_validation_composition -.->|depends| n_project_validation_adapter
 ```
 
 ## Modules
 
 | ID | Level | Role | Parent | Implementation Status | Purpose |
 |---|---|---|---|---|---|
-| `guided_workflow_router` | L0 | composition | `-` | implemented | Automatically route every software-engineering intent by coordinating workflow selection, repository state, risk, delivery, and governance domains. |
-| `risk_routing_domain` | L1 | domain | `guided_workflow_router` | implemented | Own engineering risk classes, gate selection, fail-closed behavior, and resume targets. |
-| `workflow_routing_domain` | L1 | domain | `guided_workflow_router` | implemented | Own deterministic engineering-intent classification, three-state project assessment, capability fallback, and final skill handoff selection. |
-| `delivery_workflow_domain` | L1 | domain | `guided_workflow_router` | implemented | Move an engineering idea or defect through planning, implementation, and review without bypassing required gates. |
-| `spec_governance_domain` | L2 | component | `delivery_workflow_domain` | implemented | Persist and reconcile engineering discussion into one canonical change-set specification, materialize it when decision-complete, and verify traceability before implementation. Verify the emitted completed-SPEC link, summary and authorization status. Own task/turn discussion entry, sourced candidate observations and durable repair-input deduplication across host continuations and restarts; saving and recovery remain available. |
-| `formatter_governance_domain` | L2 | component | `delivery_workflow_domain` | implemented | Select and enforce one formatter policy before product-code mutation, preserving repository CLI style, applying governed fallbacks, and governing confirmed full-program formatting writes. |
+| `guided_workflow_router` | L0 | composition | `-` | implemented | Automatically route every software-engineering request to the skill its table names, announce the skill on the first reply line, and run the delivery order after the user says 開始執行. |
+| `delivery_workflow_domain` | L1 | domain | `guided_workflow_router` | implemented | Move an engineering idea or defect through discussion, test-first implementation, quality checks, device validation and review. |
+| `spec_governance_domain` | L2 | component | `delivery_workflow_domain` | implemented | Keep one SPEC file per engineering change, record every answer before the next question, and check the SPEC structure before it is presented or confirmed. |
 | `governance_workflow_domain` | L1 | domain | `guided_workflow_router` | implemented | Enforce decision completeness, evidence-calibrated Flow cost review, architecture ownership, evidence-backed explanation, and bounded runtime validation. |
-| `verification_ladder_domain` | L2 | component | `governance_workflow_domain` | implemented | Select the lowest sufficient additive verification layers for affected module contracts and evidence claims, validate project bindings, and reject cross-layer evidence substitution. |
 | `codex_plugin_adapter` | L3+ | adapter | `-` | implemented | Bind the integrated skill directory to Codex plugin discovery. |
-| `repository_evidence_adapter` | L3+ | adapter | `-` | implemented | Enumerate tracked and non-ignored untracked repository evidence without mutating Git, the index, or the worktree. |
 | `plugin_assembly_composition` | L0 | composition | `-` | implemented | Assemble one complete Plugin artifact from the tracked Plugin shell and the two authoritative promoted Skill buckets, normalize host-specific invocation metadata, select and validate one Python 3.11+ interpreter before assembly, safely recover access to only the exact ignored Windows artifact, coordinate the supported local Codex installation, and optionally emit a deterministic Codex Git Marketplace publication tree. |
 | `python_runtime_selection_domain` | L1 | domain | `plugin_assembly_composition` | implemented | Own the deterministic admission policy that accepts an explicit compatible runtime, otherwise prefers a compatible PATH observation and requests Windows Launcher fallback only after that observation is rejected. |
 | `python_runtime_discovery_adapter` | L3+ | adapter | `-` | implemented | Discover and execute explicit, PATH, and Windows Python Launcher candidates, convert process output into validated observations, and apply the functional runtime-selection policy for the one-click installer. |
@@ -82,98 +56,51 @@ flowchart TD
 | `plugin_release_governance_technical` | L3+ | technical | `-` | implemented | Validate the engineering package's independently versioned stable release unit. |
 | `architecture_governance_cli` | L0 | composition | `-` | implemented | Compose the governance engine and pinned native provider behind the single public architecture CLI. |
 | `libclang_toolchain_adapter` | L3+ | adapter | `-` | implemented | Provision and verify the official lock-pinned Espressif libclang distribution for target-capable C/C++ governance. |
-| `project_validation_adapter` | L3+ | adapter | `-` | implemented | Invoke the selected verification-ladder JSON CLI with bounded execution and return project validation facts without device actions. |
-| `project_validation_composition` | L0 | composition | `-` | implemented | Inject the project validation adapter into existing specification and delivery public CLIs. |
 
 ### `guided_workflow_router`
 
-- **Purpose:** Automatically route every software-engineering intent by coordinating workflow selection, repository state, risk, delivery, and governance domains.
+- **Purpose:** Automatically route every software-engineering request to the skill its table names, announce the skill on the first reply line, and run the delivery order after the user says 開始執行.
 - **Parent:** `-`
 - **Implementation Status:** `implemented`
-- **Input Ports:** `guided-routing.route`
+- **Input Ports:** None
 - **Output Ports:** None
 - **Emitted Events:** None
 - **Owned State:** None
 - **Side Effects:** None
 - **Errors:** None
-- **Invariants:** Users never need to know or invoke ask-matt for software-engineering work.; Every design or specification decision offers two or three meaningful options, preferring structured choices and falling back to equivalent numbered text.; Every repository-modifying change set completes grilling before mutation.; Discoverable facts are explored before any unresolved decision is asked.; Every user turn is reassessed, and an active skill reroutes through this module with unresolved-decision evidence before asking a repository-modifying design or specification question.; Unresolved-decision evidence is true exactly while a non-discoverable user choice that shapes the change set remains open; it survives short answers through reconciliation and clears only when no open decisions remain.; A newly discovered discretionary decision stops execution and returns to grilling.; A confirmed specification resumes only when the caller supplies explicit resume evidence or the fresh task is exactly `開始執行` with an optional canonical Spec path; discovery alone proves only durable context.; Never route standalone learning-note or HackMD work.
-- **Entrypoints:** [`ask-matt`](../../governed-engineering-skills/skills/engineering/ask-matt/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/guided_workflow_router.py) (cli)
-- **Public Symbols:** [`ask-matt`](../../governed-engineering-skills/skills/engineering/ask-matt/SKILL.md) (skill)<br>[`route`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/guided_workflow_router.py) (function)
-
-### `risk_routing_domain`
-
-- **Purpose:** Own engineering risk classes, gate selection, fail-closed behavior, and resume targets.
-- **Parent:** `guided_workflow_router`
-- **Implementation Status:** `implemented`
-- **Input Ports:** `risk-routing.classify`
-- **Output Ports:** None
-- **Emitted Events:** None
-- **Owned State:** None
-- **Side Effects:** None
-- **Errors:** None
-- **Invariants:** Higher hard-trigger risk always takes precedence.; Missing required capabilities or evidence cannot be downgraded.
-- **Entrypoints:** [`main`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/classify_risk.py) (cli)
-- **Public Symbols:** [`classify`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/classify_risk.py) (function)
-
-### `workflow_routing_domain`
-
-- **Purpose:** Own deterministic engineering-intent classification, three-state project assessment, capability fallback, and final skill handoff selection.
-- **Parent:** `guided_workflow_router`
-- **Implementation Status:** `implemented`
-- **Input Ports:** `workflow-routing.assess-project`, `workflow-routing.select`
-- **Output Ports:** `repository-evidence.collect`
-- **Emitted Events:** None
-- **Owned State:** None
-- **Side Effects:** None
-- **Errors:** None
-- **Invariants:** Explicit skills outrank inferred intent.; Intent selects the primary flow before project state and risk gates are applied.; A uniquely resolved confirmed specification does not bypass ProjectState interview precedence without explicit resume evidence.; Pending unresolved-decision evidence means a non-discoverable user choice affects implementation behavior, an interface, a persistent parameter, failure policy, specification scope, or an acceptance threshold.; Pending unresolved-decision evidence overrides lexical ambiguity in a short follow-up, selects grilling before the question is presented, and resumes at spec-governance for reconciliation.; Exact fresh-task `開始執行` derives resume evidence; quoted, negated, or conversational uses do not.; Resume evidence fails closed unless it identifies one valid confirmed specification; ambiguous candidates require one explicit selection.; A reopened working canonical specification blocks execution even when completed stages contain evidence from its prior confirmed revision.; Indeterminate intent or project state is never silently guessed.; Risk classification adds gates but never replaces the primary user intent.
-- **Entrypoints:** [`assess_project_state`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/project_state.py) (function)<br>[`select_workflow`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/workflow_selection.py) (function)
-- **Public Symbols:** [`RepositoryEvidencePort`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/project_state.py) (class)<br>[`assess_project_state`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/project_state.py) (function)<br>[`classify_intent`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/workflow_selection.py) (function)<br>[`select_workflow`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/workflow_selection.py) (function)
+- **Invariants:** Users never need to know or invoke ask-matt for software-engineering work.; Every request is looked up in the skill table, the matching skill is loaded, and the reply's first line names it.; Every repository-modifying change has one SPEC, and each answer is recorded before the next question.; Product changes start only after the SPEC is confirmed and the user says the exact phrase 開始執行.; After 開始執行 the order is tdd, delivery-quality-gate, validate-on-device for 實機 rows, code-review, then the commit message.; Never route standalone learning-note or HackMD work.
+- **Entrypoints:** [`ask-matt`](../../governed-engineering-skills/skills/engineering/ask-matt/SKILL.md) (skill)
+- **Public Symbols:** [`ask-matt`](../../governed-engineering-skills/skills/engineering/ask-matt/SKILL.md) (skill)
 
 ### `delivery_workflow_domain`
 
-- **Purpose:** Move an engineering idea or defect through planning, implementation, and review without bypassing required gates.
+- **Purpose:** Move an engineering idea or defect through discussion, test-first implementation, quality checks, device validation and review.
 - **Parent:** `guided_workflow_router`
 - **Implementation Status:** `implemented`
 - **Input Ports:** None
-- **Output Ports:** `delivery-workflow.result`
-- **Emitted Events:** `delivery.tracker-publication-pending`
+- **Output Ports:** None
+- **Emitted Events:** None
 - **Owned State:** None
-- **Side Effects:** Admit and atomically apply one hash-checked file replacement through the managed delivery CLI, leaving arbitrary host tools outside enforcement. (`-`)
+- **Side Effects:** None
 - **Errors:** None
-- **Invariants:** Product mutation and commits require task and repository authorization; specification lifecycle writes do not grant that authority.; Every repository-modifying change set has one canonical specification before implementation.; Governed delivery reloads the current canonical hash, working identity and explicit human execution instruction.; A confirmed specification is verified rather than re-interviewed only with explicit resume evidence and no new decision or conflict.
-- **Entrypoints:** [`implement`](../../governed-engineering-skills/skills/engineering/implement/SKILL.md) (skill)<br>[`assess_delivery_spec_context`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`manage_delivery_discussion`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`assess_delivery_turn_context`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`verify_delivery_admission`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`execute_request`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`audit_trace`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`assess_delivery_compatibility`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)
-- **Public Symbols:** [`implement`](../../governed-engineering-skills/skills/engineering/implement/SKILL.md) (skill)<br>[`assess_delivery_spec_context`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`manage_delivery_discussion`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`assess_delivery_turn_context`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`verify_delivery_admission`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)<br>[`execute_request`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`audit_trace`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/managed_delivery.py) (function)<br>[`assess_delivery_compatibility`](../../governed-engineering-skills/skills/engineering/implement/scripts/spec_delivery.py) (function)
+- **Invariants:** Every code change is written test-first; hardware-bound code is tested against a fake hardware abstraction.; No code change is reported complete before functional tests, Lint, Typecheck and format pass.; Temporary diagnosis instrumentation is listed, never committed, and removed before diagnosis ends.
+- **Entrypoints:** [`tdd`](../../governed-engineering-skills/skills/engineering/tdd/SKILL.md) (skill)
+- **Public Symbols:** [`tdd`](../../governed-engineering-skills/skills/engineering/tdd/SKILL.md) (skill)<br>[`delivery-quality-gate`](../../governed-engineering-skills/skills/engineering/delivery-quality-gate/SKILL.md) (skill)
 
 ### `spec_governance_domain`
 
-- **Purpose:** Persist and reconcile engineering discussion into one canonical change-set specification, materialize it when decision-complete, and verify traceability before implementation. Verify the emitted completed-SPEC link, summary and authorization status. Own task/turn discussion entry, sourced candidate observations and durable repair-input deduplication across host continuations and restarts; saving and recovery remain available.
+- **Purpose:** Keep one SPEC file per engineering change, record every answer before the next question, and check the SPEC structure before it is presented or confirmed.
 - **Parent:** `delivery_workflow_domain`
 - **Implementation Status:** `implemented`
-- **Input Ports:** `spec-governance.start`, `spec-governance.reconcile`, `spec-governance.materialize`, `spec-governance.reopen`, `spec-governance.prepare-commit`, `spec-governance.verify`
-- **Output Ports:** `spec-governance.result`, `project-validation.assess`
-- **Emitted Events:** `spec-governance.blocked`
+- **Input Ports:** `spec-governance.check`
+- **Output Ports:** None
+- **Emitted Events:** None
 - **Owned State:** None
-- **Side Effects:** Persist project and task scoped execution receipts; suspend product authority independently of SPEC discussion. (`-`); Atomically persist one canonical project-root SPEC Markdown snapshot with structured, visibly redacted Discussion Context and embed its normalized audit without full transcripts or hidden-reasoning prose; discussion observations may include bounded redacted goals, summaries and candidate metadata with sources. (`-`); Materialize one decision-complete canonical specification under specs/. (`-`)
-- **Errors:** `specification_unresolved`: Conflicts, open decisions, invalid references, or missing requirement-to-acceptance traceability remain. → `spec-governance.blocked` → Preserve the last confirmed specification and return to grilling with exactly one conclusion-changing question.; `stale_working_spec`: The caller's expected revision or snapshot hash does not match the persisted working specification. → `spec-governance.blocked` → Preserve the persisted snapshot, reload it, and reconcile the answer again without allocating replacement IDs.
-- **Invariants:** Every answered decision is persisted before the next decision question.; Versioned pending questions survive timeout and mode changes without a deadline.; New diagnosis fixes are registered in the same canonical audit and require current six-dimension behavioral clause comparisons before related managed edits.; Only an explicit matching answer with a new DISC record clears a pending question.; Specification lifecycle writes never authorize product, Git, or external mutations.; Every completed specification is presented in the emitted reply with its current ID, title, canonical link, summary and authorization state.; Confirmed specifications have unique stable IDs, resolved relations, no open decisions, and at least one acceptance criterion per requirement.; Confirmed unimplemented specifications reopen in place before a possible contract change; implemented specifications never reopen.; Implemented specifications record PASS evidence for every acceptance criterion and a passing Spec review.
-- **Entrypoints:** [`spec-governance`](../../governed-engineering-skills/skills/engineering/spec-governance/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (cli)<br>[`project_state_lock`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`check_spec_dependencies`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`assess_turn_context`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`assess_fix_comparisons`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/discussion_state.py) (function)<br>[`discussion_request`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/discussion_state.py) (function)<br>[`assess_discussion_completion`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`finish_discussion_turn`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`record_question`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`question_surface_policy`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`update_question`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`pending_decision`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`execution_binding`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)<br>[`read_execution_state`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)<br>[`write_execution_state`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)<br>[`assess_execution_compatibility`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)
-- **Public Symbols:** [`spec-governance`](../../governed-engineering-skills/skills/engineering/spec-governance/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`project_state_lock`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`check_spec_dependencies`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`assess_turn_context`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`assess_fix_comparisons`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/discussion_state.py) (function)<br>[`discussion_request`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/discussion_state.py) (function)<br>[`assess_discussion_completion`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`finish_discussion_turn`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`record_question`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`question_surface_policy`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`update_question`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`pending_decision`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`execution_binding`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)<br>[`read_execution_state`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)<br>[`write_execution_state`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)<br>[`assess_spec_evidence_update`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/spec_contract.py) (function)<br>[`assess_execution_compatibility`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/execution_state.py) (function)
-
-### `formatter_governance_domain`
-
-- **Purpose:** Select and enforce one formatter policy before product-code mutation, preserving repository CLI style, applying governed fallbacks, and governing confirmed full-program formatting writes.
-- **Parent:** `delivery_workflow_domain`
-- **Implementation Status:** `implemented`
-- **Input Ports:** `formatter-governance.evaluate`
-- **Output Ports:** `formatter-governance.result`
-- **Emitted Events:** `formatter-governance.blocked`
-- **Owned State:** None
-- **Side Effects:** Permit only collision-free minimal scaffold and formatter configuration writes before product behavior exists. (`-`); Invoke the selected formatter only after its availability and exact target root are verified. (`-`); Format the confirmed clean product-source and test scope only after affirmative authorization, then run the same CLI's non-mutating check. (`-`)
-- **Errors:** `formatter_policy_unresolved`: ProjectState, repository formatter identity, command policy, or prerequisite evidence is missing or indeterminate. → `formatter-governance.blocked` → Preserve the repository and stop before scaffold or product-code mutation.; `formatter_target_unsafe`: The exact target root is invalid, a scaffold path escapes or repeats the root, or any target or ancestor path already exists. → `formatter-governance.blocked` → Report structured collision evidence and preserve every existing byte.; `formatter_check_failed`: Tool authorization, availability, non-mutating check, or observed check semantics do not pass. → `formatter-governance.blocked` → Stop product-code mutation and report the failed prerequisite.; `formatter_full_write_blocked`: Canonical SPEC confirmation is absent or ambiguous, a targeted program file is dirty, CLI evidence is missing, or installation fails. → `formatter-governance.blocked` → Preserve all target bytes and stop before the full-format write.
-- **Invariants:** Greenfield selection uses one governed language mapping; existing projects preserve their repository formatter and style or use the governed fallback only when no repository CLI formatter is discoverable.; Indeterminate project state, target-root ambiguity, path collisions, missing authorization, unavailable tooling, or a failing non-mutating check blocks product-code mutation.; Minimal scaffold never overwrites an existing path and never creates an accidental nested project.; Canonical SPEC presence triggers one confirmation but never proves AI authorship or authorizes a formatting write.; Full-program formatting includes clean product source and tests while excluding documentation, configuration, generated, vendor, and build paths.
-- **Entrypoints:** [`formatter-governance`](../../governed-engineering-skills/skills/engineering/formatter-governance/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/formatter-governance/scripts/formatter_policy.py) (cli)
-- **Public Symbols:** [`formatter-governance`](../../governed-engineering-skills/skills/engineering/formatter-governance/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/formatter-governance/scripts/formatter_policy.py) (function)
+- **Side Effects:** None
+- **Errors:** None
+- **Invariants:** Every answered question is written into the SPEC before the next question.; Writing a SPEC never authorizes product, Git, or external changes.; A confirmed SPEC has no pending question and at least one acceptance row per requirement.
+- **Entrypoints:** [`main`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/check_spec.py) (function)
+- **Public Symbols:** [`spec-governance`](../../governed-engineering-skills/skills/engineering/spec-governance/SKILL.md) (skill)<br>[`check_text`](../../governed-engineering-skills/skills/engineering/spec-governance/scripts/check_spec.py) (function)
 
 ### `governance_workflow_domain`
 
@@ -190,21 +117,6 @@ flowchart TD
 - **Entrypoints:** [`govern-modular-event-architecture`](../../governed-engineering-skills/skills/engineering/govern-modular-event-architecture/SKILL.md) (skill)
 - **Public Symbols:** [`govern-modular-event-architecture`](../../governed-engineering-skills/skills/engineering/govern-modular-event-architecture/SKILL.md) (skill)<br>[`LibclangToolchainPort`](../../governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/libclang_toolchain_contract.py) (class)
 
-### `verification_ladder_domain`
-
-- **Purpose:** Select the lowest sufficient additive verification layers for affected module contracts and evidence claims, validate project bindings, and reject cross-layer evidence substitution.
-- **Parent:** `governance_workflow_domain`
-- **Implementation Status:** `implemented`
-- **Input Ports:** `verification-ladder.plan`
-- **Output Ports:** None
-- **Emitted Events:** None
-- **Owned State:** `active run operation` — Context-local nesting identity; only the storage adapter sets and resets it while holding the filesystem operation lock.
-- **Side Effects:** None
-- **Errors:** None
-- **Invariants:** Host evidence remains valid for host-observable semantics but never satisfies target timing, scheduler, physical-hardware, or long-duration stability claims.; Device-dependent PIL, HIL, and System/Soak execution is delegated to validate-on-device after Validation Enablement.; Canonical SPEC input streams raw bytes for its full-file hash while parsing only the body outside the embedded audit; no fixed total SPEC byte cap is applied.; Finite validation JSON and YAML documents share a 5000000-byte policy across planning, run storage, owner catalogs and layout evidence readers.; Observed file changes or malformed audit markers reject the input without rewriting history or weakening specification and evidence authority.; Missing or stale architecture, scenario, profile, trigger, or evidence bindings return BLOCKED instead of silently omitting a layer.
-- **Entrypoints:** [`verification-ladder`](../../governed-engineering-skills/skills/engineering/verification-ladder/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/verification-ladder/scripts/verification_ladder.py) (function)<br>[`main`](../../governed-engineering-skills/skills/engineering/verification-ladder/scripts/project_validation.py) (cli)
-- **Public Symbols:** [`verification-ladder`](../../governed-engineering-skills/skills/engineering/verification-ladder/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/verification-ladder/scripts/verification_ladder.py) (function)<br>[`assess_project`](../../governed-engineering-skills/skills/engineering/verification-ladder/scripts/project_validation.py) (function)
-
 ### `codex_plugin_adapter`
 
 - **Purpose:** Bind the integrated skill directory to Codex plugin discovery.
@@ -219,21 +131,6 @@ flowchart TD
 - **Invariants:** The manifest discovers exactly one flat skills root.
 - **Entrypoints:** [`governed-engineering-skills`](../../governed-engineering-skills/plugins/governed-engineering-skills/.codex-plugin/plugin.json) (manifest)
 - **Public Symbols:** [`governed-engineering-skills`](../../governed-engineering-skills/plugins/governed-engineering-skills/.codex-plugin/plugin.json) (manifest)
-
-### `repository_evidence_adapter`
-
-- **Purpose:** Enumerate tracked and non-ignored untracked repository evidence without mutating Git, the index, or the worktree.
-- **Parent:** `-`
-- **Implementation Status:** `implemented`
-- **Input Ports:** None
-- **Output Ports:** None
-- **Emitted Events:** None
-- **Owned State:** None
-- **Side Effects:** None
-- **Errors:** None
-- **Invariants:** Never write repository files, Git metadata, or ignore configuration.; Exclude ignored dependencies, caches, build outputs, generated artifacts, and Git metadata from project-state evidence.; Never follow symbolic links or read their target metadata.; Preserve safely enumerable excluded paths with deterministic exclusion reasons.
-- **Entrypoints:** [`GitFilesystemRepositoryEvidenceAdapter`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/repository_evidence.py) (class)
-- **Public Symbols:** [`GitFilesystemRepositoryEvidenceAdapter`](../../governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/repository_evidence.py) (class)
 
 ### `plugin_assembly_composition`
 
@@ -370,41 +267,10 @@ flowchart TD
 - **Entrypoints:** [`EspressifLibclangToolchainAdapter`](../../governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/libclang_toolchain_adapter.py) (class)
 - **Public Symbols:** [`EspressifLibclangToolchainAdapter`](../../governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/libclang_toolchain_adapter.py) (class)
 
-### `project_validation_adapter`
-
-- **Purpose:** Invoke the selected verification-ladder JSON CLI with bounded execution and return project validation facts without device actions.
-- **Parent:** `-`
-- **Implementation Status:** `implemented`
-- **Input Ports:** None
-- **Output Ports:** None
-- **Emitted Events:** None
-- **Owned State:** None
-- **Side Effects:** None
-- **Errors:** None
-- **Invariants:** Never operate devices or convert incomplete evidence into PASS.
-- **Entrypoints:** [`assess_project_validation`](../../governed-engineering-skills/skills/engineering/implement/scripts/project_validation_adapter.py) (function)
-- **Public Symbols:** [`assess_project_validation`](../../governed-engineering-skills/skills/engineering/implement/scripts/project_validation_adapter.py) (function)
-
-### `project_validation_composition`
-
-- **Purpose:** Inject the project validation adapter into existing specification and delivery public CLIs.
-- **Parent:** `-`
-- **Implementation Status:** `implemented`
-- **Input Ports:** None
-- **Output Ports:** None
-- **Emitted Events:** None
-- **Owned State:** None
-- **Side Effects:** None
-- **Errors:** None
-- **Invariants:** Functional consumers receive the demand-owned validation callable; they never construct the technical adapter.
-- **Entrypoints:** [`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/project_validation_workflow.py) (cli)
-- **Public Symbols:** [`main`](../../governed-engineering-skills/skills/engineering/implement/scripts/project_validation_workflow.py) (function)
-
 ## Port Contracts
 
 | ID | Owner | Direction | Kind | Timing | Description | Symbols |
 |---|---|---|---|---|---|---|
-| `verification-ladder.plan` | `verification_ladder_domain` | input | query | sync | Validate one project verification matrix and derive the additive layers required by affected architecture references, contract dimensions, execution changes, and evidence claims.: Project matrix, governed architecture manifest, optional on-device profile, affected trigger categories, and observed evidence layers. | `main` |
 | `python-runtime.select` | `python_runtime_selection_domain` | input | query | sync | Select one installed Python 3.11-or-newer interpreter before Plugin assembly.: Optional explicit command plus PATH and Windows Python Launcher candidates. | `Select-CompatiblePythonCandidate` |
 | `plugin-artifact-access.repair` | `plugin_assembly_composition` | input | query | sync | Admit and restore replace access to only the exact governed Windows artifact.: Canonical repository root, exact artifact path, and bounded recovery result. | `install-local` |
 | `plugin-install.local` | `plugin_assembly_composition` | input | command | sync | Assemble, validate, and begin installation of the governed Plugin for local Codex.: Repository-relative source, output, and Marketplace identities. | `install-local` |
@@ -415,35 +281,17 @@ flowchart TD
 | `plugin-distribution.result` | `plugin_assembly_composition` | output | event | sync | Publish a fail-closed Plugin assembly or Marketplace validation result.: Artifact identity, publication identity, and bounded validation diagnostics. | `validate_artifact` |
 | `plugin-integration.result` | `integration_validation_technical` | output | event | sync | Publish the assembled Plugin integration-validation result.: Inventory, metadata, portability, and isolation diagnostics. | `main` |
 | `plugin-release.result` | `plugin_release_governance_technical` | output | event | sync | Publish the stable Plugin release-identity validation result.: Version, changeset, tag, and release-intent diagnostics. | `validate_repository` |
-| `guided-routing.route` | `guided_workflow_router` | input | query | sync | Route one software-engineering request to its safe primary skill.: Task text, project root, explicit skill, available capabilities, risk decision, wayfinder complexity evidence, and caller-supplied unresolved-decision evidence. | `ask-matt` |
-| `risk-routing.classify` | `risk_routing_domain` | input | query | sync | Classify one engineering task and select required gates.: Task text, optional entry skill, available capabilities, and passed gate evidence. | `classify` |
-| `workflow-routing.assess-project` | `workflow_routing_domain` | input | query | sync | Convert repository evidence into a three-state implementation and documentation assessment.: Read-only tracked and non-ignored untracked path evidence. | `assess_project_state` |
-| `workflow-routing.select` | `workflow_routing_domain` | input | query | sync | Select the authoritative skill handoff after intent, project state, risk, capability, and complexity checks.: IntentAssessment, ProjectStateAssessment, RoutingDecision, capabilities, wayfinder threshold evidence, exact fresh-task confirmed-Spec resume intent, and caller-supplied unresolved-decision lifecycle evidence for a non-discoverable choice that shapes the change set. | `select_workflow` |
-| `repository-evidence.collect` | `workflow_routing_domain` | output | query | sync | Read repository paths and Git tracking status for project-state assessment.: One project root produces normalized RepositoryEvidence rows. | `RepositoryEvidencePort` |
-| `spec-governance.start` | `spec_governance_domain` | input | command | sync | Create, migrate, or resolve one canonical project-root working specification with embedded audit.: Project root, change-set slug and optional working, task, or branch evidence produce one immutable WorkingSpecReference. | `spec-governance` |
-| `formatter-governance.evaluate` | `formatter_governance_domain` | input | query | sync | Evaluate formatter selection, exact-root scaffold safety, full-program confirmation and scope, and the pre-product mutation gate through one stable CLI contract.: ProjectState, language or repository formatter identity and argv, exact root and scaffold paths, prior evidence statuses, tool availability, check status, canonical SPEC, confirmation, clean-target evidence, CLI write and check outcomes, and native permission outcome. | `main` |
-| `formatter-governance.result` | `formatter_governance_domain` | output | event | sync | Publish the formatter policy PASS or BLOCKED decision with bounded evidence.: Project kind and root, formatter identity, check and write argv, program and dirty file scopes, confirmation, installation and execution outcomes, mutation allowances, and diagnostic reason. | `main` |
-| `spec-governance.reconcile` | `spec_governance_domain` | input | command | sync | Reconcile and persist one newly confirmed discussion statement before another decision question.: Expected working revision and hash, existing durable context, and one confirmed statement produce a new snapshot, normalized journal event, and consistency verdict. | `spec-governance` |
-| `spec-governance.materialize` | `spec_governance_domain` | input | command | sync | Persist one decision-complete working specification as the canonical repository artifact.: A PASS SpecConsistencyAssessment produces one versioned Markdown specification without granting product execution authority. | `spec-governance` |
-| `spec-governance.reopen` | `spec_governance_domain` | input | command | sync | Reopen a confirmed unimplemented specification in place before clarifying a possible contract change.: Expected canonical revision, reason, and specification path produce a working canonical revision in the same SPEC file with embedded audit. | `spec-governance` |
-| `spec-governance.prepare-commit` | `spec_governance_domain` | input | query | sync | Detect staged local WORKING-SPEC pairs and require an explicit retention disposition.: Project Git state and known working pairs produce delete, keep-local, or archive choices without performing Git actions. | `spec-governance` |
-| `spec-governance.verify` | `spec_governance_domain` | input | query | sync | Verify a canonical specification and its requirement-to-validation traceability.: A resolved canonical specification and current request produce a PASS or BLOCKED assessment. | `spec-governance` |
-| `spec-governance.result` | `spec_governance_domain` | output | event | sync | Publish one specification lifecycle result to the delivery parent.: Consistency or traceability verdict with canonical specification identity. | `spec-governance` |
-| `delivery-workflow.result` | `delivery_workflow_domain` | output | event | sync | Publish delivery failures that preserve a valid canonical specification.: Canonical specification identity and the pending external delivery action. | `implement` |
 | `libclang_toolchain.resolve` | `governance_workflow_domain` | output | query | sync | Resolve, bind, and verify one lock-pinned target-capable libclang provider.: Toolchain lock and operation mode produce immutable provider evidence or fail-closed CAST diagnostics. | `LibclangToolchainPort` |
-| `project-validation.assess` | `spec_governance_domain` | output | query | sync | Assess project planning or completion before recording acceptance.: Project root, canonical SPEC and phase produce a validation verdict with source hashes and diagnostics. | `assess_spec_evidence_update` |
+| `spec-governance.check` | `spec_governance_domain` | input | query | sync | Check one SPEC file's structure before it is presented or confirmed.: A SPEC Markdown file produces a list of structural errors, empty when it passes. | `check_text` |
 
 ## Event Contracts
 
 | ID | Owner | Delivery | Emitted when | Purpose | Consumers |
 |---|---|---|---|---|---|
-| `formatter-governance.blocked` | `formatter_governance_domain` | at-most-once | Any formatter-governance prerequisite fails closed. | Report that formatter selection, scaffold safety, permission, or the non-mutating check prevents delivery from continuing. | `delivery_workflow_domain` |
 | `local-install.blocked` | `local_install_adapter` | at-most-once | Artifact validation, Codex resolution, Marketplace registration, Plugin installation, or page launch fails. | Report that local Codex installation cannot continue safely. | `plugin_assembly_composition` |
 | `plugin-distribution.blocked` | `plugin_assembly_composition` | at-most-once | Python runtime, exact-target ACL recovery, artifact, publication, evidence, or output-ownership validation fails. | Report that Python admission, bounded artifact-access recovery, Plugin assembly, or personal Marketplace publication cannot continue safely. | `plugin_release_governance_technical` |
 | `plugin-integration.blocked` | `integration_validation_technical` | at-most-once | Inventory, metadata, portability, or isolation validation fails. | Report that the assembled Plugin violates an integration contract. | `plugin_release_governance_technical` |
 | `plugin-release.blocked` | `plugin_release_governance_technical` | at-most-once | Version, changeset, tag, or release-intent validation fails. | Report that the stable release identity is inconsistent. | `plugin_assembly_composition` |
-| `spec-governance.blocked` | `spec_governance_domain` | at-most-once | A reconciliation or verification has unresolved blocking evidence. | Tell delivery orchestration that specification work cannot continue safely. | `delivery_workflow_domain` |
-| `delivery.tracker-publication-pending` | `delivery_workflow_domain` | at-most-once | Canonical materialization succeeds and tracker publication fails. | Preserve durable context while reporting that its tracker snapshot remains pending. | `guided_workflow_router` |
 
 ## Type Catalog
 
@@ -451,23 +299,6 @@ flowchart TD
 |---|---|---|---|---|---|---|
 | `plugin-distribution-error` | `plugin_assembly_composition` | `DistributionError` (class, `governed-engineering-skills/scripts/assemble_plugin.py`) | cross-module | domain-value | `plugin_assembly_composition` | None |
 | `personal-marketplace-publication-record` | `plugin_assembly_composition` | `PersonalMarketplacePublicationRecord` (interface, `governed-engineering-skills/distribution/personal-marketplace-publication.schema.json`) | cross-module | domain-value | `plugin_assembly_composition` | None |
-| `repository-artifact` | `workflow_routing_domain` | `RepositoryArtifact` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | domain-value | `workflow_routing_domain`, `repository_evidence_adapter` | None |
-| `repository-evidence` | `workflow_routing_domain` | `RepositoryEvidence` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | domain-value | `guided_workflow_router`, `workflow_routing_domain` | None |
-| `project-state-assessment` | `workflow_routing_domain` | `ProjectStateAssessment` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | query | `guided_workflow_router` | `repository-artifact`, `repository-evidence` |
-| `intent-assessment` | `workflow_routing_domain` | `IntentAssessment` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | query | `guided_workflow_router` | None |
-| `workflow-selection-options` | `workflow_routing_domain` | `WorkflowSelectionOptions` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | domain-value | `guided_workflow_router`, `workflow_routing_domain` | None |
-| `guided-route-decision` | `workflow_routing_domain` | `GuidedRouteDecision` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | query | `guided_workflow_router` | `project-state-assessment`, `intent-assessment`, `spec-context-assessment` |
-| `spec-context-assessment` | `workflow_routing_domain` | `SpecContextAssessment` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/guided-routing-contract.schema.json`) | cross-module | query | `guided_workflow_router`, `workflow_routing_domain` | None |
-| `working-spec-reference` | `spec_governance_domain` | `WorkingSpecReference` (interface, `governed-engineering-skills/skills/engineering/spec-governance/references/spec-contract.schema.json`) | module-public | domain-value | `delivery_workflow_domain` | None |
-| `discussion-context-record` | `spec_governance_domain` | `DiscussionContextRecord` (interface, `governed-engineering-skills/skills/engineering/spec-governance/references/spec-contract.schema.json`) | module-public | domain-value | `delivery_workflow_domain` | None |
-| `spec-consistency-assessment` | `spec_governance_domain` | `SpecConsistencyAssessment` (interface, `governed-engineering-skills/skills/engineering/spec-governance/references/spec-contract.schema.json`) | module-public | query | `delivery_workflow_domain` | None |
-| `canonical-spec-reference` | `spec_governance_domain` | `CanonicalSpecReference` (interface, `governed-engineering-skills/skills/engineering/spec-governance/references/spec-contract.schema.json`) | module-public | domain-value | `delivery_workflow_domain` | None |
-| `delivery-spec-context` | `delivery_workflow_domain` | `CanonicalSpecReferenceProjection` (interface, `governed-engineering-skills/skills/engineering/implement/SKILL.md`) | cross-module | domain-value | `guided_workflow_router` | `canonical-spec-reference` |
-| `spec-traceability-assessment` | `spec_governance_domain` | `SpecTraceabilityAssessment` (interface, `governed-engineering-skills/skills/engineering/spec-governance/references/spec-contract.schema.json`) | module-public | query | `delivery_workflow_domain` | `canonical-spec-reference` |
-| `repository-evidence-port` | `workflow_routing_domain` | `RepositoryEvidencePort` (class, `governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/project_state.py`) | module-public | port | `workflow_routing_domain`, `repository_evidence_adapter` | `repository-artifact` |
-| `git-filesystem-repository-evidence-adapter` | `repository_evidence_adapter` | `GitFilesystemRepositoryEvidenceAdapter` (class, `governed-engineering-skills/skills/engineering/engineering-risk-routing/scripts/repository_evidence.py`) | module-public | adapter-binding | `guided_workflow_router` | `repository-evidence-port`, `repository-artifact` |
-| `routing-decision` | `risk_routing_domain` | `RoutingDecision` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/routing-contract.schema.json`) | cross-module | query | `guided_workflow_router` | None |
-| `gate-result` | `risk_routing_domain` | `GateResult` (interface, `governed-engineering-skills/skills/engineering/engineering-risk-routing/references/routing-contract.schema.json`) | cross-module | domain-value | `guided_workflow_router` | None |
 | `governance-diagnostic` | `governance_workflow_domain` | `Diagnostic` (class, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/check_architecture.py`) | private | private-helper | `governance_workflow_domain` | None |
 | `governance-manifest-error` | `governance_workflow_domain` | `ManifestError` (class, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/check_architecture.py`) | private | private-helper | `governance_workflow_domain` | None |
 | `governance-ast-evidence` | `governance_workflow_domain` | `AstEvidence` (class, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/ast_analyzer.py`) | private | private-helper | `governance_workflow_domain` | None |
@@ -475,28 +306,14 @@ flowchart TD
 | `libclang-toolchain-evidence` | `governance_workflow_domain` | `LibclangToolchainEvidence` (class, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/libclang_toolchain_contract.py`) | cross-module | domain-value | `governance_workflow_domain`, `libclang_toolchain_adapter` | None |
 | `toolchain-provider-error` | `governance_workflow_domain` | `ToolchainProviderError` (class, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/libclang_toolchain_contract.py`) | cross-module | domain-value | `architecture_governance_cli`, `governance_workflow_domain`, `libclang_toolchain_adapter` | None |
 | `espressif-libclang-toolchain-adapter` | `libclang_toolchain_adapter` | `EspressifLibclangToolchainAdapter` (class, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/libclang_toolchain_adapter.py`) | module-public | adapter-binding | `architecture_governance_cli` | `libclang-toolchain-port`, `libclang-toolchain-evidence` |
-| `collection-input-port` | `governance_workflow_domain` | `CollectionInputPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/execution.py`) | module-public | port | `governance_workflow_domain` | None |
-| `collection-output-port` | `governance_workflow_domain` | `CollectionOutputPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/execution.py`) | module-public | port | `governance_workflow_domain` | None |
-| `transport-port` | `governance_workflow_domain` | `TransportPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/execution.py`) | module-public | port | `governance_workflow_domain` | None |
-| `guided-session-input-port` | `governance_workflow_domain` | `GuidedSessionInputPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/guided.py`) | module-public | port | `governance_workflow_domain` | None |
-| `guided-session-output-port` | `governance_workflow_domain` | `GuidedSessionOutputPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/guided.py`) | module-public | port | `governance_workflow_domain` | None |
-| `runtime-verdict` | `governance_workflow_domain` | `Verdict` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/model.py`) | module-public | domain-value | `governance_workflow_domain` | None |
-| `criterion-result` | `governance_workflow_domain` | `CriterionResult` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/model.py`) | module-public | domain-value | `governance_workflow_domain` | `runtime-verdict` |
-| `verdict-input-port` | `governance_workflow_domain` | `VerdictInputPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/model.py`) | module-public | port | `governance_workflow_domain` | None |
-| `verdict-output-port` | `governance_workflow_domain` | `VerdictOutputPort` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/model.py`) | module-public | port | `governance_workflow_domain` | None |
-| `validation-profile-error` | `governance_workflow_domain` | `ProfileError` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/profile.py`) | private | private-helper | `governance_workflow_domain` | None |
-| `platform-transport-adapter` | `governance_workflow_domain` | `PlatformTransportAdapter` (class, `governed-engineering-skills/skills/engineering/validate-on-device/scripts/vod/providers.py`) | private | adapter-binding | `governance_workflow_domain` | `transport-port` |
 
 ## State Ownership
 
 | ID | Owner | Declaration | Type | Visibility | Mutability | Read authority | Write authority |
 |---|---|---|---|---|---|---|---|
-| `run-operation-context` | `verification_ladder_domain` | `_active_operation` (thread-local, `governed-engineering-skills/skills/engineering/verification-ladder/scripts/run_storage.py`) | `ContextVar` | private | owner-mutable | `verification_ladder_domain` | `verification_ladder_domain` |
+| `run-operation-context` | `governance_workflow_domain` | `_active_operation` (thread-local, `governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/run_storage.py`) | `ContextVar` | private | owner-mutable | `governance_workflow_domain` | `governance_workflow_domain` |
 
 ## Cross-module Mapping
 
 | Interaction | Producer | Consumer | Parent | Producer contract | Consumer contract | Mapping owner | State accessed | Allowed edges | Forbidden edges |
 |---|---|---|---|---|---|---|---|---|---|
-| `routing-assessments-to-guided-handoff`: Combine workflow-owned intent and project state with risk-owned gate evidence without letting either sibling depend directly on the other. | `risk_routing_domain` | `workflow_routing_domain` | `guided_workflow_router` | `routing-decision` | `guided-route-decision` | `guided_workflow_router` | None | `guided_workflow_router->risk_routing_domain`, `guided_workflow_router->workflow_routing_domain` | `risk_routing_domain->workflow_routing_domain`, `workflow_routing_domain->risk_routing_domain` |
-| `canonical-spec-to-delivery-context`: Project the child-owned canonical specification result into its parent delivery workflow without leaking the child contract to a sibling. | `spec_governance_domain` | `delivery_workflow_domain` | `delivery_workflow_domain` | `canonical-spec-reference` | `delivery-spec-context` | `delivery_workflow_domain` | None | `delivery_workflow_domain->spec_governance_domain` | `spec_governance_domain->delivery_workflow_domain` |
-| `delivery-spec-to-routing-context`: Convert delivery-owned canonical specification evidence into the routing domain's request-to-spec context without creating a sibling dependency. | `delivery_workflow_domain` | `workflow_routing_domain` | `guided_workflow_router` | `delivery-spec-context` | `spec-context-assessment` | `guided_workflow_router` | None | `guided_workflow_router->delivery_workflow_domain`, `delivery_workflow_domain->spec_governance_domain`, `guided_workflow_router->workflow_routing_domain` | `spec_governance_domain->workflow_routing_domain`, `workflow_routing_domain->delivery_workflow_domain` |

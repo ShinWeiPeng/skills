@@ -126,53 +126,5 @@ class SharedFlowCostContractTests(unittest.TestCase):
             self.assertIn(token, self.reference)
 
 
-class SkillIntegrationContractTests(unittest.TestCase):
-    def test_three_skills_route_through_the_shared_contract(self) -> None:
-        for skill in ("improve-codebase-architecture", "clarify-improvement-proposals"):
-            text = read(SKILLS_ROOT / skill / "SKILL.md")
-            self.assertIn("the `govern-modular-event-architecture` skill", text, skill)
-            self.assertIn("Flow cost review", text, skill)
-        governance = read(
-            SKILLS_ROOT / "govern-modular-event-architecture" / "SKILL.md"
-        )
-        self.assertIn("flow-cost-review.md", governance)
-
-    def test_architecture_report_requires_execution_and_evolution_evidence(
-        self,
-    ) -> None:
-        report = collapse_whitespace(
-            read(SKILLS_ROOT / "improve-codebase-architecture" / "HTML-REPORT.md")
-        )
-        for token in (
-            "critical path",
-            "model status",
-            "confidence basis",
-            "predicted",
-            "observed",
-            "scenario coverage",
-            "resource headroom",
-            "change-scenario",
-            "Pareto",
-        ):
-            self.assertIn(token, report)
-
-    def test_manifest_and_algorithm_inventory_describe_flow_review(self) -> None:
-        manifest = read(ARCHITECTURE_ROOT / "manifest.yaml")
-        inventory = read(ARCHITECTURE_ROOT / "algorithms" / "README.md")
-        self.assertIn("governed-change-set-lifecycle.review-flow-cost", manifest)
-        self.assertIn("Flow cost review", inventory)
-        self.assertIn("ALG-0005", inventory)
-
-    def test_agents_metadata_mentions_flow_cost_evidence(self) -> None:
-        for skill in (
-            "improve-codebase-architecture",
-            "clarify-improvement-proposals",
-            "govern-modular-event-architecture",
-        ):
-            metadata = read(SKILLS_ROOT / skill / "agents" / "openai.yaml")
-            self.assertIn("flow", metadata.casefold(), skill)
-            self.assertIn("evidence", metadata.casefold(), skill)
-
-
 if __name__ == "__main__":
     unittest.main()
