@@ -45,6 +45,7 @@ entries:
   - governed-engineering-skills/CHANGELOG.md
   - CLAUDE.md
   - README.md
+  - .github/RELEASE-APP.md
   - architecture/algorithms/ALG-0001-hard-trigger-risk-routing.md
   - architecture/algorithms/ALG-0002-three-state-project-assessment.md
   - architecture/algorithms/ALG-0003-ordered-workflow-selection.md
@@ -788,6 +789,10 @@ entries:
   - specs/SPEC-0075-feature-quality-checks.md
   role: specification
   provenance: Canonical specification for the delivery-quality-gate skill (functional tests, Lint and Typecheck before every code-changing delivery).
+- include:
+  - specs/SPEC-0076-version-pr-checks.md
+  role: specification
+  provenance: Canonical specification for Version PRs opened as a GitHub App so their package checks run.
 - include:
   - discussion-picker-hook/README.md
   role: documentation
