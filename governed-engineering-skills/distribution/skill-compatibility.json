@@ -145,6 +145,14 @@
       "host_dependencies": [
         "repository inspection"
       ]
+    },
+    "optimizing-performance": {
+      "classification": "codex-compatible",
+      "reason": "The skill reads the project's goal table, runs repository benchmarks and measurements, and compares them with baseline files in the repository.",
+      "host_dependencies": [
+        "repository filesystem",
+        "terminal execution"
+      ]
     }
   },
   "representative_invocations": {

@@ -34,6 +34,7 @@ EXPECTED_SKILLS = {
     "govern-modular-event-architecture",
     "validate-on-device",
     "spec-governance",
+    "optimizing-performance",
 }
 IMPLICIT_ROUTE_SKILLS = {
     "ask-matt",
@@ -51,6 +52,7 @@ IMPLICIT_ROUTE_SKILLS = {
     "research",
     "prototype",
     "pr",
+    "optimizing-performance",
 }
 
 

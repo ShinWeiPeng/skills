@@ -32,6 +32,7 @@ What makes this variant its own skill is where the answers go. As the grill runs
 - Terms get written to `GLOSSARY.md` the moment they resolve, in your project's own words.
 - It reaches into the codebase to answer its own questions where it can.
 - ADRs stay rare — you're not asked to rubber-stamp reversible choices.
+- Before implementation starts, the SPEC names a performance goal, or none, for each module, for [optimizing-performance](https://aihero.dev/skills-optimizing-performance).
 
 ## Where it fits
 
