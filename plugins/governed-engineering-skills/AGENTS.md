@@ -35,6 +35,8 @@ Use `python governed-engineering-skills\tools\architecture\architecture_cli.py g
 - Read `docs/versioning.md` before changing the plugin version or release stage.
 - Keep `package.json`, `.codex-plugin/plugin.json`, `CHANGELOG.md`,
   `.changeset/release-state.json`, and the production fingerprint consistent.
+- Every release also advances the package's `.claude-plugin/plugin.json`
+  version by the same bump on its own independent version line.
 - Use `python scripts/version_governance.py check` for formal CI validation.
 - Use stable-only `MAJOR.MINOR.PATCH`; formal versions never contain alpha,
   beta, RC, or general build metadata.

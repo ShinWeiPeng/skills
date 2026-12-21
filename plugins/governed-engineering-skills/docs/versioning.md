@@ -50,6 +50,13 @@ request. After that pull request is merged, the workflow creates
 `governed-engineering-skills@<version>` only when the immutable tag does not
 already exist.
 
+The same release also moves the Claude Code plugin manifest,
+`governed-engineering-skills/.claude-plugin/plugin.json`. It keeps its own
+version line, independent of this package version, but advances by the same
+bump: a `patch` release takes `1.4.0` to `1.4.1`. Claude Code only offers an
+update when that version changes. A missing manifest or a non-stable version
+there fails the release before any file is written.
+
 ## One-time migration
 
 The authorized lifecycle migration converts `0.5.0-beta.6` to stable `0.5.0`.

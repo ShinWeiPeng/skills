@@ -1,5 +1,5 @@
 {
-  "content_fingerprint": "sha256:5dbf5ba2d3307a79ee5fa0d43cbcb3cb68750d449edcfd505408eae6b415469c",
+  "content_fingerprint": "sha256:d6e9b7d849d573c2a05674c517ca874054d09b485445ce1771897170ceb62b01",
   "files": [
     {
       "path": ".changeset/applied/0.10.0/formatter-governance.md",
@@ -137,6 +137,11 @@
       "size": 980
     },
     {
+      "path": ".changeset/applied/0.27.0/delivery-quality-gate.md",
+      "sha256": "8da80a92918bb52401aca9dcd83f8c5dd94b5d49a4d70972b28cee27f93c8e7d",
+      "size": 737
+    },
+    {
       "path": ".changeset/applied/0.3.0/explicit-prerelease-group.md",
       "sha256": "eb45c1bb276d6e6dcdaace79742e3ced496226b3ad4c3e0734663ebd862cc316",
       "size": 180
@@ -267,43 +272,43 @@
       "size": 190
     },
     {
+      "path": ".changeset/claude-plugin-version.md",
+      "sha256": "e78f79edb8decc782b51b9d70d0160d072cd9e43d8ddfd25c5af041f922bc005",
+      "size": 378
+    },
+    {
       "path": ".changeset/config.json",
       "sha256": "5bd71de4057916664ead40f77614bf86624e5b463469ab72276d103bd21b8192",
       "size": 343
     },
     {
-      "path": ".changeset/delivery-quality-gate.md",
-      "sha256": "8da80a92918bb52401aca9dcd83f8c5dd94b5d49a4d70972b28cee27f93c8e7d",
-      "size": 737
-    },
-    {
       "path": ".changeset/release-state.json",
-      "sha256": "8e4669c07405fd5fa449411d7d8522796980a19649520e12881274d1fea5bf72",
+      "sha256": "4142dde51d3c2748e7ad99d6d9b6ba196f6e76e292329e84f8eef3d21c7f3a62",
       "size": 274
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "70bf47a5760f8d780a1dda0208b45cf4ab61ede23116857475789a636fff36b2",
+      "sha256": "be72d3545f7037f78986358dd511cf68e031a8f20ba71e9e5b4d91df337ba7f0",
       "size": 3262
     },
     {
       "path": "AGENTS.md",
-      "sha256": "dbc0ba694cf29147b6cb3eb177c43944592a3a6003c15a8d7ae8476871a4ea4a",
-      "size": 4116
+      "sha256": "290eac2704a61569ddb435fbe495a06f5f6bd8bd13d85a5f19bcca80f1f34db9",
+      "size": 4253
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "42a8a1171061659fbe87dff5afbe6e067587dd2cd3666ee7c25b0eddd0084fee",
-      "size": 16518
+      "sha256": "9e409228ecb4b6c6927ef82ef2fecf0a593ac4d9a6b97a74e44812a9b1144776",
+      "size": 16747
     },
     {
       "path": "docs/versioning.md",
-      "sha256": "4a3f6290ba9c64f65ba2f11c18b7ececc1c0eb974500c491e2f1a0af5f0d96b1",
-      "size": 3635
+      "sha256": "5d230afb341344d4e7a7ee373dff15f10555aece3573417339d36b9f45079190",
+      "size": 4054
     },
     {
       "path": "package.json",
-      "sha256": "c95da6881689d1e1d4cf81e21ef5b2270798f744e859d798f21b5ce17c407f3d",
+      "sha256": "33611b2ef13f9b2b287878c3b1e8ba6f45416e012d63dafb27a099e4fb6af691",
       "size": 402
     },
     {
@@ -318,8 +323,8 @@
     },
     {
       "path": "scripts/version_governance.py",
-      "sha256": "de8b88d6bedd0b34a59ad2011869b468929e294c990dc33c4b24a01649f8ec6f",
-      "size": 30841
+      "sha256": "8edfe65be81d3f0369e4de7df2a1cfc4ca582fad82ac91e410caf43a3fc09b01",
+      "size": 32434
     },
     {
       "path": "skills/ask-matt/PHASE-BOUNDARIES.md",
@@ -1619,5 +1624,5 @@
   ],
   "plugin_name": "governed-engineering-skills",
   "schema_version": "1.0.0",
-  "version": "0.27.0"
+  "version": "0.27.1"
 }
