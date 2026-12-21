@@ -22,6 +22,7 @@ KEPT = {
         "explain-code-flow",
         "govern-modular-event-architecture",  # removed after SPEC-0077 decides (DEC-038)
         "grill-with-docs",
+        "optimizing-performance",
         "pr",
         "prototype",
         "research",
@@ -55,9 +56,21 @@ REMOVED = {
 }
 
 
+def table_section(text: str) -> str:
+    return text.split("## Load the skill, then say so", 1)[1].split("## After", 1)[0]
+
+
+def table_rows(text: str) -> list[tuple[str, list[str]]]:
+    rows = []
+    for line in table_section(text).splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 2 and cells[0] not in ("When", "---"):
+            rows.append((cells[0], re.findall(r"`([a-z-]+)`", cells[1])))
+    return rows
+
+
 def table_skills(text: str) -> list[str]:
-    section = text.split("## Load the skill, then say so", 1)[1].split("## After", 1)[0]
-    return re.findall(r"`([a-z-]+)`", section)
+    return re.findall(r"`([a-z-]+)`", table_section(text))
 
 
 class AskMattRoutingTests(unittest.TestCase):
@@ -79,8 +92,24 @@ class AskMattRoutingTests(unittest.TestCase):
             "prototype",
             "pr",
             "retro",
+            "optimizing-performance",
         ):
             self.assertIn(skill, routed)
+
+    def test_performance_rows(self) -> None:
+        """SPEC-0077 REQ-003, DEC-037, DEC-040 (G1)."""
+        rows = table_rows(ASK_MATT)
+        broken = [skills for when, skills in rows if "broken" in when]
+        self.assertEqual(broken, [["diagnosing-bugs"]])
+        self.assertFalse(any("slow" in when for when, skills in rows if "broken" in when))
+        regression = [(when, skills) for when, skills in rows if "slower" in when]
+        self.assertEqual(len(regression), 1)
+        when, skills = regression[0]
+        for phrase in ("CPU", "RAM", "performance regression", "變慢"):
+            self.assertIn(phrase, when)
+        self.assertEqual(skills[:2], ["optimizing-performance", "diagnosing-bugs"])
+        optimize = [skills for when, skills in rows if "optimize" in when]
+        self.assertEqual(optimize, [["optimizing-performance"]])
 
     def test_first_line_names_the_skill(self) -> None:
         self.assertIn("`使用 skill：<name>`", ASK_MATT)

@@ -45,7 +45,7 @@ flowchart TD
 - **Purpose:** Move an engineering idea or defect through discussion, test-first implementation, quality checks, device validation and review.
 - **Children:** `spec_governance_domain`
 - **Related Flows:** None
-- **Protection Rationale:** Every code change is written test-first; hardware-bound code is tested against a fake hardware abstraction.; No code change is reported complete before functional tests, Lint, Typecheck and format pass.; Temporary diagnosis instrumentation is listed, never committed, and removed before diagnosis ends.
+- **Protection Rationale:** Every code change is written test-first; hardware-bound code is tested against a fake hardware abstraction.; No code change is reported complete before functional tests, Lint, Typecheck and format pass.; Temporary diagnosis instrumentation is listed, never committed, and removed before diagnosis ends.; A dedicated optimization of a module with a performance goal reports before and after numbers, and a regression over the module's threshold blocks delivery.
 
 ### `spec_governance_domain`
 

@@ -30,9 +30,9 @@ flowchart TD
 - **Owned State:** None
 - **Side Effects:** None
 - **Errors:** None
-- **Invariants:** Every code change is written test-first; hardware-bound code is tested against a fake hardware abstraction.; No code change is reported complete before functional tests, Lint, Typecheck and format pass.; Temporary diagnosis instrumentation is listed, never committed, and removed before diagnosis ends.
+- **Invariants:** Every code change is written test-first; hardware-bound code is tested against a fake hardware abstraction.; No code change is reported complete before functional tests, Lint, Typecheck and format pass.; Temporary diagnosis instrumentation is listed, never committed, and removed before diagnosis ends.; A dedicated optimization of a module with a performance goal reports before and after numbers, and a regression over the module's threshold blocks delivery.
 - **Entrypoints:** [`tdd`](../../governed-engineering-skills/skills/engineering/tdd/SKILL.md) (skill)
-- **Public Symbols:** [`tdd`](../../governed-engineering-skills/skills/engineering/tdd/SKILL.md) (skill)<br>[`delivery-quality-gate`](../../governed-engineering-skills/skills/engineering/delivery-quality-gate/SKILL.md) (skill)
+- **Public Symbols:** [`tdd`](../../governed-engineering-skills/skills/engineering/tdd/SKILL.md) (skill)<br>[`delivery-quality-gate`](../../governed-engineering-skills/skills/engineering/delivery-quality-gate/SKILL.md) (skill)<br>[`optimizing-performance`](../../governed-engineering-skills/skills/engineering/optimizing-performance/SKILL.md) (skill)
 
 ### `spec_governance_domain`
 

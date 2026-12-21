@@ -146,6 +146,7 @@ modules:
   - governed-engineering-skills/skills/productivity/grill-me
   - governed-engineering-skills/skills/productivity/grilling
   - governed-engineering-skills/skills/engineering/delivery-quality-gate
+  - governed-engineering-skills/skills/engineering/optimizing-performance
   - governed-engineering-skills/skills/engineering/pr
   - governed-engineering-skills/skills/engineering/retro
   parent: guided_workflow_router
@@ -171,6 +172,8 @@ modules:
       pass.
     - Temporary diagnosis instrumentation is listed, never committed, and removed before diagnosis
       ends.
+    - A dedicated optimization of a module with a performance goal reports before and after numbers,
+      and a regression over the module's threshold blocks delivery.
   entrypoints:
   - path: governed-engineering-skills/skills/engineering/tdd/SKILL.md
     symbol: tdd
@@ -181,6 +184,9 @@ modules:
     kind: skill
   - path: governed-engineering-skills/skills/engineering/delivery-quality-gate/SKILL.md
     symbol: delivery-quality-gate
+    kind: skill
+  - path: governed-engineering-skills/skills/engineering/optimizing-performance/SKILL.md
+    symbol: optimizing-performance
     kind: skill
 - id: spec_governance_domain
   level: L2

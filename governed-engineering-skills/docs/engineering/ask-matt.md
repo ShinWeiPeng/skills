@@ -15,7 +15,9 @@ You never type it: the agent reaches for it automatically on every software-engi
 | Discussing a change in a project that has code | [grilling](https://aihero.dev/skills-grilling) |
 | A new project with no code and no docs | [grill-me](https://aihero.dev/skills-grill-me) |
 | Docs but no code yet | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) and [domain-modeling](https://aihero.dev/skills-domain-modeling) |
-| Something is broken, failing or slow | [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs) |
+| Something is broken, failing or flaky | [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs) |
+| Something got slower, or uses more CPU or RAM than before | [optimizing-performance](https://aihero.dev/skills-optimizing-performance) and [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs): the first says what to measure, the second finds where, then the first fixes and measures again |
+| Asked to optimize, save CPU or RAM, or use more cores | [optimizing-performance](https://aihero.dev/skills-optimizing-performance) |
 | Writing code | [tdd](https://aihero.dev/skills-tdd) |
 | Before reporting a code change as done | [delivery-quality-gate](https://aihero.dev/skills-delivery-quality-gate) |
 | An acceptance row marked `實機` | [validate-on-device](https://aihero.dev/skills-validate-on-device) |
@@ -28,6 +30,8 @@ You never type it: the agent reaches for it automatically on every software-engi
 | A finished feature | suggest [retro](https://aihero.dev/skills-retro) |
 
 After you say **開始執行**, it runs: first-time test build and hardware abstraction if the project has none, then `tdd`, `delivery-quality-gate`, `validate-on-device` for `實機` rows, `code-review`, and the commit message, then suggests `retro`.
+
+A new project agrees a performance goal for each module before implementation starts; the first step after 開始執行 writes them into the `CLAUDE.md` goal table that [optimizing-performance](https://aihero.dev/skills-optimizing-performance) reads.
 
 ## Common questions
 
