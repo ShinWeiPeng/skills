@@ -1,5 +1,5 @@
 {
-  "content_fingerprint": "sha256:d6e9b7d849d573c2a05674c517ca874054d09b485445ce1771897170ceb62b01",
+  "content_fingerprint": "sha256:502d1bead3a029447d32867d4288a960e21b6b2a9a777cacffb7e4ec90d3b3b0",
   "files": [
     {
       "path": ".changeset/applied/0.10.0/formatter-governance.md",
@@ -142,6 +142,11 @@
       "size": 737
     },
     {
+      "path": ".changeset/applied/0.27.1/claude-plugin-version.md",
+      "sha256": "e78f79edb8decc782b51b9d70d0160d072cd9e43d8ddfd25c5af041f922bc005",
+      "size": 378
+    },
+    {
       "path": ".changeset/applied/0.3.0/explicit-prerelease-group.md",
       "sha256": "eb45c1bb276d6e6dcdaace79742e3ced496226b3ad4c3e0734663ebd862cc316",
       "size": 180
@@ -272,24 +277,24 @@
       "size": 190
     },
     {
-      "path": ".changeset/claude-plugin-version.md",
-      "sha256": "e78f79edb8decc782b51b9d70d0160d072cd9e43d8ddfd25c5af041f922bc005",
-      "size": 378
-    },
-    {
       "path": ".changeset/config.json",
       "sha256": "5bd71de4057916664ead40f77614bf86624e5b463469ab72276d103bd21b8192",
       "size": 343
     },
     {
       "path": ".changeset/release-state.json",
-      "sha256": "4142dde51d3c2748e7ad99d6d9b6ba196f6e76e292329e84f8eef3d21c7f3a62",
-      "size": 274
+      "sha256": "fd5fc236daaad223556366751190501c317e152deb460b71f43226ebfa8cd082",
+      "size": 272
+    },
+    {
+      "path": ".changeset/skill-package-audit.md",
+      "sha256": "fe5ccfe97a1ed6d72868fb0d05e3db580a933ecfe7d0c3adf13033014a6b6f2d",
+      "size": 1265
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "be72d3545f7037f78986358dd511cf68e031a8f20ba71e9e5b4d91df337ba7f0",
-      "size": 3262
+      "sha256": "cb471b15cbf11d39060be19725e26fd3cc47194aaa09a2a8b85cc6577c3b706d",
+      "size": 1792
     },
     {
       "path": "AGENTS.md",
@@ -298,8 +303,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "9e409228ecb4b6c6927ef82ef2fecf0a593ac4d9a6b97a74e44812a9b1144776",
-      "size": 16747
+      "sha256": "34ec9975a81159f6eb8b8995e7c3bedd21cdfd0c37a24cbc9c5544fbe6b4ce34",
+      "size": 18462
     },
     {
       "path": "docs/versioning.md",
@@ -308,7 +313,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "33611b2ef13f9b2b287878c3b1e8ba6f45416e012d63dafb27a099e4fb6af691",
+      "sha256": "c3e0c1f191846d0ebd39a516a8993e5950fb8921413560aea3640a6392c0c8be",
       "size": 402
     },
     {
@@ -318,8 +323,8 @@
     },
     {
       "path": "scripts/validate_integration.py",
-      "sha256": "2c6af7cc7d02b9dce4d9af99e0865f330f8a88cfe30a291903db97d16f04bdd3",
-      "size": 4498
+      "sha256": "950a33433fe57f8fe282542aa3f535cd6f186f81fe20697090b54e4091ad84a4",
+      "size": 4276
     },
     {
       "path": "scripts/version_governance.py",
@@ -327,14 +332,9 @@
       "size": 32434
     },
     {
-      "path": "skills/ask-matt/PHASE-BOUNDARIES.md",
-      "sha256": "a8aa20158609ef39e2b308b6ba0660c91066838d07a867202e63a7744a88a3ed",
-      "size": 4249
-    },
-    {
       "path": "skills/ask-matt/SKILL.md",
-      "sha256": "4f9d5fbc907ceed1eb6dbbe37d05487a9dd0ad00eaa8560b9673074255512604",
-      "size": 26179
+      "sha256": "e7b3ae42454175945e44a0790a7dfdbe37760388c3967f1bede55049fba3095c",
+      "size": 3816
     },
     {
       "path": "skills/ask-matt/agents/openai.yaml",
@@ -342,24 +342,19 @@
       "size": 230
     },
     {
-      "path": "skills/ask-matt/references/decision-question-contract.md",
-      "sha256": "014bfae284c67e8e14ed4e6ad1fc295e48d969f821a957505d60ca6d720f2547",
-      "size": 9189
-    },
-    {
       "path": "skills/clarify-improvement-proposals/SKILL.md",
-      "sha256": "8f4236b1b75ece5695e755bd749111ab31e8b220d1bcef3c898caca25fd516c5",
-      "size": 25415
+      "sha256": "a7c74fe2f818091d5330824be7c71f503dc7b5ae06610a748434cb2c16467cd9",
+      "size": 4965
     },
     {
       "path": "skills/clarify-improvement-proposals/agents/openai.yaml",
-      "sha256": "c7b8e14e3c089371eca9778ba643b6779ba39f86c4878a6f5550c80b0f11c132",
-      "size": 407
+      "sha256": "f3dedef9c0249b527a316cc21fd28c2ccf73247085a4f66be3330aad66796dd4",
+      "size": 379
     },
     {
       "path": "skills/code-review/SKILL.md",
-      "sha256": "cdee21eba1e2bdad0426073aa8657eba847ea8cf44354be3fd9bfd6d4411ca55",
-      "size": 8658
+      "sha256": "84d55a8c151e578dbc7df4287e840422fbcfce870c8af23801f0c371e50d325f",
+      "size": 6668
     },
     {
       "path": "skills/code-review/agents/openai.yaml",
@@ -367,29 +362,9 @@
       "size": 100
     },
     {
-      "path": "skills/codebase-design/DEEPENING.md",
-      "sha256": "f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1",
-      "size": 2553
-    },
-    {
-      "path": "skills/codebase-design/DESIGN-IT-TWICE.md",
-      "sha256": "c222ab5a82e0405672eb9062d62496139a08828e45d07fc5f18e4952c10fac1a",
-      "size": 2699
-    },
-    {
-      "path": "skills/codebase-design/SKILL.md",
-      "sha256": "d2a93e101035836314a3c931e62835c7b20ac2d100d8d3590e6a58662529078d",
-      "size": 6760
-    },
-    {
-      "path": "skills/codebase-design/agents/openai.yaml",
-      "sha256": "edebc9e4fcfe102114012575eaa9600b9b5fd08c311664f389c36e7bc717740f",
-      "size": 102
-    },
-    {
       "path": "skills/delivery-quality-gate/SKILL.md",
-      "sha256": "9ef8dae52ec9a3ae1c3309d5ce8644d4d9b56d190d88e5edeb9894a798fce71e",
-      "size": 3529
+      "sha256": "dd651e015ef92b5125ecc8766b260dbd17bf0eb024dc0079ee34655af8e5e0ec",
+      "size": 3973
     },
     {
       "path": "skills/delivery-quality-gate/agents/openai.yaml",
@@ -398,8 +373,8 @@
     },
     {
       "path": "skills/delivery-quality-gate/references/delivery-report.md",
-      "sha256": "44c485f607be235b78bb75f761a0a7d53907b0686a7e52709738b6fe553494f4",
-      "size": 855
+      "sha256": "9554d0ccc52aa5039c0434b0e757e94e37a8ec9ccdd96b3113113efdd4c22be1",
+      "size": 861
     },
     {
       "path": "skills/delivery-quality-gate/references/tool-defaults.md",
@@ -408,8 +383,8 @@
     },
     {
       "path": "skills/diagnosing-bugs/SKILL.md",
-      "sha256": "7adc1afaec53c64d9eefd57345895a4afc07663500c9251be1e1087d7578f552",
-      "size": 13325
+      "sha256": "3f7230ec8e8dc639f4babcfd0214bade95338f2eaec1a5bcc459430b7d8a09c0",
+      "size": 11118
     },
     {
       "path": "skills/diagnosing-bugs/agents/openai.yaml",
@@ -438,8 +413,8 @@
     },
     {
       "path": "skills/domain-modeling/SKILL.md",
-      "sha256": "7f91ea055fead49cbc77a281e44e369d71b9f6f5b88618fa348c710696d5c36e",
-      "size": 4033
+      "sha256": "41dfd32cb31ab601cb1dcc39b1a7c9618a3fceef025326afc48d94cbf1e879a7",
+      "size": 3831
     },
     {
       "path": "skills/domain-modeling/agents/openai.yaml",
@@ -447,104 +422,14 @@
       "size": 101
     },
     {
-      "path": "skills/engineering-risk-routing/SKILL.md",
-      "sha256": "4378a5bae8bd39c2085199b3d4bafdeda36c496d889c3aa0389b2f6051d93559",
-      "size": 5981
-    },
-    {
-      "path": "skills/engineering-risk-routing/agents/openai.yaml",
-      "sha256": "fd4c9df3ed2d8b5afd2a273d2e0eab72376a6679781638c0fdc6be4645ef3a50",
-      "size": 300
-    },
-    {
-      "path": "skills/engineering-risk-routing/references/entry-gate.md",
-      "sha256": "caff9a26ca3825e91bf231e3ec57017c4fb2f4e795ad946a0a79d921c470392d",
-      "size": 1337
-    },
-    {
-      "path": "skills/engineering-risk-routing/references/guided-routing-contract.schema.json",
-      "sha256": "b3649f201799653e82494b1028b476b959003a1c79a0768fd0e95c12650a7943",
-      "size": 11557
-    },
-    {
-      "path": "skills/engineering-risk-routing/references/intent-rules.json",
-      "sha256": "57a8f609e9dd36aee0978180938121c57efcf935f1598a489995351e07d742f0",
-      "size": 3306
-    },
-    {
-      "path": "skills/engineering-risk-routing/references/routing-contract.schema.json",
-      "sha256": "6dbad86258b4b4051d8798cbb916e618a684c416c6692b6a3cfe5e6a0bd75fd5",
-      "size": 1409
-    },
-    {
-      "path": "skills/engineering-risk-routing/references/routing-rules.json",
-      "sha256": "602c19352b891bd57bd56b6adb81cd3fc6eac2f1235bc94f8edd3a544a96795b",
-      "size": 1965
-    },
-    {
-      "path": "skills/engineering-risk-routing/scripts/classify_risk.py",
-      "sha256": "5e9c4c16bb70173f4dc8985ad8efe4a60b4f5cb50aaf9838a542bfa5e1f1301e",
-      "size": 4146
-    },
-    {
-      "path": "skills/engineering-risk-routing/scripts/guided_workflow_router.py",
-      "sha256": "283d198c7dfa8c587c0f6ca77a498a97840001508358265303a8eef1e316cb6e",
-      "size": 12962
-    },
-    {
-      "path": "skills/engineering-risk-routing/scripts/project_state.py",
-      "sha256": "3a59940b60472f92c49a7144e5741bc733677c1edd463235bdff598f68f80ca3",
-      "size": 3979
-    },
-    {
-      "path": "skills/engineering-risk-routing/scripts/repository_evidence.py",
-      "sha256": "34c9ce2912ad8a1ba6b6accc62b22ca2e4d98c251154af67098448908e8cd385",
-      "size": 4567
-    },
-    {
-      "path": "skills/engineering-risk-routing/scripts/workflow_selection.py",
-      "sha256": "71cdd2871c7533017c2feb99ee6ec5e4612d7cd87841dcb7008e1a300ff0586a",
-      "size": 17980
-    },
-    {
       "path": "skills/explain-code-flow/SKILL.md",
-      "sha256": "3ae74d4e5fa9f54fe6119201d18d70a367e6f63f1eadc80402c4ab6ec6965fde",
-      "size": 27037
+      "sha256": "830b167661c5c653734afee72850e4e28c12a366248956512d330c24e882d78c",
+      "size": 7767
     },
     {
       "path": "skills/explain-code-flow/agents/openai.yaml",
-      "sha256": "54bee024a17d028eeb25ffa876d3d437e6893dc1c2c2a93df2f2b1337be8ee0d",
-      "size": 350
-    },
-    {
-      "path": "skills/formatter-governance/SKILL.md",
-      "sha256": "0f5225d0ff32beeb2095c8dce3b7aa1ee9ad9af19d79f96834305b6a90b7185c",
-      "size": 6055
-    },
-    {
-      "path": "skills/formatter-governance/agents/openai.yaml",
-      "sha256": "0abb611b4f48ff4507a6a9813bfb517341c18aa5499e8f072703041e383a90ff",
-      "size": 227
-    },
-    {
-      "path": "skills/formatter-governance/references/formatter-policy-request.schema.json",
-      "sha256": "6f8a8e6905fe22ad6743b00be1059b544ba4a60f21896b0c64e8dfecaf70f318",
-      "size": 3589
-    },
-    {
-      "path": "skills/formatter-governance/references/formatter-policy-result.schema.json",
-      "sha256": "07eeaf66a60812d46311d0b1f6d7f25f41c1eb35bee75f1af82257aaf9484d73",
-      "size": 1749
-    },
-    {
-      "path": "skills/formatter-governance/references/formatter-policy.json",
-      "sha256": "d7a263c6c31fac12f1dfd31aa59a5efc5c8e557dd04e5f0f21af43d0c83f5995",
-      "size": 2735
-    },
-    {
-      "path": "skills/formatter-governance/scripts/formatter_policy.py",
-      "sha256": "81639f3e807b4398037ae1c252ca7e26e990ea7302e1252171ffedce2f735b9c",
-      "size": 26605
+      "sha256": "c9f8d12fafa6cfe875775912f9a6b070620c96067f83f50ad1462bf3da0a169e",
+      "size": 325
     },
     {
       "path": "skills/govern-modular-event-architecture/AGENTS.md",
@@ -768,8 +653,8 @@
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/architecture_cli.py",
-      "sha256": "760497efa7ca82f4cfa08a8a467120176d3d4946383d0501d270e1f1890247d4",
-      "size": 13641
+      "sha256": "d457093078b68e665ccedd670fee85d43b8bb8962e7bef88490bf971746d80f7",
+      "size": 13605
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/ast_analyzer.py",
@@ -778,8 +663,8 @@
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/bootstrap_project.py",
-      "sha256": "2d14921967806a2edc70ba8ebe1ae4736625e5bb4ea3d6ecf17573a16e199ae0",
-      "size": 11243
+      "sha256": "8a60cef4a3bcc106a533ac1670f56ea892370a3809a2c57ae1fe265add8e81a6",
+      "size": 11216
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/boundary_catalog.py",
@@ -827,6 +712,11 @@
       "size": 58568
     },
     {
+      "path": "skills/govern-modular-event-architecture/scripts/run_storage.py",
+      "sha256": "25bd50e1ae3eff1af4c077476a0a18b7dff93b9e64f6200b83f8ca2052018ba4",
+      "size": 15781
+    },
+    {
       "path": "skills/govern-modular-event-architecture/scripts/schema_description.py",
       "sha256": "a2a1137a56a04b21129d28bd519cc16fe6196248996452b034a8c9ef355461f3",
       "size": 32684
@@ -853,8 +743,8 @@
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/validation_layout.py",
-      "sha256": "a9277c3d241a1ecdfcd1440c453d4fba50632d670956543f5ac61bd81f8fbe8f",
-      "size": 18302
+      "sha256": "f7e877f1a4360efb4d336326d3774a30a16335aac1219de29e6754fc77e5d46f",
+      "size": 18230
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/architecture_cli.py",
@@ -963,18 +853,18 @@
     },
     {
       "path": "skills/grill-me/SKILL.md",
-      "sha256": "8b70fd1bb9bf201068ec6498c9979349e95b38a16f8276100114558a0a6c1a69",
-      "size": 1729
+      "sha256": "127843a2ba510b943c2a6645f4cce37884b681d09c66eae964d8b6e6bf671a13",
+      "size": 641
     },
     {
       "path": "skills/grill-me/agents/openai.yaml",
-      "sha256": "bf5f4f7b48428a810cc218c497a0ad81de8a21840b593c4b74bc4483ad704641",
-      "size": 119
+      "sha256": "7a5665427036e1cede96d76d4f55069a1612e57fb33493899dc6aa8f892b9c16",
+      "size": 106
     },
     {
       "path": "skills/grill-with-docs/SKILL.md",
-      "sha256": "cd7fb43e6275e1c4713c5f714dde5d58592c3b0c14bbec63e86f4f1941dc4283",
-      "size": 1938
+      "sha256": "26742f4e23c8208c22945a13d91f4a8e7ad5998ffc6efd815c1b8051b85d1193",
+      "size": 612
     },
     {
       "path": "skills/grill-with-docs/agents/openai.yaml",
@@ -983,98 +873,28 @@
     },
     {
       "path": "skills/grilling/SKILL.md",
-      "sha256": "29cadf2aaef02cd0726608f75f2d8ee39c8aeee63424a37b73a4deec2e802980",
-      "size": 6700
+      "sha256": "cb9468d1f9b388bf853e73f73d70452e3b027d862ad6624ef3837da261e8a159",
+      "size": 2001
     },
     {
       "path": "skills/grilling/agents/openai.yaml",
-      "sha256": "3931af51e07d9a21679826536f86a5b37f2183d718232fd1daea4f85c07a1176",
-      "size": 115
-    },
-    {
-      "path": "skills/handoff/SKILL.md",
-      "sha256": "8f6984cf1b5dff6ef492f24086c671add651458880cad24293d07d4ee4dd37ff",
-      "size": 1334
-    },
-    {
-      "path": "skills/handoff/agents/openai.yaml",
-      "sha256": "5c479fd562c691851690e8b18c8501045bef0943c10743d636b2fae26add1d28",
-      "size": 141
-    },
-    {
-      "path": "skills/implement-spec/SKILL.md",
-      "sha256": "706b44dadac62456a59f528dad423ff1006e2511b3ebe9de50098ccded5565ab",
-      "size": 3905
-    },
-    {
-      "path": "skills/implement-spec/agents/openai.yaml",
-      "sha256": "fd41efb42c60c96320d6531be7e4bf15cbf5518cd652d57dff27ccffa46988e9",
-      "size": 168
-    },
-    {
-      "path": "skills/implement/SKILL.md",
-      "sha256": "8f620d555a767f27b462e701284ee27b3f94f5fef225451a64276df48ac6bbc0",
-      "size": 10025
-    },
-    {
-      "path": "skills/implement/agents/openai.yaml",
-      "sha256": "8970a8596ade0c28ab427f41a4ea242d6bdf6186c59ebf55e1238dbecaab79dc",
-      "size": 139
-    },
-    {
-      "path": "skills/implement/references/managed-delivery.md",
-      "sha256": "94467f76268a62ef2404a859e7f250594e0ad490d03207f848cc644e1b15e8f8",
-      "size": 24824
-    },
-    {
-      "path": "skills/implement/scripts/managed_delivery.py",
-      "sha256": "009a4b2e4c497415863f2c4d133c68c4a0137a2dfd246a50e8688a58e55459df",
-      "size": 70270
-    },
-    {
-      "path": "skills/implement/scripts/project_validation_adapter.py",
-      "sha256": "af9633582d602a6a73bced6c99549f25774e926fdabdd21ed745e0568d8de803",
-      "size": 8903
-    },
-    {
-      "path": "skills/implement/scripts/project_validation_workflow.py",
-      "sha256": "764a3fafc862fddb1f952dab39ebf6d9e1c49d49271201869e495a159c968990",
-      "size": 1138
-    },
-    {
-      "path": "skills/implement/scripts/spec_delivery.py",
-      "sha256": "951a227337afbe048b5b53f60031e96d623d0a8dfbe1e83d94ecd3f361f61753",
-      "size": 10024
-    },
-    {
-      "path": "skills/improve-codebase-architecture/HTML-REPORT.md",
-      "sha256": "186126910e5229108e5d45a67b0f682b80fa3bba33dca7214538618bb7598866",
-      "size": 9142
-    },
-    {
-      "path": "skills/improve-codebase-architecture/SKILL.md",
-      "sha256": "9f140c3b2b0b28c8122a23ebb1117436bc8b23fd2e5df7901ab0f19ca37fda27",
-      "size": 8182
-    },
-    {
-      "path": "skills/improve-codebase-architecture/agents/openai.yaml",
-      "sha256": "2d81b10a76bfd8bf5cfacb5916000837f866ba9956c374b0e69072655a2f3270",
-      "size": 387
+      "sha256": "6f980463e9a2baa4268395e52f18a8401eb461be4595e8e6de90a1c143b72797",
+      "size": 114
     },
     {
       "path": "skills/pr/CREDITS.md",
-      "sha256": "a7a087127665d7298a72280ef6e19c41ad8404523712a788c8dc3ab414bc2497",
-      "size": 604
+      "sha256": "a16bc9a986ac4f94a29c84ffd01a232f8b26e8cb1cf3f4d5d48ab4d3b0e4b5a7",
+      "size": 464
     },
     {
       "path": "skills/pr/SKILL.md",
-      "sha256": "ab63f1cf78647389edcd386c9427c5dfca27ed2836930c24773ffee834c19bcd",
-      "size": 4169
+      "sha256": "94ce9963108668fd11af2cbfd4d1e4079f83bf9f320457d69d2537cbacb11c90",
+      "size": 2004
     },
     {
       "path": "skills/pr/agents/openai.yaml",
-      "sha256": "2295b586624db4ef546f3fd4695492f039d941a46d8a1593a702ce3ca511b8ad",
-      "size": 93
+      "sha256": "91838a6163aa91cc0c2d958bb05882a95b60c38acc5260d21c4f787baba8f035",
+      "size": 108
     },
     {
       "path": "skills/prototype/LOGIC.md",
@@ -1083,8 +903,8 @@
     },
     {
       "path": "skills/prototype/SKILL.md",
-      "sha256": "13c7af02bc5e248959a209352a17602f2c74514b90b09d645b33ef60b471b5dc",
-      "size": 2863
+      "sha256": "b3d08134d99c4429e64f995ebea96f91c14c03435ba0e401ff93e57cc5452a43",
+      "size": 2912
     },
     {
       "path": "skills/prototype/UI.md",
@@ -1107,19 +927,9 @@
       "size": 94
     },
     {
-      "path": "skills/resolving-merge-conflicts/SKILL.md",
-      "sha256": "09cc4dc7608737f5211f0d7939181cf07da12a40e66584215e0a994d741fe816",
-      "size": 1186
-    },
-    {
-      "path": "skills/resolving-merge-conflicts/agents/openai.yaml",
-      "sha256": "a1f4f96838f2ed6282eb28abbbf99029cb8fadce552baf53da90a025b8bffddf",
-      "size": 113
-    },
-    {
       "path": "skills/retro/SKILL.md",
-      "sha256": "e0d326bca5949ebf7a519a251f532c77263efe17ab4f2d05d24b62a438fce3fe",
-      "size": 4348
+      "sha256": "1d5e1e3025aed07623e9f0f35d0a637ce85104e0b7a16d47665d2198afdbf2bb",
+      "size": 4292
     },
     {
       "path": "skills/retro/agents/openai.yaml",
@@ -1127,79 +937,29 @@
       "size": 146
     },
     {
-      "path": "skills/setup-matt-pocock-skills/SKILL.md",
-      "sha256": "f54f74d88b700b8024319ecc8de9ee90b04163c5b31fc09fef1d47c7fa5372a0",
-      "size": 7505
-    },
-    {
-      "path": "skills/setup-matt-pocock-skills/agents/openai.yaml",
-      "sha256": "9527de0110541c45712319025155aeab8dc7d77c6ed6e5e83271bab1851ab939",
-      "size": 152
-    },
-    {
-      "path": "skills/setup-matt-pocock-skills/domain.md",
-      "sha256": "593a7042218689f1d24df89df14eaf0a20e19e0d0a7d479a01947ac78f0784b9",
-      "size": 2042
-    },
-    {
-      "path": "skills/setup-matt-pocock-skills/issue-tracker-github.md",
-      "sha256": "ba87daa828db9353ba130f75a5d116a4cac77cffd0b349bf9ab10db72a9e3eb3",
-      "size": 5299
-    },
-    {
-      "path": "skills/setup-matt-pocock-skills/issue-tracker-gitlab.md",
-      "sha256": "d488d0f902b46549c6ac6818f065c6f4de910a80dfa77aaf8a87c5e3ab43cb29",
-      "size": 3992
-    },
-    {
-      "path": "skills/setup-matt-pocock-skills/issue-tracker-local.md",
-      "sha256": "53615e49ad8a9d0bcfc2435274bff8c8e9802b769f2565f729324390b3d67f8d",
-      "size": 1817
-    },
-    {
-      "path": "skills/setup-matt-pocock-skills/triage-labels.md",
-      "sha256": "ae512af838c78b8750471c42cd2b20fa32319553e61d84c9a23d171b40ce14aa",
-      "size": 1057
-    },
-    {
       "path": "skills/spec-governance/SKILL.md",
-      "sha256": "be0a83dd3d1abd0a8779d709de23926cbbac7230743db54ba1893b36ee2c463e",
-      "size": 28290
+      "sha256": "ee81c3cbc32c0c1bbb63843914bea46ab5deab52719d9182049d3c0c9049d060",
+      "size": 3032
     },
     {
       "path": "skills/spec-governance/agents/openai.yaml",
-      "sha256": "9be6a90bc0bec952211165742b0ab5d914e722dd2d9bf9a97e3c49abb02f1b48",
-      "size": 206
+      "sha256": "b3948c358d1f29bf62b8b8bb0f8f463e7976e17a4d03cc553808d2b177bcdff6",
+      "size": 250
     },
     {
-      "path": "skills/spec-governance/references/discussion-entry.md",
-      "sha256": "547c25fbccf6a6968c00d2c02631636310ce59ba1d0a7dc00e6718e7aafdaf99",
-      "size": 12677
+      "path": "skills/spec-governance/references/spec-template.md",
+      "sha256": "5d493767cd52d531a73a323229385c5c03a96d250f9069abb0066de07fffda4d",
+      "size": 965
     },
     {
-      "path": "skills/spec-governance/references/spec-contract.schema.json",
-      "sha256": "1301c7c34035a8cc47d7834196ece840c4b859ab78b942c2e2d5a3d26e0c40a3",
-      "size": 5121
-    },
-    {
-      "path": "skills/spec-governance/scripts/discussion_state.py",
-      "sha256": "b613219c58349d5b89cda4e3160c306ced0f0e03896cac4a86ddc3425cfaedfd",
-      "size": 46265
-    },
-    {
-      "path": "skills/spec-governance/scripts/execution_state.py",
-      "sha256": "5ec564149ce3bc9b100d842e4c8e8e2c5d312361ae277d3bf1dceead6040d8a9",
-      "size": 17582
-    },
-    {
-      "path": "skills/spec-governance/scripts/spec_contract.py",
-      "sha256": "1fbb3010d63d711c2f7228c5545acaf43542c05ef139ad44edc309441530061a",
-      "size": 162103
+      "path": "skills/spec-governance/scripts/check_spec.py",
+      "sha256": "db97e25d3d68ce9e9100a4d524a0f9ff9164d3fd9d84eafb3ab9ce3c69fdeb7a",
+      "size": 3668
     },
     {
       "path": "skills/tdd/SKILL.md",
-      "sha256": "aa3d3ba2f23990a5e0459a3c6ef06ceb661564e54ad5aa5ba665ef83da7830fb",
-      "size": 6744
+      "sha256": "45a534b7d02aa093f6e9f6d5c074af952776b528eae056d3924f690742fa1472",
+      "size": 4682
     },
     {
       "path": "skills/tdd/agents/openai.yaml",
@@ -1217,412 +977,27 @@
       "size": 2214
     },
     {
-      "path": "skills/teach/LEARNING-RECORD-FORMAT.md",
-      "sha256": "30873a44cb8cb5475617b166b0c9dbdc0bdb146289c6f273d9b3338ed5bacddf",
-      "size": 2653
-    },
-    {
-      "path": "skills/teach/MISSION-FORMAT.md",
-      "sha256": "8cacbb3c0644d3ae0ea4965564797099401a6930a23f7cf462918576587f2418",
-      "size": 1540
-    },
-    {
-      "path": "skills/teach/RESOURCES-FORMAT.md",
-      "sha256": "e9cacf34026e11a8d1c8f9de88abe5bcbf654f4ebdb25cae8c0de0d5f48f44ec",
-      "size": 1924
-    },
-    {
-      "path": "skills/teach/SKILL.md",
-      "sha256": "9f8a055f983847c0fbebd131c8b4d42267c672c609c22f3649b5a05da528c391",
-      "size": 9695
-    },
-    {
-      "path": "skills/teach/agents/openai.yaml",
-      "sha256": "5856f3ae8aec742f1499c640aecdd5f1d6af5fa210a7c6ec794de8263a6f733f",
-      "size": 139
-    },
-    {
-      "path": "skills/to-questionnaire/SKILL.md",
-      "sha256": "e3e46b52282f71ed05af5cb098db73d7ec9ba7fa3d3aef0edd73c91c7f88ab8f",
-      "size": 3305
-    },
-    {
-      "path": "skills/to-questionnaire/agents/openai.yaml",
-      "sha256": "9e8a06c38c8842eea8d4922cb9d1ead8e3ace647bab259b943c994a1b4742bc2",
-      "size": 166
-    },
-    {
-      "path": "skills/to-spec/SKILL.md",
-      "sha256": "ceda4a8b3f154a0bd414b1d1b685e52e627c8836be2aca48717f0a540d2174f4",
-      "size": 3949
-    },
-    {
-      "path": "skills/to-spec/agents/openai.yaml",
-      "sha256": "1c5b4d1e3d8e52287ef19cc2742fdbbfae1914ac75d33af3e4c8174f08cc55bb",
-      "size": 135
-    },
-    {
-      "path": "skills/to-tickets/SKILL.md",
-      "sha256": "f09136b9fe8124941b08a65e9c7ad3657f188ada1ac205b68279c7e8f1b312d1",
-      "size": 5939
-    },
-    {
-      "path": "skills/to-tickets/agents/openai.yaml",
-      "sha256": "21bc6215fffcd7614e9f772bb1760e87cc5fc7dcc707e7d282bc9414267a6090",
-      "size": 146
-    },
-    {
-      "path": "skills/triage/AGENT-BRIEF.md",
-      "sha256": "7f5f87fed3033df1b06e083c480f3e847b1fbb0647746b8a4c6a50f9f26ef44f",
-      "size": 7942
-    },
-    {
-      "path": "skills/triage/OUT-OF-SCOPE.md",
-      "sha256": "1fbf9b432130c6380aa65813b55553cfda150309b27c595e183f8e335b8a190d",
-      "size": 4667
-    },
-    {
-      "path": "skills/triage/SKILL.md",
-      "sha256": "17483378640a51bdd4da05682a6c131cba515832978c9321c2f4dcc888e248df",
-      "size": 6684
-    },
-    {
-      "path": "skills/triage/agents/openai.yaml",
-      "sha256": "2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c",
-      "size": 135
-    },
-    {
-      "path": "skills/validate-on-device/AGENTS.md",
-      "sha256": "5984b8b9792e8b574dc38fed125290cf666f926c53390cc6567a4b794190d422",
-      "size": 1536
-    },
-    {
       "path": "skills/validate-on-device/SKILL.md",
-      "sha256": "5d8cb203b00e1f8b6e57213c0de58fa92b4f54cc8535643888ec222a23835c39",
-      "size": 10653
+      "sha256": "8912ff5693205dac72533037f328451b3eb30962e3956072a7f5cf1a40590cf8",
+      "size": 4162
     },
     {
       "path": "skills/validate-on-device/agents/openai.yaml",
-      "sha256": "597dd491728f54642bb9615675f2d583d540558bd26b524d31d7b8182cb5871d",
-      "size": 288
-    },
-    {
-      "path": "skills/validate-on-device/architecture/ARCHITECTURE.md",
-      "sha256": "cbe0cf2baaf27d4a5573df5cde98f32ae7f1636b2abb77ddcdfacf26b860b0f9",
-      "size": 1917
-    },
-    {
-      "path": "skills/validate-on-device/architecture/decisions/ADR-0001-modular-event-architecture.md",
-      "sha256": "2f9c305456fc6512850157f56cab5f7d1a2bbdbdb40275a41b1d2167aaf149ef",
-      "size": 1106
-    },
-    {
-      "path": "skills/validate-on-device/architecture/decisions/ADR-0002-validation-gates-and-profile-contract.md",
-      "sha256": "5c2e53acd6583e57bcac4ed151e47a1e1710f52e2753ff8cf5555f3b6929bbd0",
-      "size": 5036
-    },
-    {
-      "path": "skills/validate-on-device/architecture/generated/collection_domain.md",
-      "sha256": "a11d4f410db7f3ac756074b64aa4ccfddac586120c9979828b891b74a183db4a",
-      "size": 6053
-    },
-    {
-      "path": "skills/validate-on-device/architecture/generated/system.md",
-      "sha256": "3fe31fc5b67520a2bcaa992ed6b617d03df774def65fed085e7a7e500499c32b",
-      "size": 11381
-    },
-    {
-      "path": "skills/validate-on-device/architecture/generated/validation_session.md",
-      "sha256": "7ed9bd937f08bd65b6f46ff11863afe999de887d488818b5b69ef0f656589dca",
-      "size": 8808
-    },
-    {
-      "path": "skills/validate-on-device/architecture/generated/verdict_domain.md",
-      "sha256": "e5619c9247e8c7f3fd024910b4d03eddaec3a667b14b144805a4a10bcd7bf903",
-      "size": 3615
-    },
-    {
-      "path": "skills/validate-on-device/architecture/manifest.yaml",
-      "sha256": "597e9fcd47ef48416128ad9659640dd4d55fc2c1e71e758e30022bbe3d12f325",
-      "size": 14921
-    },
-    {
-      "path": "skills/validate-on-device/references/development-gate.md",
-      "sha256": "f2c32d20a6cebf82f66c74f6a385b725a67fb3cbfb0a27e4d7ce34a21ca7183c",
-      "size": 2668
-    },
-    {
-      "path": "skills/validate-on-device/references/evidence-contract.md",
-      "sha256": "9a425966f4a6e25fa17280e1eb59327dcb9bc28f3fbec8ca50b49d70e9e3d0e9",
-      "size": 3981
-    },
-    {
-      "path": "skills/validate-on-device/references/guided-testing.md",
-      "sha256": "2241cfbf7db3eac2cfdbc7d07c2837e70df9e9199fcfa613b86e846206203518",
-      "size": 2001
-    },
-    {
-      "path": "skills/validate-on-device/references/profile-schema.md",
-      "sha256": "3cd4ab31b7292755e61455416426de0b2eb5210bd1aa1deddbff6c665f9dffaf",
-      "size": 7409
+      "sha256": "b23a27445c52ee5d4855298560096941f4a2b786d2fd72b62306829b9d4d2c23",
+      "size": 282
     },
     {
       "path": "skills/validate-on-device/references/providers.md",
-      "sha256": "653f21133477b3acc4cf8c1d76b20ff0d939ddf08d4038cc524b7d0c403a45f3",
-      "size": 2389
-    },
-    {
-      "path": "skills/validate-on-device/references/user-facing-reporting.md",
-      "sha256": "fdd67cf552314b2aa728d8e8d1d387dce8ca069fa85d480a9d06cff26cdaa712",
-      "size": 5980
+      "sha256": "333ea8a572f3c29cb1abc89a4be64e67eb36911b0e407b2868a822a271ff89c3",
+      "size": 1509
     },
     {
       "path": "skills/validate-on-device/scripts/validate_on_device.py",
-      "sha256": "7372e925ddce4e276a2c878d4c1565cbb516dd60088172df210cc6da1d343b48",
-      "size": 29015
-    },
-    {
-      "path": "skills/validate-on-device/scripts/vod/__init__.py",
-      "sha256": "13a5fa8ab85a9691cbb278be71a54eb28110365710f29619a42e9d5352dcaddc",
-      "size": 50
-    },
-    {
-      "path": "skills/validate-on-device/scripts/vod/evidence.py",
-      "sha256": "69638169779dc8edc766d809397b267a4b689e6b42638cbba55a5f9024558773",
-      "size": 53304
-    },
-    {
-      "path": "skills/validate-on-device/scripts/vod/execution.py",
-      "sha256": "d5503c9fb9eb815b19d51ed6a59e4316329e79ba7daa712f13b346a2d6415571",
-      "size": 6720
-    },
-    {
-      "path": "skills/validate-on-device/scripts/vod/guided.py",
-      "sha256": "e3835fb8c3179bca606abb1859bc767bc8750b2db39d28ac88ef130037c7b3d4",
-      "size": 23009
-    },
-    {
-      "path": "skills/validate-on-device/scripts/vod/model.py",
-      "sha256": "ec0450ee9fe21d564a80f72a44cc5e8ba97b0277ea505b9e1f4940bfb5e060e9",
-      "size": 16576
-    },
-    {
-      "path": "skills/validate-on-device/scripts/vod/profile.py",
-      "sha256": "e02770552cbd3ebb8a7faaed440ab6888766c48e6fc009f3696898a2fe0a0a93",
-      "size": 34834
-    },
-    {
-      "path": "skills/validate-on-device/scripts/vod/providers.py",
-      "sha256": "b41063938d6777d3ea0dbf733af39a8eba1b3f29a93b7b26cd862b0c367139a9",
-      "size": 9656
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/architecture_cli.py",
-      "sha256": "760497efa7ca82f4cfa08a8a467120176d3d4946383d0501d270e1f1890247d4",
-      "size": 13641
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/ast_analyzer.py",
-      "sha256": "560d9544fc047d7ed76c0e312e12d76e9c07b72ef7bf2a2fb12b72f98aab4345",
-      "size": 49309
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/boundary_catalog.py",
-      "sha256": "52bdf699cfb594f5f9c87f23e829c5180712febaa6f55465969ad9878c648aa0",
-      "size": 11043
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/c_analyzer.py",
-      "sha256": "eb28d15890961fef33dd429a10b9c7fe660acadf1f1ec30e8e36fd73dd7bbdff",
-      "size": 37386
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/check.py",
-      "sha256": "2bee53bbfd486cd863275ac0674deb604788445d793cb0429eb2f335d4d1c9e5",
-      "size": 172
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/check_architecture.py",
-      "sha256": "5f0bfc866842aa15da8c347134d8175b4c28a0222bd41fc19b57bbc187750ffe",
-      "size": 28357
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/governance_adoption.py",
-      "sha256": "f50b72fc889c690d45ec095dce257dd1e15c83846a61c4ba30b88b42892df3b9",
-      "size": 20426
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/libclang_toolchain_adapter.py",
-      "sha256": "e05508a631fce9f8d8e756f4359364ffb2c7d5af9cd4a644413a0da04818430b",
-      "size": 18524
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/libclang_toolchain_contract.py",
-      "sha256": "9abef1c749991fa556bd5525f4a0b2b0c8d8dce2befe2d5b536da2cfb8979359",
-      "size": 1236
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/migrate_manifest.py",
-      "sha256": "744c0047c91f4078643faf85452cc1e2f8947cd389b0bedf85b1f2e6f6e86017",
-      "size": 7883
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/python_analyzer.py",
-      "sha256": "ea8ff278b33c26a55790adf44e01db211a0e5f6069d9e519d1c723a6cfd0000c",
-      "size": 11732
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/realtime_analysis.py",
-      "sha256": "191defef9bc80403ba052b0eef9475a702ff297281888858747cfbb165f4bc51",
-      "size": 30830
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/render_architecture.py",
-      "sha256": "c8ad8c74ec1bf7a9045081912e74cf957e61f404311013aab7edff65d3853193",
-      "size": 58568
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/requirements.txt",
-      "sha256": "6948c3da8735d1e9186cfd84de56e0ca5dcf081ecccec7b3d38dc2be01099705",
-      "size": 28
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/run_storage.py",
-      "sha256": "25bd50e1ae3eff1af4c077476a0a18b7dff93b9e64f6200b83f8ca2052018ba4",
-      "size": 15781
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/schema_description.py",
-      "sha256": "a2a1137a56a04b21129d28bd519cc16fe6196248996452b034a8c9ef355461f3",
-      "size": 32684
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/schema_v1_1.py",
-      "sha256": "f8ff19fe0be940550080f03b5fead4e53f16a918066bc19732404b409dd1c757",
-      "size": 32586
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/schema_v2.py",
-      "sha256": "c608bda1ab14e98a4dfd218fa7ebc450aee2a8dd7e1d4eebcd7f8b2c9ade3f50",
-      "size": 65545
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/source_sets.py",
-      "sha256": "a1845d5677b89b425032a925f8ecb659b266b29ecb9bf81a34c3367dd59b371e",
-      "size": 7993
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/state_catalog.py",
-      "sha256": "45a6558575f14b9d2eb053858a7e5c85c7b7f9f6a89b6fbdf3168c224c5efe14",
-      "size": 13409
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/type_catalog.py",
-      "sha256": "1f54929604d3f98765120ba84d2cae614ade21223e69ff288dd63aa636fb843b",
-      "size": 18881
-    },
-    {
-      "path": "skills/validate-on-device/tools/architecture/validation_layout.py",
-      "sha256": "84d660ec8b8c4f80aa21f28268e8c466a98d701f7924c25874e46a87ddc2846f",
-      "size": 29785
-    },
-    {
-      "path": "skills/verification-ladder/SKILL.md",
-      "sha256": "16f870034f6f710c57f4ec52ea4cc1cfbeeb4bce137bcdc5e44b1f56ae95680b",
-      "size": 12979
-    },
-    {
-      "path": "skills/verification-ladder/agents/openai.yaml",
-      "sha256": "713f122c34e735ef9238b2e432f280894f80c2a0ad0062367e890563f1e2bd5d",
-      "size": 280
-    },
-    {
-      "path": "skills/verification-ladder/references/project-validation.md",
-      "sha256": "c52bc49c47578f6f38fefa571c0d1cc8d1f4b1870269c8ba11580c282dae8e51",
-      "size": 8717
-    },
-    {
-      "path": "skills/verification-ladder/references/project-validation.schema.json",
-      "sha256": "7f2205c935735d942477cb7176e680e471d1af37fc4805bbb381c51b2e48dc92",
-      "size": 2564
-    },
-    {
-      "path": "skills/verification-ladder/references/sil-execution.schema.json",
-      "sha256": "42f8b0e9164fd15f857a8fbc9a5f4c124929c2f285c1d4a5416351ba233bd86c",
-      "size": 2982
-    },
-    {
-      "path": "skills/verification-ladder/references/verification-ladder.schema.json",
-      "sha256": "416a135be8378d318b475e243751ea848847e4312a7439e4fb8ea72d0cd7ec0e",
-      "size": 4255
-    },
-    {
-      "path": "skills/verification-ladder/scripts/project_validation.py",
-      "sha256": "f93ff0d10755f272228e6636a78b4b4549112f0078a1adba2d272a02bcc44d1c",
-      "size": 42701
-    },
-    {
-      "path": "skills/verification-ladder/scripts/run_storage.py",
-      "sha256": "25bd50e1ae3eff1af4c077476a0a18b7dff93b9e64f6200b83f8ca2052018ba4",
-      "size": 15781
-    },
-    {
-      "path": "skills/verification-ladder/scripts/verification_ladder.py",
-      "sha256": "819eaaedb8f24b43302c2ed2da39ea96c772ae238c9133190e6a7d1cd3eda04c",
-      "size": 19117
-    },
-    {
-      "path": "skills/wait-what/SKILL.md",
-      "sha256": "20100adcaed8608809c8882bb4ee5198ad0aede495c5052bab5ee742b56e6f9c",
-      "size": 365
-    },
-    {
-      "path": "skills/wait-what/agents/openai.yaml",
-      "sha256": "b41faadf741d51e4ea184148b2d1854d93f947aaf754c7844f70a00f04194999",
-      "size": 158
-    },
-    {
-      "path": "skills/wayfinder/SKILL.md",
-      "sha256": "82ef1e0ddd3f3dacbe63cbce2f65a95b95a24208a7e0065a4d091ed6c27abea3",
-      "size": 12990
-    },
-    {
-      "path": "skills/wayfinder/agents/openai.yaml",
-      "sha256": "02a06fec90dde339c53c322bc3ce0f4e33cbaa4b0327aea5fea6a858db7d2206",
-      "size": 101
-    },
-    {
-      "path": "skills/wizard/SKILL.md",
-      "sha256": "4b6f59628415849019105a2d208ad2216fcb5d10ffc694728ef1b46687573ea6",
-      "size": 4555
-    },
-    {
-      "path": "skills/wizard/agents/openai.yaml",
-      "sha256": "98f44d682d58e262f160dc59a8befc365e0aa65820dd0261864af26aa8e59d83",
-      "size": 96
-    },
-    {
-      "path": "skills/wizard/template.sh",
-      "sha256": "d7f7010abe1d2b55b014025aab9fec00a02a09d305dfdd61adce89ceb174fea1",
-      "size": 9558
-    },
-    {
-      "path": "skills/writing-for-agents/SKILL-MECHANICS.md",
-      "sha256": "c768e6307c7c10728c401c213f2c4ba71c542127eeb7ad2956aabd15a0fa0059",
-      "size": 2629
-    },
-    {
-      "path": "skills/writing-for-agents/SKILL.md",
-      "sha256": "f3fedaa107fee8bbcaf58cc37adba10ce6e2f9ad87fdc75f16b12e8a1c17fe75",
-      "size": 11090
-    },
-    {
-      "path": "skills/writing-for-agents/agents/openai.yaml",
-      "sha256": "eacb24b2a618cfb81dacb0416f4fdd75ddf3a8060f8ddb99aae1b1e301907e4b",
-      "size": 102
+      "sha256": "7172ee66b21744568f1fae3664adef5215d9ac7d9eb5d74aefacb3a34db886c8",
+      "size": 11810
     }
   ],
   "plugin_name": "governed-engineering-skills",
   "schema_version": "1.0.0",
-  "version": "0.27.1"
+  "version": "0.28.0"
 }

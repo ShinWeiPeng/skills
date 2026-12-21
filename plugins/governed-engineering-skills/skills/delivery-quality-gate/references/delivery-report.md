@@ -8,7 +8,7 @@ actually ran and its result: `PASS`, `FAIL`, or `BLOCKED`.
 | Functional tests | `<test command>` | `PASS` / `FAIL` / `BLOCKED` |
 | Lint | `<lint command>` | `PASS` / `FAIL` / `BLOCKED` |
 | Typecheck | `<typecheck command>` | `PASS` / `FAIL` / `BLOCKED` |
-| Format | `<formatter-governance check command>` | `PASS` / `FAIL` / `BLOCKED` |
+| Format | `<format check command, changed files only>` | `PASS` / `FAIL` / `BLOCKED` |
 
 Below the table, add:
 

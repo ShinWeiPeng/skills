@@ -7,7 +7,7 @@ description: Build a throwaway prototype to answer a design question. Use when t
 
 A prototype is **throwaway code that answers a question**. The question decides the shape.
 
-Before creating prototype files, invoke the `engineering-risk-routing` skill and follow its shared governed entry gate. An R2/R3 prototype still requires its governance gates; throwaway status does not cancel hardware, contract, architecture, or safety risk.
+A prototype answers a design question during the SPEC discussion. It is not product code, so the `tdd` rule does not apply to it, and it never merges into the product branch. Throwaway status does not cancel hardware or safety risk: flashing or driving real hardware still needs the user's permission first.
 
 ## Pick a branch
 

@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
-  "current_version": "0.27.1",
-  "previous_version": "0.27.0",
-  "bump": "patch",
-  "production_fingerprint": "sha256:d835409e53abf134e8f6d5ad4de4a61349c619bda18ecf24614be7fafa0bead6",
+  "current_version": "0.28.0",
+  "previous_version": "0.27.1",
+  "bump": "minor",
+  "production_fingerprint": "sha256:f6680cd3af2cf15a11fde6df99a0e69c00c9ba48bec0992b4f03ee6b28b17f76",
   "applied_changesets": [
-    "claude-plugin-version"
+    "skill-package-audit"
   ]
 }

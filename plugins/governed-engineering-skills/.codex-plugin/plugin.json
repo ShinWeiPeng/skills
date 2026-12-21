@@ -1,7 +1,7 @@
 {
   "name": "governed-engineering-skills",
-  "version": "0.27.1",
-  "description": "Automatically route software-engineering work through evidence-backed interviewing, delivery, architecture, and runtime governance.",
+  "version": "0.28.0",
+  "description": "Automatically route software-engineering work to the right skill, keep one SPEC per change, and run test-first delivery after 開始執行.",
   "author": {
     "name": "Hugo Peng"
   },
@@ -9,7 +9,7 @@
   "interface": {
     "displayName": "Governed Engineering Skills",
     "shortDescription": "Automatically govern every engineering workflow.",
-    "longDescription": "A Codex Desktop and CLI engineering and productivity Skill bundle with automatic routing plus repository, architecture, code-flow, and runtime-evidence governance.",
+    "longDescription": "A Codex Desktop and CLI engineering and productivity Skill bundle: ask-matt routes every engineering request to a named skill, spec-governance keeps one SPEC per change, and delivery runs tdd, quality checks, device validation and review.",
     "developerName": "Hugo Peng",
     "category": "Developer Tools",
     "capabilities": [
@@ -18,17 +18,11 @@
     ],
     "defaultPrompt": [
       "Automatically use $ask-matt for every software-engineering request; never require the user to know a skill name.",
-      "Explore repository facts read-only, classify intent and dual-axis ProjectState, then apply $engineering-risk-routing gates.",
-      "Reassess every user turn and reroute with unresolved-decision evidence before any active skill asks a repository-modifying design or specification question.",
-      "Before each question, apply ask-matt decision-question-contract and spec-governance question-policy using current host instructions. Default/execution mode must not invoke menu tools, including request_user_input_async or request_user_input, even when available. Use numbered text only when permitted; otherwise persist and ask one concise open text question. Only already-active Plan may use a permitted menu. Never switch modes or treat timeout as an answer.",
-      "During governed grilling, persist the working bundle after every answer and materialize a decision-complete canonical spec without treating either write as product execution authorization.",
-      "Require the user's exact 開始執行 authorization before product source, tests, runtime configuration, executable generated outputs, Git, or external actions; then verify the confirmed spec before implementation.",
-      "Author and save specifications, proposals, GLOSSARY, ADRs, architecture records and documentation views without 開始執行; document writes never grant product execution authority. Invoke the discussion owner explicitly; the bundle registers no lifecycle hooks.",
-      "After spec verification, apply $formatter-governance with the original ProjectState evidence and stop product-code mutation until its applicable formatter gate passes.",
-      "Before reporting any code-changing delivery complete, apply $delivery-quality-gate and include its four-row report of functional tests, Lint, Typecheck and format.",
-      "Use $verification-ladder when module-contract claims span host, target, hardware, or soak environments; delegate selected device execution to $validate-on-device.",
-      "When a canonical SPEC triggers full-program formatting, require one affirmative confirmation, a clean product-and-test target scope, deterministic CLI write/check evidence, and native authorization for any missing formatter installation.",
-      "Enforce governance from this plugin's bundled contracts without requiring or modifying a user-global AGENTS.md."
+      "Look the request up in ask-matt's skill table, load that skill, and make the first line of the reply name it: 使用 skill：<name>.",
+      "Follow $spec-governance: one SPEC per change, record each answer in the SPEC before the next question, and ask one question at a time with numbered options.",
+      "Change product source, tests, configuration, Git or external state only after the SPEC is confirmed and the user says the exact phrase 開始執行.",
+      "After 開始執行, run $tdd, then $delivery-quality-gate, then $validate-on-device for acceptance rows marked 實機, then $code-review, then write the commit message with $pr.",
+      "Use $diagnosing-bugs for anything broken, failing or slow; temporary debug logs are listed, never committed, and removed before finishing."
     ]
   }
 }
