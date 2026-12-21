@@ -1,5 +1,17 @@
 # Governed Engineering Skills
 
+## 0.29.0
+
+### Added
+
+- optimizing-performance skill: module performance goals from CLAUDE.md, C/C++ firmware and Python checklists, before and after numbers for every optimization, regression thresholds by goal type, and baseline files in Git.
+- ask-matt routes optimization requests to optimizing-performance, and performance regressions to optimizing-performance with diagnosing-bugs.
+- New projects agree a performance goal for each module before implementation starts (grill-me, grill-with-docs, ask-matt).
+
+### Changed
+
+- The ask-matt row for diagnosing-bugs now covers broken, failing or flaky behaviour; slowness has its own row.
+
 ## 0.28.0
 
 ### Breaking Changes
