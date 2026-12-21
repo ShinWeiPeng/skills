@@ -575,8 +575,14 @@ def apply_release(
     bump: str,
     summary: dict[str, list[str]],
     changeset_ids: list[str],
+    claude_manifest_path: Path | None = None,
 ) -> str:
-    """Validate all release inputs in memory, then write one stable release."""
+    """Validate all release inputs in memory, then write one stable release.
+
+    When ``claude_manifest_path`` is given, the Claude Code plugin manifest
+    keeps its own version line but moves by the same bump, so Claude Code sees
+    every release as an update.
+    """
     package_path = root / "package.json"
     manifest_path = root / ".codex-plugin" / "plugin.json"
     state_path = root / ".changeset" / "release-state.json"
@@ -587,6 +593,12 @@ def apply_release(
     if current != str(manifest["version"]) or current != str(state["current_version"]):
         raise ValueError("release metadata must agree before release")
     target = next_version(current, bump=bump)
+    claude_manifest: dict[str, Any] | None = None
+    if claude_manifest_path is not None:
+        claude_manifest = _read_claude_manifest(claude_manifest_path)
+        claude_manifest["version"] = next_version(
+            str(claude_manifest["version"]), bump=bump
+        )
     fingerprint = production_fingerprint(root)
     applied_changesets = [str(item) for item in state.get("applied_changesets", [])]
     pending_changesets = _pending_changesets(root, applied_changesets)
@@ -646,9 +658,35 @@ def apply_release(
     new_changelog = f"{heading}\n\n{changelog_entry}\n{body.lstrip()}"
     _write_json(package_path, package)
     _write_json(manifest_path, manifest)
+    if claude_manifest_path is not None and claude_manifest is not None:
+        _write_json(claude_manifest_path, claude_manifest)
     _write_json(state_path, new_state)
     changelog_path.write_text(new_changelog, encoding="utf-8", newline="\n")
     return target
+
+
+def claude_manifest_path(root: Path) -> Path | None:
+    """Return the package's Claude plugin manifest for a packaged plugin root.
+
+    A plugin root under ``<package>/plugins/`` is the real package layout, whose
+    releases must also move ``<package>/.claude-plugin/plugin.json``. A
+    standalone plugin root has no Claude manifest to release.
+    """
+    if root.resolve().parent.name != "plugins":
+        return None
+    return root.resolve().parents[1] / ".claude-plugin" / "plugin.json"
+
+
+def _read_claude_manifest(path: Path) -> dict[str, Any]:
+    try:
+        manifest = _read_json(path)
+        version = str(manifest["version"])
+        parse_semver(version)
+    except (OSError, KeyError, ValueError, json.JSONDecodeError) as exc:
+        raise ValueError(
+            f"Claude plugin manifest {path} needs a stable version: {exc}"
+        ) from exc
+    return manifest
 
 
 def apply_pending_intent(
@@ -675,6 +713,7 @@ def apply_pending_intent(
         bump=str(intent.get("bump", "")),
         summary=intent.get("summary", {}),
         changeset_ids=[str(item) for item in intent.get("changesets", [])],
+        claude_manifest_path=claude_manifest_path(root),
     )
     intent_path.unlink()
     if rehearsal_paths is not None:
