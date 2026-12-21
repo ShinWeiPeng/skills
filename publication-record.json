@@ -1,14 +1,14 @@
 {
-  "source_commit": "adcfd5c3ce81ba83bad6321e6b8c4fe6d5022e1f",
-  "source_tag": "doc-coauthoring@0.3.0",
-  "source_tag_commit": "adcfd5c3ce81ba83bad6321e6b8c4fe6d5022e1f",
+  "source_commit": "3723201ef06dd51eea13ddab5ffc25463c6521f0",
+  "source_tag": "doc-coauthoring@0.3.1",
+  "source_tag_commit": "3723201ef06dd51eea13ddab5ffc25463c6521f0",
   "rollback": {
-    "previous_publication_commit": "3eb597a3cb30c767751821af0a72e7ec26b646b5"
+    "previous_publication_commit": "2d512e0e490c701abaad36f1e5e83a64eb832556"
   },
   "artifact": {
     "plugin_name": "doc-coauthoring",
-    "version": "0.3.0",
-    "production_fingerprint": "sha256:2ce3c580705a0f6752b52bb755fb01611da470846b36ddb3c4a632b89e6850d9",
-    "content_fingerprint": "sha256:376bb65cfbe2c00a70b23eec0c422a6ed409735109637d9143f7f4e0c5bdc6c5"
+    "version": "0.3.1",
+    "production_fingerprint": "sha256:7e5e570bbd88dcef1eefc3116d08e7bfc3ceb98e1bbae70d7b4cc9f5eaed474f",
+    "content_fingerprint": "sha256:413d21e4bbaadc187ab4b5fe2ea7b703da4364a51cc72d1ec9e09d2e0055e401"
   }
 }
