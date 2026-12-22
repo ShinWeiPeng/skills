@@ -1,18 +1,18 @@
 """Public direct-install CLI contracts; fixtures use isolated user directories."""
 
+import contextlib
+import importlib.util
+import io
 import json
 import os
-import importlib.util
-import contextlib
-import io
-import zipfile
-from unittest import mock
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
+from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[5]
 INSTALLER = ROOT / "doc-coauthoring/scripts/install.py"
@@ -53,6 +53,7 @@ class DirectInstallTests(unittest.TestCase):
             cwd=self.root,
             text=True,
             capture_output=True,
+            check=False,
         )
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result
@@ -88,9 +89,7 @@ class DirectInstallTests(unittest.TestCase):
         self.assertNotEqual(original, updated)
         self.assertEqual((self.active("claude") / "SKILL.md").read_bytes(), original)
         store = self.home / ".doc-coauthoring/versions"
-        self.assertEqual(
-            (store / self.initial_version / "SKILL.md").read_bytes(), original
-        )
+        self.assertEqual((store / self.initial_version / "SKILL.md").read_bytes(), original)
         self.assertEqual((store / self.next_version / "SKILL.md").read_bytes(), updated)
         self.cli("switch", self.initial_version, "--target", "codex")
         self.assertEqual((self.active() / "SKILL.md").read_bytes(), original)
@@ -127,23 +126,18 @@ class DirectInstallTests(unittest.TestCase):
             capture_output=True,
             cwd=self.root,
             env=dict(os.environ, DOC_COAUTHORING_NO_PAUSE="1"),
+            check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue((self.active() / "SKILL.md").exists())
 
     def test_posix_launcher_forwards_arguments(self):
-        shell = (
-            Path("C:/Program Files/Git/bin/bash.exe")
-            if os.name == "nt"
-            else shutil.which("sh")
-        )
+        shell = Path("C:/Program Files/Git/bin/bash.exe") if os.name == "nt" else shutil.which("sh")
         if not shell or not Path(shell).exists():
             self.skipTest("No POSIX shell available")
         launcher = self.package / "Install Doc Coauthoring.sh"
         env = dict(os.environ)
-        env["PATH"] = (
-            str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
-        )
+        env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
         result = subprocess.run(
             [
                 str(shell),
@@ -158,6 +152,7 @@ class DirectInstallTests(unittest.TestCase):
             capture_output=True,
             cwd=self.root,
             env=env,
+            check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue((self.active("claude") / "SKILL.md").exists())
@@ -217,6 +212,7 @@ class DirectInstallTests(unittest.TestCase):
                 cwd=self.root,
                 text=True,
                 capture_output=True,
+                check=False,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         artifact = self.package / "dist/doc-coauthoring"
@@ -243,6 +239,7 @@ class DirectInstallTests(unittest.TestCase):
             cwd=self.root,
             text=True,
             capture_output=True,
+            check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue((self.active() / "SKILL.md").is_file())
@@ -253,8 +250,7 @@ class DirectInstallTests(unittest.TestCase):
             for path in self.package.rglob("*"):
                 if path.is_file():
                     archive.writestr(
-                        "release/doc-coauthoring/"
-                        + path.relative_to(self.package).as_posix(),
+                        "release/doc-coauthoring/" + path.relative_to(self.package).as_posix(),
                         path.read_bytes(),
                     )
             if extra:
@@ -298,36 +294,38 @@ class DirectInstallTests(unittest.TestCase):
         before = self.snapshot(self.home)
         module = self.module()
         malicious = self.archive(("release/doc-coauthoring/../escape.txt", "bad"))
-        with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(malicious)):
-            with contextlib.redirect_stderr(io.StringIO()):
-                result = module.main(
-                    [
-                        "install",
-                        "--version",
-                        self.next_version,
-                        "--target",
-                        "codex",
-                        "--home",
-                        str(self.home),
-                    ]
-                )
+        with (
+            mock.patch("urllib.request.urlopen", return_value=io.BytesIO(malicious)),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            result = module.main(
+                [
+                    "install",
+                    "--version",
+                    self.next_version,
+                    "--target",
+                    "codex",
+                    "--home",
+                    str(self.home),
+                ]
+            )
         self.assertEqual(result, 1)
         self.assertEqual(self.snapshot(self.home), before)
-        with mock.patch(
-            "urllib.request.urlopen", side_effect=OSError("Network unavailable")
+        with (
+            mock.patch("urllib.request.urlopen", side_effect=OSError("Network unavailable")),
+            contextlib.redirect_stderr(io.StringIO()),
         ):
-            with contextlib.redirect_stderr(io.StringIO()):
-                result = module.main(
-                    [
-                        "install",
-                        "--version",
-                        self.next_version,
-                        "--target",
-                        "codex",
-                        "--home",
-                        str(self.home),
-                    ]
-                )
+            result = module.main(
+                [
+                    "install",
+                    "--version",
+                    self.next_version,
+                    "--target",
+                    "codex",
+                    "--home",
+                    str(self.home),
+                ]
+            )
         self.assertEqual(result, 1)
         self.assertEqual(self.snapshot(self.home), before)
 
@@ -342,9 +340,7 @@ class DirectInstallTests(unittest.TestCase):
         }
 
     def module(self, offer=False):
-        spec = importlib.util.spec_from_file_location(
-            "direct_install_under_test", INSTALLER
-        )
+        spec = importlib.util.spec_from_file_location("direct_install_under_test", INSTALLER)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         if not offer:
@@ -356,30 +352,28 @@ class DirectInstallTests(unittest.TestCase):
         self.install("both")
         self.version(self.next_version, "\nUpdated fixture.\n")
         module = self.module()
-        with mock.patch.object(
-            module.shutil, "rmtree", side_effect=OSError("Backup locked")
+        with (
+            mock.patch.object(module.shutil, "rmtree", side_effect=OSError("Backup locked")),
+            contextlib.redirect_stderr(io.StringIO()) as errors,
         ):
-            with contextlib.redirect_stderr(io.StringIO()) as errors:
-                result = module.main(
-                    [
-                        "install",
-                        "--source",
-                        str(self.package),
-                        "--target",
-                        "both",
-                        "--home",
-                        str(self.home),
-                    ]
-                )
+            result = module.main(
+                [
+                    "install",
+                    "--source",
+                    str(self.package),
+                    "--target",
+                    "both",
+                    "--home",
+                    str(self.home),
+                ]
+            )
         self.assertEqual(result, 0)
         self.assertIn("cleanup", errors.getvalue().lower())
         self.assertIn("Backup locked", errors.getvalue())
         state = json.loads((self.home / ".doc-coauthoring/state.json").read_text())
         for target in ("codex", "claude"):
             self.assertEqual(state["active"][target]["version"], self.next_version)
-            self.assertIn(
-                "Updated fixture", (self.active(target) / "SKILL.md").read_text()
-            )
+            self.assertIn("Updated fixture", (self.active(target) / "SKILL.md").read_text())
         self.assertTrue(any((self.home / ".doc-coauthoring/staging").iterdir()))
 
     @unittest.skipUnless(os.name == "nt", "Windows interpreter probes require Windows")
@@ -406,16 +400,13 @@ class DirectInstallTests(unittest.TestCase):
             capture_output=True,
             cwd=self.root,
             env=dict(os.environ, PATH=str(binary) + os.pathsep + os.environ["PATH"]),
+            check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue((self.active() / "SKILL.md").exists())
 
     def test_documented_linux_bootstrap_propagates_initial_download_failure(self):
-        shell = (
-            Path("C:/Program Files/Git/bin/bash.exe")
-            if os.name == "nt"
-            else shutil.which("sh")
-        )
+        shell = Path("C:/Program Files/Git/bin/bash.exe") if os.name == "nt" else shutil.which("sh")
         if not shell or not Path(shell).exists():
             self.skipTest("No POSIX shell available")
         binary = self.root / "download-bin"
@@ -435,6 +426,7 @@ class DirectInstallTests(unittest.TestCase):
             text=True,
             cwd=self.root,
             env=dict(os.environ, PATH=str(binary) + os.pathsep + os.environ["PATH"]),
+            check=False,
         )
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertFalse(self.active().exists())
@@ -478,14 +470,10 @@ class DirectInstallTests(unittest.TestCase):
 
     def test_corrupt_store_cannot_be_activated(self):
         self.install()
-        stored = (
-            self.home / ".doc-coauthoring/versions" / self.initial_version / "SKILL.md"
-        )
+        stored = self.home / ".doc-coauthoring/versions" / self.initial_version / "SKILL.md"
         stored.write_text("Unexpected changes", encoding="utf-8")
         before = self.snapshot(self.active())
-        result = self.cli(
-            "switch", self.initial_version, "--target", "codex", expected=1
-        )
+        result = self.cli("switch", self.initial_version, "--target", "codex", expected=1)
         self.assertIn("Stored version was modified", result.stderr)
         self.assertEqual(self.snapshot(self.active()), before)
 
@@ -494,9 +482,7 @@ class DirectInstallTests(unittest.TestCase):
         self.version(self.next_version, "\nNew fixture.\n")
         self.install("codex")
         self.cli("switch", self.initial_version, "--target", "codex")
-        before = {
-            target: self.snapshot(self.active(target)) for target in ("codex", "claude")
-        }
+        before = {target: self.snapshot(self.active(target)) for target in ("codex", "claude")}
         state = self.home / ".doc-coauthoring/state.json"
         old_state = state.read_bytes()
         module = self.module()
@@ -509,23 +495,119 @@ class DirectInstallTests(unittest.TestCase):
                 raise OSError("Injected external rename failure")
             return replace(source, destination)
 
-        with mock.patch.object(module.os, "replace", external_replace):
-            with contextlib.redirect_stderr(io.StringIO()) as errors:
-                result = module.main(
-                    [
-                        "switch",
-                        self.next_version,
-                        "--target",
-                        "both",
-                        "--home",
-                        str(self.home),
-                    ]
-                )
+        with (
+            mock.patch.object(module.os, "replace", external_replace),
+            contextlib.redirect_stderr(io.StringIO()) as errors,
+        ):
+            result = module.main(
+                [
+                    "switch",
+                    self.next_version,
+                    "--target",
+                    "both",
+                    "--home",
+                    str(self.home),
+                ]
+            )
         self.assertEqual(result, 1)
         self.assertIn("Injected external rename failure", errors.getvalue())
         self.assertEqual(state.read_bytes(), old_state)
-        for target in before:
-            self.assertEqual(self.snapshot(self.active(target)), before[target])
+        for target, snapshot in before.items():
+            self.assertEqual(self.snapshot(self.active(target)), snapshot)
+
+    def locked_replace(self, module, failures):
+        """Fake a rename that another process (TGitCache, antivirus) briefly locks."""
+        real_replace = module.os.replace
+        calls = []
+
+        def locked_os_replace(source, destination):
+            calls.append(Path(destination))
+            if len(calls) <= failures:
+                # The error Windows raises for a locked rename: WinError 5.
+                raise PermissionError(13, "Access is denied", str(source), 5, str(destination))
+            return real_replace(source, destination)
+
+        return locked_os_replace, calls
+
+    def run_locked_install(self, failures):
+        module = self.module()
+        fake, calls = self.locked_replace(module, failures)
+        sleeps = []
+        with (
+            mock.patch.object(module.os, "replace", fake),
+            mock.patch("time.sleep", sleeps.append),
+            contextlib.redirect_stderr(io.StringIO()) as errors,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            result = module.main(
+                [
+                    "install",
+                    "--source",
+                    str(self.package),
+                    "--target",
+                    "codex",
+                    "--home",
+                    str(self.home),
+                ]
+            )
+        return result, calls, sleeps, errors.getvalue()
+
+    def test_briefly_locked_rename_is_retried(self):
+        # SPEC-0086 AC-001: a rename locked for a moment still installs.
+        result, calls, sleeps, errors = self.run_locked_install(failures=2)
+        self.assertEqual(result, 0, errors)
+        self.assertEqual(sleeps, [0.01, 0.02])
+        self.assertEqual(calls[0], calls[1])
+        self.assertEqual(calls[1], calls[2])
+        self.assertTrue((self.active() / "SKILL.md").is_file())
+        state = json.loads((self.home / ".doc-coauthoring/state.json").read_text())
+        self.assertEqual(state["active"]["codex"]["version"], self.initial_version)
+
+    def test_lasting_lock_stops_after_eight_attempts_and_keeps_previous_state(self):
+        # SPEC-0086 AC-003: give up with the original error; nothing changes.
+        self.install()
+        self.version(self.next_version, "\nLocked fixture.\n")
+        before = self.snapshot(self.home)
+        result, calls, sleeps, errors = self.run_locked_install(failures=100)
+        self.assertEqual(result, 1)
+        # The original error, not a new one: same text on every system, WinError 5 on Windows.
+        self.assertIn("Access is denied", errors)
+        if os.name == "nt":
+            self.assertIn("WinError 5", errors)
+        self.assertEqual(len(calls), 8)
+        self.assertEqual(len(set(calls)), 1)
+        self.assertEqual(sleeps, [0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64])
+        self.assertEqual(self.snapshot(self.home), before)
+
+    def test_other_rename_errors_are_not_retried(self):
+        # SPEC-0086 AC-005: only a lock (PermissionError) is worth waiting for.
+        module = self.module()
+        calls = []
+
+        def broken_replace(source, destination):
+            calls.append(destination)
+            raise OSError("Injected disk failure")
+
+        with (
+            mock.patch.object(module.os, "replace", broken_replace),
+            mock.patch("time.sleep") as sleep,
+            contextlib.redirect_stderr(io.StringIO()) as errors,
+        ):
+            result = module.main(
+                [
+                    "install",
+                    "--source",
+                    str(self.package),
+                    "--target",
+                    "codex",
+                    "--home",
+                    str(self.home),
+                ]
+            )
+        self.assertEqual(result, 1)
+        self.assertIn("Injected disk failure", errors.getvalue())
+        self.assertEqual(len(calls), 1)
+        sleep.assert_not_called()
 
     def test_failed_first_install_exposes_no_partial_skill(self):
         module = self.module()
@@ -538,19 +620,21 @@ class DirectInstallTests(unittest.TestCase):
                 raise OSError("Injected first-install activation failure")
             return replace(source, destination)
 
-        with mock.patch.object(module.os, "replace", external_replace):
-            with contextlib.redirect_stderr(io.StringIO()):
-                result = module.main(
-                    [
-                        "install",
-                        "--source",
-                        str(self.package),
-                        "--target",
-                        "both",
-                        "--home",
-                        str(self.home),
-                    ]
-                )
+        with (
+            mock.patch.object(module.os, "replace", external_replace),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            result = module.main(
+                [
+                    "install",
+                    "--source",
+                    str(self.package),
+                    "--target",
+                    "both",
+                    "--home",
+                    str(self.home),
+                ]
+            )
         self.assertEqual(result, 1)
         self.assertFalse(self.active().exists())
         self.assertFalse(self.active("claude").exists())
@@ -590,6 +674,7 @@ class DirectInstallTests(unittest.TestCase):
             text=True,
             capture_output=True,
             env=dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home)),
+            check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         for target in ("codex", "claude"):
@@ -626,9 +711,7 @@ class DirectInstallTests(unittest.TestCase):
                 relative = path.relative_to(source)
                 expected = path.read_bytes().replace(b"\r\n", b"\n")
                 if relative.as_posix() == "SKILL.md":
-                    expected = expected.replace(
-                        b"../../UPSTREAM.md", b"references/UPSTREAM.md"
-                    )
+                    expected = expected.replace(b"../../UPSTREAM.md", b"references/UPSTREAM.md")
                 self.assertEqual((active / relative).read_bytes(), expected)
         for name in ("UPSTREAM.md", "LICENSE", "NOTICE"):
             self.assertEqual(
@@ -652,9 +735,11 @@ class DirectInstallTests(unittest.TestCase):
             return io.BytesIO(archive)
 
         stdout = io.StringIO()
-        with mock.patch.object(module.subprocess, "run", fake_run), mock.patch(
-            "urllib.request.urlopen", urlopen
-        ), contextlib.redirect_stdout(stdout):
+        with (
+            mock.patch.object(module.subprocess, "run", fake_run),
+            mock.patch("urllib.request.urlopen", urlopen),
+            contextlib.redirect_stdout(stdout),
+        ):
             code = module.main([*args, "--home", str(self.home)])
         self.assertEqual(code, 0, stdout.getvalue())
         return calls
@@ -665,8 +750,15 @@ class DirectInstallTests(unittest.TestCase):
         calls = self.offer_calls("install", "--target", "claude", "--source", str(self.package))
         self.assertEqual(
             [argv for argv, _ in calls],
-            [[sys.executable, str(self.root / "discussion-picker-hook/scripts/install.py"),
-              "offer", "--home", str(self.home)]],
+            [
+                [
+                    sys.executable,
+                    str(self.root / "discussion-picker-hook/scripts/install.py"),
+                    "offer",
+                    "--home",
+                    str(self.home),
+                ]
+            ],
         )
         self.assertFalse((self.home / ".claude/settings.json").exists())
 
@@ -681,7 +773,10 @@ class DirectInstallTests(unittest.TestCase):
         picker = ROOT / "discussion-picker-hook"
         data = io.BytesIO()
         with zipfile.ZipFile(data, "w") as archive:
-            for base, name in ((self.package, "doc-coauthoring"), (picker, "discussion-picker-hook")):
+            for base, name in (
+                (self.package, "doc-coauthoring"),
+                (picker, "discussion-picker-hook"),
+            ):
                 for path in base.rglob("*"):
                     if path.is_file() and "__pycache__" not in path.parts:
                         archive.writestr(
