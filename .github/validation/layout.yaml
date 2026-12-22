@@ -628,6 +628,10 @@ entries:
   role: specification
   provenance: Canonical specification for advancing the Claude Code plugin version on every governed-engineering-skills release.
 - include:
+  - specs/SPEC-0086-doc-install-flaky-rename.md
+  role: specification
+  provenance: Canonical specification for retrying installer renames that another program briefly locks on Windows.
+- include:
   - discussion-picker-hook/README.md
   role: documentation
 - include:
@@ -713,15 +717,15 @@ dynamic_dependencies:
     rationale: Mixed-case golden vector loads only the public document release fingerprint
       port.
   .github/tests/flows/plugin-integration/monorepo/test_doc_install.py:
-    sha256: fecaf7529b164a463d0462ef325f37a09fa9cfdd54bdfb08c2733ad49fb9646a
+    sha256: a903a69dd2451465227eeb668fd1a2942b39ab98fe905a58bbe641a45c3fd458
     targets:
     - doc-coauthoring/scripts/install.py
     rationale: Public installer CLI contracts load the complete installer module to inject external filesystem and download failures.
   .github/tests/flows/plugin-integration/monorepo/test_working_backwards_install.py:
-    sha256: a24f46aec6525944031e3a014733b14df6a6def7852f3a61dbb65c5a575e0b8e
+    sha256: f84d4943a1ad55b0f01bf98d2ec76cc7e338a1c64bb1f53da141fb90cd401269
     targets:
     - working-backwards/scripts/install.py
-    rationale: Public working-backwards installer contracts load its production installer only to read the retired hook command and inject the hook-offer runner and a simulated release download.
+    rationale: Public working-backwards installer contracts load its production installer only to read the retired hook command and inject the hook-offer runner, a simulated release download and briefly locked renames.
   .github/tests/flows/plugin-integration/monorepo/test_discussion_picker_hook.py:
     sha256: 3bb42d2e5f97c35bfe2c232bb8fcd13fc5ac55959b60b522bdc5c6166e4fdee2
     targets:

@@ -156,3 +156,4 @@ None.
 - 2026-12-22: 開始執行後，`delivery-quality-gate` 發現 4 個檔案原本就有 ruff 與格式問題；記錄 Q-006（DEC-008、REQ-006、AC-009、Solution 第 6 步），狀態改回 working，需重新確認與「開始執行」。
 - 2026-12-22: 使用者確認 Q-006 後的 SPEC 並說「開始執行」，狀態改為 confirmed。
 - 2026-12-22: 交付：補上 AC-001～AC-009 證據；依程式碼審查修正 Linux CI 上的 WinError 斷言、AC-008 改為比對中文錯誤、補 working-backwards 的 AC-005 測試、常數改名 `REPLACE_FIRST_WAIT_SECONDS`、working-backwards release-intent 補「解除安裝」；狀態改為 implemented。
+- 2026-12-22: PR #92 的 Governance CI 被架構 release gate 擋下：`.github/validation/layout.yaml` 沒更新兩個測試檔的 sha256（DEP006），也沒登記本 SPEC（LAY001）。已補上，本機 release gate 回到 PASS: VERIFIED。不改需求與驗收。
