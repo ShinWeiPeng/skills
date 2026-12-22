@@ -1,6 +1,6 @@
 # Working Backwards
 
-用 Amazon 的 Working Backwards（逆向工作法）引導討論：先寫新聞稿（客戶、標題、痛點），再問 FAQ，最後才往回推出計畫。全程一次只問一題，每個答案都記錄在目前專案 `specs/` 的同一份 SPEC。需要改程式碼或 repo 時，交給 `mattpocock-skills:ask-matt` 沿用同一份 SPEC；需要寫文件時，交給 `doc-coauthoring`。
+用 Amazon 的 Working Backwards（逆向工作法）引導討論：先把整段對話拆成幾個問題，每個問題再依序寫新聞稿（客戶、標題、痛點），再問 FAQ，最後才往回推出計畫。全程一次只問一題，每個答案都記錄在目前專案 `specs/` 的同一份 SPEC。需要改程式碼或 repo 時，交給 `mattpocock-skills:ask-matt` 沿用同一份 SPEC；需要寫文件時，交給 `doc-coauthoring`。
 
 技能本體只有一份：[skills/working-backwards/SKILL.md](skills/working-backwards/SKILL.md)。
 

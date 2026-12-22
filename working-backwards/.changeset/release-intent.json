@@ -1,0 +1,20 @@
+{
+  "bump": "minor",
+  "changesets": [
+    "problem-decomposition"
+  ],
+  "summary": {
+    "Breaking Changes": [],
+    "Added": [
+      "A new step 2 breaks the whole conversation into problems; several problems are listed with their order and dependencies for the user to confirm, and a single problem is stated with the customer question in the same reply.",
+      "Each confirmed problem runs customer to plan in order and is recorded in its own section of one SPEC.",
+      "A problem raised mid-discussion joins the list with a one-line notice when it is related to the listed problems; an unrelated one starts a new topic, and the user is asked when it is unclear."
+    ],
+    "Changed": [
+      "From the second problem on, every earlier customer is offered first as 沿用, labelled with the problem it came from.",
+      "With several problems, the plans are merged into one overall plan and the handoff is asked once; each problem names its destination and carries its own customer, headline and success picture.",
+      "Continuing the discussion returns to a chosen problem or adds a new one in the same SPEC, then merges the plan and asks the handoff again; paused problems move to Out of Scope for a later discussion while the rest are handed off."
+    ],
+    "Fixed": []
+  }
+}
