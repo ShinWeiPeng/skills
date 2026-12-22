@@ -14,7 +14,6 @@ from unittest import mock
 
 import yaml
 
-
 SKILL_ROOT = (
     next(p for p in Path(__file__).resolve().parents if (p / "CLAUDE.md").is_file())
     / "skills/engineering/govern-modular-event-architecture"
@@ -127,22 +126,24 @@ class LibclangToolchainProviderTests(unittest.TestCase):
 
     def test_wrong_platform_is_cast002(self) -> None:
         lock = self._lock(self._archive())
-        with mock.patch.object(provider.sys, "platform", "darwin"):
-            with self.assertRaises(ToolchainProviderError) as caught:
-                provider.EspressifLibclangToolchainAdapter().verify(
-                    lock, bind_library=False
-                )
+        with (
+            mock.patch.object(provider.sys, "platform", "darwin"),
+            self.assertRaises(ToolchainProviderError) as caught,
+        ):
+            provider.EspressifLibclangToolchainAdapter().verify(lock, bind_library=False)
         self.assertEqual("CAST002", caught.exception.rule_id)
 
     def test_download_failure_is_cast001(self) -> None:
         archive = self._archive()
         lock = self._lock(archive)
-        with mock.patch(
-            "libclang_toolchain_adapter.urllib.request.urlretrieve",
-            side_effect=OSError("offline"),
+        with (
+            mock.patch(
+                "libclang_toolchain_adapter.urllib.request.urlretrieve",
+                side_effect=OSError("offline"),
+            ),
+            self.assertRaises(ToolchainProviderError) as caught,
         ):
-            with self.assertRaises(ToolchainProviderError) as caught:
-                provider.EspressifLibclangToolchainAdapter().install(lock)
+            provider.EspressifLibclangToolchainAdapter().install(lock)
         self.assertEqual("CAST001", caught.exception.rule_id)
 
     def test_archive_hash_mismatch_is_cast001(self) -> None:
@@ -152,12 +153,14 @@ class LibclangToolchainProviderTests(unittest.TestCase):
         for artifact in document["libclang_provider"]["artifacts"].values():
             artifact["archive_sha256"] = "0" * 64
         lock.write_text(yaml.safe_dump(document), encoding="utf-8")
-        with mock.patch(
-            "libclang_toolchain_adapter.urllib.request.urlretrieve",
-            side_effect=lambda _url, output: shutil.copy2(archive, output),
+        with (
+            mock.patch(
+                "libclang_toolchain_adapter.urllib.request.urlretrieve",
+                side_effect=lambda _url, output: shutil.copy2(archive, output),
+            ),
+            self.assertRaises(ToolchainProviderError) as caught,
         ):
-            with self.assertRaises(ToolchainProviderError) as caught:
-                provider.EspressifLibclangToolchainAdapter().install(lock)
+            provider.EspressifLibclangToolchainAdapter().install(lock)
         self.assertEqual("CAST001", caught.exception.rule_id)
 
     def test_library_hash_mismatch_is_cast001(self) -> None:
@@ -248,14 +251,14 @@ class LibclangToolchainProviderTests(unittest.TestCase):
         archive = self._archive()
         lock = self._lock(archive)
         self._install(lock, archive)
-        with mock.patch(
-            "libclang_toolchain_adapter.importlib.metadata.version",
-            return_value="19.0.0",
+        with (
+            mock.patch(
+                "libclang_toolchain_adapter.importlib.metadata.version",
+                return_value="19.0.0",
+            ),
+            self.assertRaises(ToolchainProviderError) as caught,
         ):
-            with self.assertRaises(ToolchainProviderError) as caught:
-                provider.EspressifLibclangToolchainAdapter().verify(
-                    lock, bind_library=False
-                )
+            provider.EspressifLibclangToolchainAdapter().verify(lock, bind_library=False)
         self.assertEqual("CAST001", caught.exception.rule_id)
 
     def test_backend_probe_failure_is_cast001(self) -> None:

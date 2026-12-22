@@ -11,9 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-
 from check_architecture import (
-    Diagnostic,
     ManifestError,
     load_yaml,
     validate_manifest,
@@ -25,17 +23,16 @@ from governance_adoption import (
     validate_adoption,
     write_adoption_documents,
 )
-from validation_layout import assess_layout
-from python_analyzer import analyze_python
 from libclang_toolchain_adapter import EspressifLibclangToolchainAdapter
 from libclang_toolchain_contract import ToolchainProviderError
-
+from python_analyzer import analyze_python
+from validation_layout import assess_layout
 
 PHASES = ("design", "development", "release")
 
 
 def _as_dict(item: Any) -> dict[str, Any]:
-    if is_dataclass(item):
+    if is_dataclass(item) and not isinstance(item, type):
         return asdict(item)
     return dict(item)
 
@@ -192,7 +189,7 @@ def _gate_command(args: argparse.Namespace) -> int:
         )
         if storage_path.is_dir():
             sys.path.insert(0, str(storage_path))
-        from run_storage import safe_path, read_json
+        from run_storage import read_json, safe_path
 
         root = args.manifest.resolve().parent.parent
         try:

@@ -1,0 +1,13 @@
+{
+  "bump": "patch",
+  "changesets": [
+    "python-lint-cleanup"
+  ],
+  "summary": {
+    "Added": [],
+    "Changed": [
+      "Every Python script, tool and test passes the repository's ruff and mypy checks; behaviour is unchanged."
+    ],
+    "Fixed": []
+  }
+}

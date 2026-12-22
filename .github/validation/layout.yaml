@@ -452,6 +452,12 @@ entries:
   - .github/workflows/triage-label.yml
   role: tooling
 - include:
+  - .github/workflows/lint.yml
+  - .github/requirements-lint.txt
+  - pyproject.toml
+  role: tooling
+  provenance: Repository-wide Python Lint and Typecheck settings, pinned tools and CI job (SPEC-0085); not installed Skill runtime.
+- include:
   - .github/tests/flows/plugin-integration/monorepo/**
   role: test
   owner: plugin-integration
@@ -628,6 +634,10 @@ entries:
   role: specification
   provenance: Canonical specification for advancing the Claude Code plugin version on every governed-engineering-skills release.
 - include:
+  - specs/SPEC-0085-lint-typecheck-cleanup.md
+  role: specification
+  provenance: Canonical specification for the repository-wide Python Lint and Typecheck cleanup and its CI check.
+- include:
   - specs/SPEC-0086-doc-install-flaky-rename.md
   role: specification
   provenance: Canonical specification for retrying installer renames that another program briefly locks on Windows.
@@ -674,50 +684,50 @@ output_bindings:
 external_resources: []
 dynamic_dependencies:
   governed-engineering-skills/tests/flows/plugin-integration/plugin/test_skill_usage_report.py:
-    sha256: a398864c358b835dd27020babe5e58e77fda05f80e0beed71fc6305ee989001b
+    sha256: f3150305f24b3e7aa79023e29c4c49588f031242e1fdb74fe6cfa0f7329702c9
     targets:
     - governed-engineering-skills/scripts/skill_usage_report.py
     rationale: Contract test loads the public skill usage report from its explicit
       script path.
   governed-engineering-skills/tests/flows/plugin-integration/plugin/test_spec_check.py:
-    sha256: ec17c42b3cf0dd48a0f0d08ec6e7e5e086632f9db43fcaabc2cc83f2267ec800
+    sha256: 4e5cd8f4172b57167d2a7a5c48ce5e0f273ef181512da0f0ee1a7b8b630c2cfa
     targets:
     - governed-engineering-skills/skills/engineering/spec-governance/scripts/check_spec.py
     rationale: Contract test loads the public SPEC structure checker from its explicit
       skill path.
   governed-engineering-skills/scripts/assemble_plugin.py:
-    sha256: 332d05eea90096f2618bd928a78954e52126ac7d5c76f0ceae01ce777e1d38f7
+    sha256: 0dbcc56f22d8d00d4881ee8c74d3e89720c8eccd841bc037555cbff5f78219b3
     targets:
     - governed-engineering-skills/plugins/governed-engineering-skills/scripts/version_governance.py
     rationale: Reviewed literal source/assembled-artifact loader constants; assembled
       paths map to these canonical source files, verified by distribution inventory.
   governed-engineering-skills/tests/flows/plugin-integration/distribution/test_shared_skill_distribution.py:
-    sha256: 7f59d0cd5eaa102264e38a4e28de3558484064c6ad400e5acad4983332cb1ed4
+    sha256: 97aecafe6d641776bc4cbb91ac199bf39a51c48c20b7c898cdffc5c1cb6831f3
     targets:
     - governed-engineering-skills/scripts/assemble_plugin.py
     - governed-engineering-skills/scripts/validate_distribution.py
     rationale: Reviewed literal source/assembled-artifact loader constants; assembled
       paths map to these canonical source files, verified by distribution inventory.
   governed-engineering-skills/tests/flows/plugin-integration/plugin/test_version_governance.py:
-    sha256: b6fbb69b8b65809a82767afc24dd9675ab0920bcc10247a0063c515a6af83f4c
+    sha256: edc0e9a6535dd6f2b5e9c918b68604e1b1d9633713341f5a19e5e255946361a1
     targets:
     - governed-engineering-skills/plugins/governed-engineering-skills/scripts/version_governance.py
     rationale: Reviewed literal source/assembled-artifact loader constants; assembled
       paths map to these canonical source files, verified by distribution inventory.
   governed-engineering-skills/tests/modules/governance_workflow_domain/architecture/architecture/test_architecture.py:
-    sha256: 8ae31eb3b0ce39bc4132e4333383f8ad313407c4897b89ffad62828c484d4a7f
+    sha256: fec3ee78ab88afd1d4f378e3fb2e27a852029c9457c60ede7ca95d2801d64377
     targets:
     - governed-engineering-skills/tests/modules/governance_workflow_domain/architecture/test_architecture.py
     rationale: Reviewed literal source/assembled-artifact loader constants; assembled
       paths map to these canonical source files, verified by distribution inventory.
   .github/tests/flows/plugin-integration/monorepo/test_package_release.py:
-    sha256: d794b55871279b8ce71c8a4c247f3402f62ae47d6ab5584463dd954735b7a2a4
+    sha256: d1eb60706398bc4ad0a3efd3ccb549d480e216de9221d4eda18fdb18bfb78d8c
     targets:
     - .github/scripts/package_release.py
     rationale: Contract tests load the public package release adapter from its explicit
       repository path.
   .github/tests/flows/plugin-integration/monorepo/test_claude_plugin_version.py:
-    sha256: d03d241b3af451e2d3b2278c0379d018e756a61ad5ba4962d5a2e02605f99081
+    sha256: 91127f56f64be6c2ad1a9b8ec12192d87d29414059a0edfb453798d23c891940
     targets:
     - governed-engineering-skills/plugins/governed-engineering-skills/scripts/version_governance.py
     rationale: Contract test loads the public governed release CLI module to compute
@@ -745,7 +755,7 @@ dynamic_dependencies:
     - working-backwards/scripts/install.py
     rationale: Public working-backwards installer contracts load its production installer only to read the retired hook command and inject the hook-offer runner, a simulated release download and briefly locked renames.
   .github/tests/flows/plugin-integration/monorepo/test_discussion_picker_hook.py:
-    sha256: 3bb42d2e5f97c35bfe2c232bb8fcd13fc5ac55959b60b522bdc5c6166e4fdee2
+    sha256: a569862d2b4715d3541f90f79b04b0ae5b56af0388ea57b1b0c79b1b554eb563
     targets:
     - discussion-picker-hook/scripts/install.py
     rationale: Public discussion-picker-hook contracts load its production installer only to read the hook commands and drive the offer prompt without a real terminal.

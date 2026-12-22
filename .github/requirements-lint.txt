@@ -1,0 +1,8 @@
+# Pinned Python Lint and Typecheck tools (SPEC-0085).
+ruff==0.17.8
+mypy==2.5.0
+# Type stubs for third-party modules the checked code imports.
+types-PyYAML==6.0.12.20261220
+types-pyserial==3.5.0.20261216
+# Parses the workflow in the check_python.py contract tests.
+PyYAML==6.0.3

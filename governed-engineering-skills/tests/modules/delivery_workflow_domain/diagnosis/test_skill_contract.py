@@ -1,8 +1,7 @@
 """Contract tests for the diagnosing-bugs skill instructions."""
 
-from pathlib import Path
 import unittest
-
+from pathlib import Path
 
 ROOT = (
     next(p for p in Path(__file__).resolve().parents if (p / "CLAUDE.md").is_file())

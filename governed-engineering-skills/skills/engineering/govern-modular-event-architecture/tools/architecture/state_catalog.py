@@ -8,7 +8,6 @@ from typing import Any
 
 from check_architecture import Diagnostic, _diag, _is_nonempty_string
 
-
 ID_PATTERN = re.compile(r"[a-z0-9]+(?:[._-][a-z0-9]+)*")
 STORAGE_CLASSES = {"file-static", "external-linkage", "thread-local"}
 VISIBILITIES = {"private", "module-public", "cross-module"}

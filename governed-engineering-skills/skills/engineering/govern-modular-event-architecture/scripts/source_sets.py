@@ -8,7 +8,6 @@ from typing import Any
 
 from check_architecture import Diagnostic, _diag, _is_nonempty_string
 
-
 CLASSIFICATIONS = {
     "production",
     "generated-production",

@@ -8,10 +8,8 @@ import datetime as dt
 import shutil
 import sys
 from pathlib import Path
-from typing import Any
 
 import yaml
-
 from check_architecture import (
     SCHEMA_VERSION,
     STANDARD_VERSION,
@@ -21,9 +19,8 @@ from check_architecture import (
     render_text,
     validate_manifest,
 )
-from render_architecture import render_documents, write_documents
 from governance_adoption import write_adoption_documents
-
+from render_architecture import render_documents, write_documents
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 ASSETS = SKILL_ROOT / "assets" / "project"

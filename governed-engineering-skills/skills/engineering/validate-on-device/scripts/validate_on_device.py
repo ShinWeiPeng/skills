@@ -191,7 +191,9 @@ def evaluate(
 
 def _ended(data: bytearray, scenario: dict[str, Any]) -> bool:
     pattern = scenario.get("end_pattern")
-    return bool(pattern) and re.search(pattern, data.decode("utf-8", "ignore")) is not None
+    if not pattern:
+        return False
+    return re.search(pattern, data.decode("utf-8", "ignore")) is not None
 
 
 def _finish(data: bytearray, scenario: dict[str, Any], output: Path, started: float, cap: int) -> dict[str, Any]:
@@ -219,7 +221,7 @@ def _read_socket(conn: socket.socket, data: bytearray, scenario, started, timeou
     while len(data) < cap and time.monotonic() - started < timeout:
         try:
             chunk = conn.recv(min(65536, cap - len(data)))
-        except socket.timeout:
+        except TimeoutError:
             continue
         if not chunk:
             break
@@ -249,22 +251,24 @@ def capture(
             import serial
         except ImportError:
             return {"status": "BLOCKED", "complete": False, "reason": "pyserial is not installed"}
-        conn = serial.Serial(port=None, baudrate=int(transport.get("baud", 115200)), timeout=0.2)
+        serial_port = serial.Serial(
+            port=None, baudrate=int(transport.get("baud", 115200)), timeout=0.2
+        )
         if transport.get("dtr") is not None:
-            conn.dtr = bool(transport["dtr"])
+            serial_port.dtr = bool(transport["dtr"])
         if transport.get("rts") is not None:
-            conn.rts = bool(transport["rts"])
-        conn.port = transport["port"]
-        conn.open()
+            serial_port.rts = bool(transport["rts"])
+        serial_port.port = transport["port"]
+        serial_port.open()
         try:
             while len(data) < cap and time.monotonic() - started < timeout:
-                chunk = conn.read(min(4096, cap - len(data)))
+                chunk = serial_port.read(min(4096, cap - len(data)))
                 if chunk:
                     data.extend(chunk)
                     if _ended(data, scenario):
                         break
         finally:
-            conn.close()
+            serial_port.close()
     elif kind == "tcp-client":
         address = (str(transport.get("host", "127.0.0.1")), int(transport["port"]))
         with socket.create_connection(address, timeout=timeout) as conn:

@@ -21,7 +21,7 @@ from pathlib import Path
 
 DELIVERY_SKILLS = ("tdd", "delivery-quality-gate", "code-review")
 TARGET = 0.8
-DEBUG_WORDS = re.compile(r"\b(debug|diagnose|crash|hang|reset|broken|fails?|failing|bug)\b|當機|錯誤|異常|除錯|重置", re.I)
+DEBUG_WORDS = re.compile(r"\b(debug|diagnose|crash|hang|reset|broken|fails?|failing|bug)\b|當機|錯誤|異常|除錯|重置", re.IGNORECASE)
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 
 

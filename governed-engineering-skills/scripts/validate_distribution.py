@@ -10,12 +10,11 @@ import sys
 import tempfile
 from pathlib import Path
 
-
 SCRIPT_ROOT = Path(__file__).resolve().parent
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
 
-from assemble_plugin import (  # noqa: E402
+from assemble_plugin import (
     DEVELOPMENT_MARKETPLACE_NAME,
     PLUGIN_NAME,
     assemble,
@@ -24,7 +23,6 @@ from assemble_plugin import (  # noqa: E402
     validate_marketplace_publication,
     write_marketplace_publication,
 )
-
 
 MANDATORY_CAPABILITY_EVIDENCE = {
     "ask-matt": ("使用 skill", "開始執行"),
@@ -270,7 +268,7 @@ def validate(repo_root: Path) -> list[str]:
                 errors.append(
                     "Marketplace publication does not identify the personal Git channel"
                 )
-    except Exception as exc:  # report all bounded assembly failures together
+    except Exception as exc:  # noqa: BLE001 - report all bounded assembly failures together
         errors.append(f"assembly validation failed: {exc}")
     return errors
 

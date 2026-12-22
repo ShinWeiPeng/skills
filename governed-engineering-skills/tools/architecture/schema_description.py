@@ -9,10 +9,10 @@ from typing import Any
 
 from check_architecture import (
     BANNED_AI_APPROVERS,
-    LEGACY_SCHEMA_VERSION,
-    LEGACY_STANDARD_VERSION,
     DESCRIPTION_SCHEMA_VERSION,
     DESCRIPTION_STANDARD_VERSION,
+    LEGACY_SCHEMA_VERSION,
+    LEGACY_STANDARD_VERSION,
     Diagnostic,
     ManifestError,
     _diag,
@@ -20,7 +20,6 @@ from check_architecture import (
     _validate_manifest_v1_0,
     load_yaml,
 )
-
 
 ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 C_SUFFIXES = {".c", ".h", ".cc", ".cpp", ".hh", ".hpp", ".py"}
@@ -310,11 +309,9 @@ def validate_description_manifest(
     projected["schema_version"] = LEGACY_SCHEMA_VERSION
     for raw in projected.get("modules", []):
         if isinstance(raw, dict):
-            description = (
-                raw.get("description")
-                if isinstance(raw.get("description"), dict)
-                else {}
-            )
+            description = raw.get("description")
+            if not isinstance(description, dict):
+                description = {}
             raw["responsibility"] = description.get(
                 "purpose", "missing description purpose"
             )
@@ -678,14 +675,14 @@ def validate_description_manifest(
             f"{event_id}.description.payload_fields",
         )
         for index, raw_field in enumerate(fields):
-            field = _mapping(
+            payload_field = _mapping(
                 raw_field,
                 diagnostics,
                 "EVD003",
                 f"{event_id}.description.payload_fields[{index}]",
             )
             if any(
-                not _is_nonempty_string(field.get(key))
+                not _is_nonempty_string(payload_field.get(key))
                 for key in ("name", "type", "meaning")
             ):
                 _diag(
@@ -734,8 +731,8 @@ def validate_description_manifest(
                 configuration=True,
             )
         flow_ids.add(str(flow_id))
-        owner = modules.get(str(flow.get("owner")))
-        if owner is None or owner.get("level") not in {"L0", "L1"}:
+        flow_owner = modules.get(str(flow.get("owner")))
+        if flow_owner is None or flow_owner.get("level") not in {"L0", "L1"}:
             _diag(
                 diagnostics,
                 "FLW003",

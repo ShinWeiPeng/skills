@@ -8,12 +8,12 @@ backslashes reads the same either way (SPEC-0074).
 import ctypes
 import ctypes.util
 import os
-from pathlib import Path
 import shlex
 import shutil
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[5]
 ENTRIES = {
@@ -112,6 +112,7 @@ class LinuxDesktopEntryTests(unittest.TestCase):
     def run_entry(self, argv, marker, stdin=""):
         return subprocess.run(
             argv,
+            check=False,
             cwd=self.root,
             input=stdin,
             text=True,
@@ -136,6 +137,7 @@ class LinuxDesktopEntryTests(unittest.TestCase):
             with self.subTest(package=package):
                 result = subprocess.run(
                     [validator, str(ROOT / package / desktop_name)],
+                    check=False,
                     text=True,
                     capture_output=True,
                 )
@@ -162,7 +164,7 @@ class LinuxDesktopEntryTests(unittest.TestCase):
 
     def test_unresolvable_location_reports_and_keeps_failure(self):
         for package, (desktop_name, wrapper_name) in ENTRIES.items():
-            desktop, wrapper, marker = self.package_copy(package, desktop_name, wrapper_name)
+            desktop, _wrapper, marker = self.package_copy(package, desktop_name, wrapper_name)
             _, raw = self.glib.exec_values(desktop)
             missing = self.root / package / "missing-wrapper"
             missing.mkdir()

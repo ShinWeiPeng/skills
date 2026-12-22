@@ -8,9 +8,9 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import yaml
-
 
 SKILL_ROOT = (
     next(p for p in Path(__file__).resolve().parents if (p / "CLAUDE.md").is_file())
@@ -119,7 +119,7 @@ class GovernanceCliTests(unittest.TestCase):
                 "disposition": "active",
             }
         ]
-        approved = {
+        approved: dict[str, Any] = {
             "schema_version": "2.1.0",
             "violations": [
                 {

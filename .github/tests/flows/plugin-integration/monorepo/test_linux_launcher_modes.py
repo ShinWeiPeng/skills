@@ -1,9 +1,9 @@
 """Linux launchers must be executable in Git, the mode a clone or repository ZIP keeps."""
 
-from pathlib import Path
 import shutil
 import subprocess
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[5]
 LAUNCHERS = {

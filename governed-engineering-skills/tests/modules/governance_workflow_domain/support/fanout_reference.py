@@ -3,8 +3,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import Any, Callable, Iterable
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -21,8 +22,6 @@ def publish_all(
     for index, subscriber in enumerate(subscribers):
         try:
             subscriber(event)
-        except (
-            Exception
-        ) as exc:  # Subscriber boundaries intentionally isolate failures.
+        except Exception as exc:  # noqa: BLE001 - subscriber boundaries intentionally isolate failures
             failures.append(SubscriberFailure(index, exc))
     return failures

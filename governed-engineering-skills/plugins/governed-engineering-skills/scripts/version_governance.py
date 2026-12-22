@@ -12,7 +12,6 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_ROOT = PLUGIN_ROOT.parents[1]
 REPOSITORY_ROOT = PACKAGE_ROOT  # Backward-compatible public default.
@@ -113,9 +112,7 @@ def _fingerprint_path(path: Path, root: Path) -> bool:
         return False
     if relative_text in FINGERPRINT_EXCLUDED_FILES:
         return False
-    if path.suffix.lower() in {".pyc", ".png", ".jpg", ".jpeg"}:
-        return False
-    return True
+    return path.suffix.lower() not in {".pyc", ".png", ".jpg", ".jpeg"}
 
 
 def _fingerprint_bytes(path: Path) -> bytes:
@@ -282,7 +279,7 @@ def production_fingerprint(root: Path = PLUGIN_ROOT) -> str:
 def _read_json(path: Path) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
-        raise ValueError(f"{path} must contain a JSON object")
+        raise ValueError(f"{path} must contain a JSON object")  # noqa: TRY004 - invalid file content; callers catch ValueError
     return value
 
 
@@ -351,13 +348,13 @@ def _highest_bump(bumps: list[str]) -> str:
 
 def _render_changelog_entry(version: str, summary: dict[str, list[str]]) -> str:
     if not isinstance(summary, dict):
-        raise ValueError("release summary must be an object")
+        raise ValueError("release summary must be an object")  # noqa: TRY004 - invalid file content; callers catch ValueError
     lines = [f"## {version}", ""]
     wrote_section = False
     for section in CHANGELOG_SECTIONS:
         entries = summary.get(section, [])
         if not isinstance(entries, list):
-            raise ValueError(f"release summary section {section} must be a list")
+            raise ValueError(f"release summary section {section} must be a list")  # noqa: TRY004 - invalid file content; callers catch ValueError
         clean = [str(entry).strip() for entry in entries if str(entry).strip()]
         if not clean:
             continue

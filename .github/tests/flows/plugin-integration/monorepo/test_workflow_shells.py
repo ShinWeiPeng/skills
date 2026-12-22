@@ -4,8 +4,8 @@ Windows runners default to pwsh, which only reports the exit code of the last
 native command in a multi-line ``run`` block, so earlier failures are hidden.
 """
 
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 import yaml
 

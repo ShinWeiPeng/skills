@@ -11,15 +11,15 @@ import ctypes.util
 import hashlib
 import json
 import os
-from pathlib import Path
-import signal
 import shutil
+import signal
 import struct
 import subprocess
 import sys
 import tempfile
 import time
 import zlib
+from pathlib import Path
 
 
 class WindowAttributes(ctypes.Structure):
@@ -282,7 +282,7 @@ def wrapper_process(server_pid, wrapper):
 
 
 def session(args):
-    from gi.repository import Gio, GLib
+    from gi.repository import Gio, GLib  # type: ignore[import-not-found]  # PyGObject ships no type stubs
 
     output = Path(args.output).resolve()
     package = Path(args.package).resolve()
@@ -392,26 +392,26 @@ def session(args):
             if terminal.owned(service_pid):
                 raise RuntimeError("Terminal did not close after Enter")
             rows.append(
-                dict(
-                    case=case,
-                    expected_exit_code=1 if expect_failure else 0,
-                    choice=choice,
-                    selected=targets,
-                    window_pid=service_pid,
-                    result_visible_before_enter=True,
-                    closed_after_enter=True,
-                    files=after,
-                )
+                {
+                    "case": case,
+                    "expected_exit_code": 1 if expect_failure else 0,
+                    "choice": choice,
+                    "selected": targets,
+                    "window_pid": service_pid,
+                    "result_visible_before_enter": True,
+                    "closed_after_enter": True,
+                    "files": after,
+                }
             )
         (output / "graphical-observations.json").write_text(
             json.dumps(
-                dict(
-                    mode="real GIO DesktopAppInfo and GNOME Terminal under private HOME/D-Bus, X11 input/capture",
-                    file_manager_double_click="NOT RUN",
-                    first_launch_trust="NOT RUN",
-                    terminal_text_review="Pending inspection of captured terminal images",
-                    observations=rows,
-                ),
+                {
+                    "mode": "real GIO DesktopAppInfo and GNOME Terminal under private HOME/D-Bus, X11 input/capture",
+                    "file_manager_double_click": "NOT RUN",
+                    "first_launch_trust": "NOT RUN",
+                    "terminal_text_review": "Pending inspection of captured terminal images",
+                    "observations": rows,
+                },
                 indent=2,
             ),
             encoding="utf-8",
@@ -465,6 +465,7 @@ def main():
                 "--choices",
                 args.choices,
             ],
+            check=False,
             env=env,
             timeout=150,
         )

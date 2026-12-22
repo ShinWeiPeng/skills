@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "CLAUDE.md").is_file())
 SCRIPT = ROOT / "scripts" / "skill_usage_report.py"
 spec = importlib.util.spec_from_file_location("skill_usage_report", SCRIPT)
+assert spec is not None and spec.loader is not None
 report = importlib.util.module_from_spec(spec)
-assert spec.loader is not None
 spec.loader.exec_module(report)
 
 
