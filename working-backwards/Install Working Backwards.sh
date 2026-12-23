@@ -2,15 +2,15 @@
 # Run from a checkout/downloaded package, or bootstrap the Python installer over HTTPS.
 set -eu
 python_command=
-for candidate in python3 python; do
+for candidate in python3 python python3.14 python3.13 python3.12 python3.11; do
     if command -v "$candidate" >/dev/null 2>&1 &&
-       "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then
+       "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
         python_command=$candidate
         break
     fi
 done
 if [ -z "$python_command" ]; then
-    printf '%s\n' 'Python 3.9 or newer is required. Install Python 3 and run this installer again.' >&2
+    printf '%s\n' 'Python 3.11 or newer is required. Install it from https://www.python.org/downloads/ and run this installer again.' >&2
     exit 1
 fi
 script_directory=$(CDPATH= cd "$(dirname "$0")" 2>/dev/null && pwd)

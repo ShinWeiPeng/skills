@@ -1,14 +1,14 @@
 {
-  "source_commit": "89a2886da0548c38f56845d2587d7731c7843452",
-  "source_tag": "working-backwards@0.2.3",
-  "source_tag_commit": "89a2886da0548c38f56845d2587d7731c7843452",
+  "source_commit": "b04dab7f4e98f7fcad21a83f929c043e83c6b427",
+  "source_tag": "working-backwards@0.3.0",
+  "source_tag_commit": "b04dab7f4e98f7fcad21a83f929c043e83c6b427",
   "rollback": {
-    "previous_publication_commit": "65755c8c6f021627d244c6f146a7b2f8ced68194"
+    "previous_publication_commit": "f37eba0abd5d368cd232eab656763c75afbef0b7"
   },
   "artifact": {
     "package_name": "working-backwards",
-    "version": "0.2.3",
-    "production_fingerprint": "sha256:a4d5ae79b61e67568c036c7646cb7255d213cd6beb8256d65099069e967c054c",
-    "content_fingerprint": "sha256:ee90ddfdfd1470b5ffe326eca344d02f26d9e7eb2a90e3b4c9f13e04d37d2026"
+    "version": "0.3.0",
+    "production_fingerprint": "sha256:23efbfad6b7296f8efd6d60791b5c1f67d2bc7c70c08c7cec8880593973b18a0",
+    "content_fingerprint": "sha256:9581a08ad884de11f05aeaf6ea732cc85984fb75d883ac841d6ee1d85cfa4768"
   }
 }
