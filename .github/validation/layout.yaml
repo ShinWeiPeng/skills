@@ -636,6 +636,10 @@ entries:
   role: specification
   provenance: Canonical specification for requiring Python 3.11 in the doc-coauthoring, working-backwards and discussion-picker-hook installers.
 - include:
+  - specs/SPEC-0090-release-rename-retry.md
+  role: specification
+  provenance: Canonical specification for retrying the generated release folder rename that another program briefly locks on Windows.
+- include:
   - discussion-picker-hook/README.md
   role: documentation
 - include:
@@ -715,11 +719,17 @@ dynamic_dependencies:
     rationale: Contract test loads the public governed release CLI module to compute
       the fixture fingerprint, then runs the same apply-intent entrypoint the release uses.
   .github/tests/flows/plugin-integration/monorepo/test_doc_release.py:
-    sha256: 1379bd6e3ac6bcea09406c7ee90a8a82314a7ea06fcfb8c55e98a3497159bcaf
+    sha256: 4971f3f3483b4c25c02f39e157ae570be0f3414a8907cc40ae00f8cb2010b2dd
     targets:
     - doc-coauthoring/scripts/release.py
-    rationale: Mixed-case golden vector loads only the public document release fingerprint
-      port.
+    rationale: Public document release contracts load the release script to check the mixed-case
+      fingerprint vector and to inject briefly locked output renames.
+  .github/tests/flows/plugin-integration/monorepo/test_working_backwards_release.py:
+    sha256: 2a8abcb5f99fdff59dbc1a6b544480774554b25496cf2c0691ab113076ea91ba
+    targets:
+    - working-backwards/scripts/release.py
+    rationale: Public working-backwards release contracts load the release script only to inject
+      briefly locked output renames.
   .github/tests/flows/plugin-integration/monorepo/test_doc_install.py:
     sha256: a903a69dd2451465227eeb668fd1a2942b39ab98fe905a58bbe641a45c3fd458
     targets:

@@ -1,12 +1,15 @@
 """Release lifecycle contracts for working-backwards (SPEC-0070 AC-009, REQ-010)."""
 
+import importlib.util
 import json
-from pathlib import Path
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[5]
 NAME = "working-backwards"
@@ -64,7 +67,9 @@ class WorkingBackwardsReleaseTests(unittest.TestCase):
         self.stage()
 
     def stage(self):
-        subprocess.run(["git", "-C", str(self.root), "add", "--all"], check=True, capture_output=True)
+        subprocess.run(
+            ["git", "-C", str(self.root), "add", "--all"], check=True, capture_output=True
+        )
 
     def cli(self, operation, expected=0):
         result = subprocess.run(
@@ -73,6 +78,7 @@ class WorkingBackwardsReleaseTests(unittest.TestCase):
             text=True,
             capture_output=True,
             encoding="utf-8",
+            check=False,
         )
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         self.stderr = result.stderr
@@ -81,22 +87,77 @@ class WorkingBackwardsReleaseTests(unittest.TestCase):
     def read(self, path):
         return json.loads((self.package / path).read_text(encoding="utf-8"))
 
+    def replace_while_locked(self, failures, calls, sleeps, raised):
+        """Run replace_generated while the final rename is locked for its first attempts."""
+        spec = importlib.util.spec_from_file_location(
+            "working_backwards_release_lock", self.package / "scripts/release.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        dist = self.package / "dist"
+        stage = dist / ".working-backwards-stage-lock" / "working-backwards-release"
+        stage.mkdir(parents=True)
+        (stage / "payload.txt").write_text("new output", encoding="utf-8")
+        destination = dist / "working-backwards-release"
+        # A previous build's output, which the new stage replaces.
+        destination.mkdir()
+        (destination / ".generated-working-backwards").write_text("old", encoding="utf-8")
+        (destination / "payload.txt").write_text("old output", encoding="utf-8")
+        real_replace = os.replace
+
+        def locked_replace(source, target):
+            calls.append(str(target))
+            if len(calls) <= failures:
+                raised.append(PermissionError(13, "Access is denied", str(source)))
+                raise raised[-1]
+            return real_replace(source, target)
+
+        with (
+            mock.patch("os.replace", locked_replace),
+            mock.patch("time.sleep", sleeps.append),
+        ):
+            module.replace_generated(self.package, stage, destination)
+        return destination
+
+    def test_briefly_locked_output_rename_is_retried(self):
+        # SPEC-0090 AC-002: a rename locked for a moment still replaces the output.
+        calls, sleeps, raised = [], [], []
+        destination = self.replace_while_locked(2, calls, sleeps, raised)
+        self.assertEqual(sleeps, [0.01, 0.02])
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(set(calls)), 1)
+        self.assertEqual((destination / "payload.txt").read_text(encoding="utf-8"), "new output")
+
+    def test_lasting_output_lock_stops_after_eight_attempts(self):
+        # SPEC-0090 AC-003: give up with the original error after eight attempts.
+        calls, sleeps, raised = [], [], []
+        with self.assertRaises(PermissionError) as caught:
+            self.replace_while_locked(100, calls, sleeps, raised)
+        self.assertIs(caught.exception, raised[-1])
+        self.assertEqual(len(calls), 8)
+        self.assertEqual(sleeps, [0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64])
+
     def test_real_package_passes_check(self):
         result = subprocess.run(
             [sys.executable, str(ROOT / NAME / "scripts/release.py"), "check"],
             text=True,
             capture_output=True,
             encoding="utf-8",
+            check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_registered_without_marketplace(self):
-        packages = json.loads((ROOT / "release-packages.json").read_text(encoding="utf-8"))["packages"]
+        packages = json.loads((ROOT / "release-packages.json").read_text(encoding="utf-8"))[
+            "packages"
+        ]
         entry = packages[NAME]
         self.assertEqual(entry["root"], NAME)
         self.assertEqual(entry["version_branch"], "plugin-release/working-backwards")
         self.assertEqual(entry["publication_branch"], "working-backwards-release")
-        marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
+        marketplace = json.loads(
+            (ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8")
+        )
         self.assertNotIn(NAME, [plugin["name"] for plugin in marketplace["plugins"]])
         self.assertFalse((ROOT / NAME / ".claude-plugin").exists())
         self.assertFalse((ROOT / NAME / ".codex-plugin").exists())
@@ -106,7 +167,9 @@ class WorkingBackwardsReleaseTests(unittest.TestCase):
         self.cli("check")
         self.cli("apply-intent")
         self.assertEqual(self.read("package.json")["version"], "0.1.0")
-        self.assertTrue((self.package / ".changeset/applied/0.1.0/initial-working-backwards.md").is_file())
+        self.assertTrue(
+            (self.package / ".changeset/applied/0.1.0/initial-working-backwards.md").is_file()
+        )
         self.assertFalse((self.package / ".changeset/release-intent.json").exists())
         self.stage()
         self.assertFalse(json.loads(self.cli("apply-intent"))["changed"])
@@ -131,7 +194,9 @@ class WorkingBackwardsReleaseTests(unittest.TestCase):
         self.assertEqual(first, json.loads(self.cli("assemble")))
         self.cli("validate")
         publication = self.package / "dist" / (NAME + "-release")
-        files = {p.relative_to(publication).as_posix() for p in publication.rglob("*") if p.is_file()}
+        files = {
+            p.relative_to(publication).as_posix() for p in publication.rglob("*") if p.is_file()
+        }
         self.assertIn("publication-record.json", files)
         self.assertIn(NAME + "/skills/working-backwards/SKILL.md", files)
         self.assertIn(NAME + "/scripts/install.py", files)

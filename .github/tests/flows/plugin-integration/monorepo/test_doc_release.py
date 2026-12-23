@@ -1,14 +1,15 @@
 """External CLI contracts for the document package release lifecycle."""
 
-import json
 import importlib.util
+import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[5]
 
@@ -27,9 +28,7 @@ class DocReleaseTests(unittest.TestCase):
             self.package,
             ignore=shutil.ignore_patterns("dist", "__pycache__", ".changeset"),
         )
-        subprocess.run(
-            ["git", "-C", str(self.root), "init", "--quiet", "--template="], check=True
-        )
+        subprocess.run(["git", "-C", str(self.root), "init", "--quiet", "--template="], check=True)
         # Fixed public inputs keep these lifecycle cases valid after real releases.
         changesets = self.package / ".changeset"
         changesets.mkdir()
@@ -84,6 +83,7 @@ class DocReleaseTests(unittest.TestCase):
             cwd=self.root,
             text=True,
             capture_output=True,
+            check=False,
         )
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         self.stderr = result.stderr
@@ -92,14 +92,62 @@ class DocReleaseTests(unittest.TestCase):
     def read(self, path):
         return json.loads((self.package / path).read_text(encoding="utf-8"))
 
+    def replace_while_locked(self, failures, calls, sleeps, raised):
+        """Run replace_generated while the final rename is locked for its first attempts."""
+        spec = importlib.util.spec_from_file_location(
+            "doc_release_lock", self.package / "scripts/release.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        dist = self.package / "dist"
+        stage = dist / ".doc-coauthoring-stage-lock" / "doc-coauthoring-release"
+        stage.mkdir(parents=True)
+        (stage / "payload.txt").write_text("new output", encoding="utf-8")
+        destination = dist / "doc-coauthoring-release"
+        # A previous build's output, which the new stage replaces.
+        destination.mkdir()
+        (destination / ".generated-doc-coauthoring").write_text("old", encoding="utf-8")
+        (destination / "payload.txt").write_text("old output", encoding="utf-8")
+        real_replace = os.replace
+
+        def locked_replace(source, target):
+            calls.append(str(target))
+            if len(calls) <= failures:
+                raised.append(PermissionError(13, "Access is denied", str(source)))
+                raise raised[-1]
+            return real_replace(source, target)
+
+        with (
+            mock.patch("os.replace", locked_replace),
+            mock.patch("time.sleep", sleeps.append),
+        ):
+            module.replace_generated(self.package, stage, destination)
+        return destination
+
+    def test_briefly_locked_output_rename_is_retried(self):
+        # SPEC-0090 AC-001: a rename locked for a moment still replaces the output.
+        calls, sleeps, raised = [], [], []
+        destination = self.replace_while_locked(2, calls, sleeps, raised)
+        self.assertEqual(sleeps, [0.01, 0.02])
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(set(calls)), 1)
+        self.assertEqual((destination / "payload.txt").read_text(encoding="utf-8"), "new output")
+
+    def test_lasting_output_lock_stops_after_eight_attempts(self):
+        # SPEC-0090 AC-003: give up with the original error after eight attempts.
+        calls, sleeps, raised = [], [], []
+        with self.assertRaises(PermissionError) as caught:
+            self.replace_while_locked(100, calls, sleeps, raised)
+        self.assertIs(caught.exception, raised[-1])
+        self.assertEqual(len(calls), 8)
+        self.assertEqual(sleeps, [0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64])
+
     def test_yaml_syntax_and_codex_interface_are_validated_before_release(self):
         skill = self.package / "skills/doc-coauthoring/SKILL.md"
         original = skill.read_text(encoding="utf-8")
         broken = original.split("description: ", 1)
         skill.write_text(
-            broken[0]
-            + "description: Draft docs: review them"
-            + broken[1][broken[1].index("\n") :],
+            broken[0] + "description: Draft docs: review them" + broken[1][broken[1].index("\n") :],
             encoding="utf-8",
         )
         self.cli("check", expected=1)
@@ -167,9 +215,7 @@ class DocReleaseTests(unittest.TestCase):
         ]:
             self.assertEqual(self.read(path)["version"], "0.1.0")
         self.assertTrue(
-            (
-                self.package / ".changeset/applied/0.1.0/initial-doc-coauthoring.md"
-            ).is_file()
+            (self.package / ".changeset/applied/0.1.0/initial-doc-coauthoring.md").is_file()
         )
         self.assertFalse((self.package / ".changeset/release-intent.json").exists())
         self.stage()
@@ -208,28 +254,20 @@ class DocReleaseTests(unittest.TestCase):
     def test_build_is_deterministic_and_validation_rejects_artifact_drift(self):
         self.cli("apply-intent")
         self.stage()
-        before = subprocess.check_output(
-            ["git", "-C", str(self.root), "write-tree"], text=True
-        )
+        before = subprocess.check_output(["git", "-C", str(self.root), "write-tree"], text=True)
         first = json.loads(self.cli("assemble"))
         self.assertEqual(first, json.loads(self.cli("assemble")))
         self.cli("validate")
         self.assertEqual(
-            (
-                self.package / "dist/doc-coauthoring/.generated-doc-coauthoring"
-            ).read_bytes(),
+            (self.package / "dist/doc-coauthoring/.generated-doc-coauthoring").read_bytes(),
             b"Generated by scripts/release.py\n",
         )
         self.assertEqual(
-            (
-                self.package / "dist/doc-coauthoring-release/.generated-doc-coauthoring"
-            ).read_bytes(),
+            (self.package / "dist/doc-coauthoring-release/.generated-doc-coauthoring").read_bytes(),
             b"Generated publication\n",
         )
         self.assertEqual(
-            subprocess.check_output(
-                ["git", "-C", str(self.root), "write-tree"], text=True
-            ),
+            subprocess.check_output(["git", "-C", str(self.root), "write-tree"], text=True),
             before,
         )
         artifact = self.package / "dist/doc-coauthoring/skills/doc-coauthoring/SKILL.md"
