@@ -6,17 +6,23 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from pathlib import Path
+import os
 import re
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
+import time
+from pathlib import Path
 
 NAME = "working-backwards"
 MANIFESTS = ["package.json"]
 SECTIONS = ["Breaking Changes", "Added", "Changed", "Fixed"]
+# Another program (TortoiseGit's status cache, for example) can hold a newly written file
+# for a few milliseconds, so Windows refuses the rename with WinError 5. Retry first.
+REPLACE_ATTEMPTS = 8
+REPLACE_FIRST_WAIT_SECONDS = 0.01
 FILES = {
     "README.md",
     "LICENSE",
@@ -73,7 +79,7 @@ def yaml_mapping(text, label):
     except yaml.YAMLError as error:
         raise ValueError("invalid YAML in " + label) from error
     if not isinstance(value, dict):
-        raise ValueError(label + " must be a YAML mapping")
+        raise TypeError(label + " must be a YAML mapping")
     return value
 
 
@@ -105,15 +111,11 @@ def tracked(root):
         if relative in FILES or relative.startswith("skills/"):
             path = guarded_path(root, root / relative)
             if not path.is_file() or path.is_symlink():
-                raise ValueError(
-                    "tracked package source is absent or redirected: " + relative
-                )
+                raise ValueError("tracked package source is absent or redirected: " + relative)
             files.append(relative)
     required = FILES | {"skills/working-backwards/SKILL.md"}
     if not required.issubset(files):
-        raise ValueError(
-            "package inventory is incomplete: " + str(sorted(required - set(files)))
-        )
+        raise ValueError("package inventory is incomplete: " + str(sorted(required - set(files))))
     return sorted(files)
 
 
@@ -154,9 +156,7 @@ def pending(root):
 
 def check(root):
     versions = [read(root, path)["version"] for path in MANIFESTS]
-    if not re.fullmatch(
-        r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", versions[0]
-    ):
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", versions[0]):
         raise ValueError("package.json must have one stable version")
     for path in MANIFESTS:
         if read(root, path)["name"] != NAME:
@@ -177,9 +177,7 @@ def check(root):
         if not relative.endswith(".md"):
             continue
         source = root / relative
-        for link in re.findall(
-            r"\[[^\]]*\]\(([^)\s]+)\)", source.read_text(encoding="utf-8")
-        ):
+        for link in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", source.read_text(encoding="utf-8")):
             if ":" in link or link.startswith("#"):
                 continue
             target = (source.parent / link.split("#")[0]).resolve()
@@ -201,9 +199,7 @@ def check(root):
             or len(intent["changesets"]) != len(set(intent["changesets"]))
             or set(intent["changesets"]) != set(changesets)
         ):
-            raise ValueError(
-                "release intent must consume exactly the pending package changesets"
-            )
+            raise ValueError("release intent must consume exactly the pending package changesets")
         ranks = {"patch": 0, "minor": 1, "major": 2}
         if intent["bump"] != max(changesets.values(), key=ranks.get):
             raise ValueError("intent bump must match highest pending changeset")
@@ -220,9 +216,7 @@ def check(root):
         ):
             raise ValueError("release summary requires the four changelog sections")
     elif changesets or state["production_fingerprint"] != production:
-        raise ValueError(
-            "changed production or pending changesets require a release intent"
-        )
+        raise ValueError("changed production or pending changesets require a release intent")
     if versions[0] != "0.0.0" and ("## " + versions[0] + "\n") not in (
         root / "CHANGELOG.md"
     ).read_text(encoding="utf-8"):
@@ -286,18 +280,25 @@ def apply_intent(root):
 
 def tree_fingerprint(root):
     digest = hashlib.sha256()
-    for path in sorted(
-        root.rglob("*"), key=lambda item: item.relative_to(root).as_posix()
-    ):
+    for path in sorted(root.rglob("*"), key=lambda item: item.relative_to(root).as_posix()):
         guarded_path(root, path)
         if path.is_file():
             digest.update(
-                path.relative_to(root).as_posix().encode()
-                + b"\0"
-                + path.read_bytes()
-                + b"\0"
+                path.relative_to(root).as_posix().encode() + b"\0" + path.read_bytes() + b"\0"
             )
     return "sha256:" + digest.hexdigest()
+
+
+def replace_with_retry(source, destination):
+    wait = REPLACE_FIRST_WAIT_SECONDS
+    for attempt in range(1, REPLACE_ATTEMPTS + 1):
+        try:
+            return os.replace(source, destination)
+        except PermissionError:
+            if attempt == REPLACE_ATTEMPTS:
+                raise
+            time.sleep(wait)
+            wait *= 2
 
 
 def replace_generated(root, stage, destination):
@@ -306,13 +307,10 @@ def replace_generated(root, stage, destination):
     guarded_path(root, destination).resolve().relative_to(root / "dist")
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists():
-        if (
-            destination.is_symlink()
-            or not (destination / ".generated-working-backwards").is_file()
-        ):
+        if destination.is_symlink() or not (destination / ".generated-working-backwards").is_file():
             raise ValueError("refusing to replace an unrelated output directory")
         shutil.rmtree(guarded_path(root, destination))
-    guarded_path(root, stage).replace(guarded_path(root, destination))
+    replace_with_retry(guarded_path(root, stage), guarded_path(root, destination))
 
 
 def assemble(
@@ -325,9 +323,7 @@ def assemble(
     identity = check(root)
     dist = guarded_path(root, root / "dist")
     dist.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(
-        prefix=".working-backwards-stage-", dir=dist
-    ) as temporary:
+    with tempfile.TemporaryDirectory(prefix=".working-backwards-stage-", dir=dist) as temporary:
         staging = Path(temporary)
         artifact = staging / NAME
         artifact.mkdir()
@@ -366,9 +362,7 @@ def validate(root):
     check(root)
     artifact = guarded_path(root, root / "dist" / NAME)
     expected_paths = set(tracked(root)) | {".generated-working-backwards"}
-    actual_paths = {
-        p.relative_to(artifact).as_posix() for p in artifact.rglob("*") if p.is_file()
-    }
+    actual_paths = {p.relative_to(artifact).as_posix() for p in artifact.rglob("*") if p.is_file()}
     if expected_paths != actual_paths or any(
         (artifact / path).is_symlink()
         or (artifact / path).read_bytes() != canonical_bytes(root / path)
@@ -386,15 +380,13 @@ def validate(root):
     }
     if (
         payload["artifact"] != expected
-        or tree_fingerprint(publication / NAME)
-        != expected["content_fingerprint"]
+        or tree_fingerprint(publication / NAME) != expected["content_fingerprint"]
     ):
         raise ValueError("publication differs from assembled package")
     forbidden = [
         path.relative_to(publication).as_posix()
         for path in publication.rglob("*")
-        if path.name == "marketplace.json"
-        or path.name in {".claude-plugin", ".codex-plugin"}
+        if path.name == "marketplace.json" or path.name in {".claude-plugin", ".codex-plugin"}
     ]
     if forbidden:
         raise ValueError("publication must not contain plugin files: " + str(forbidden))
@@ -407,14 +399,10 @@ def main():
         "operation",
         choices=["check", "fingerprint", "apply-intent", "assemble", "validate"],
     )
-    parser.add_argument(
-        "--root", type=Path, default=Path(__file__).resolve().parents[1]
-    )
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--source-commit", default="none:working-tree")
     parser.add_argument("--source-tag-commit")
-    parser.add_argument(
-        "--previous-publication-commit", default="none:first-publication"
-    )
+    parser.add_argument("--previous-publication-commit", default="none:first-publication")
     args = parser.parse_args()
     root = args.root.resolve()
     try:
