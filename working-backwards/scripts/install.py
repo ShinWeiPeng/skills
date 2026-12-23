@@ -4,22 +4,23 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
-import io
 import hashlib
+import io
 import json
 import os
-from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
-import uuid
+import time
 import urllib.parse
 import urllib.request
+import uuid
 import zipfile
+from contextlib import contextmanager
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 NAME = "working-backwards"
 VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
@@ -37,6 +38,24 @@ HOOK_TEXT = (
 HOOK_COMMAND = "echo '" + HOOK_TEXT + "'"
 # Every command string a released version has written; used to find our own legacy hook.
 KNOWN_HOOK_COMMANDS = {HOOK_COMMAND}
+
+
+# Another process (TortoiseGit's status cache, antivirus, sync) can hold a new file for a
+# few milliseconds, so Windows refuses the rename with WinError 5. Retry before giving up.
+REPLACE_ATTEMPTS = 8
+REPLACE_FIRST_WAIT_SECONDS = 0.01
+
+
+def replace_with_retry(source, destination):
+    wait = REPLACE_FIRST_WAIT_SECONDS
+    for attempt in range(1, REPLACE_ATTEMPTS + 1):
+        try:
+            return os.replace(source, destination)
+        except PermissionError:
+            if attempt == REPLACE_ATTEMPTS:
+                raise
+            time.sleep(wait)
+            wait *= 2
 
 
 def guard(path):
@@ -73,9 +92,7 @@ def hashes(files):
 
 
 def download(url):
-    request = urllib.request.Request(
-        url, headers={"User-Agent": "working-backwards-installer"}
-    )
+    request = urllib.request.Request(url, headers={"User-Agent": "working-backwards-installer"})
     with urllib.request.urlopen(request, timeout=30) as response:
         data = response.read(32 * 1024 * 1024 + 1)
     if len(data) > 32 * 1024 * 1024:
@@ -106,12 +123,8 @@ def source_package(args):
     if not isinstance(version, str) or not VERSION.fullmatch(version):
         raise ValueError("Choose a stable release version: MAJOR.MINOR.PATCH")
     tag = urllib.parse.quote(NAME + "@" + version, safe="")
-    archive_data = download(
-        "https://codeload.github.com/ShinWeiPeng/skills/zip/refs/tags/" + tag
-    )
-    with tempfile.TemporaryDirectory(
-        prefix="working-backwards-download-"
-    ) as temporary:
+    archive_data = download("https://codeload.github.com/ShinWeiPeng/skills/zip/refs/tags/" + tag)
+    with tempfile.TemporaryDirectory(prefix="working-backwards-download-") as temporary:
         # Keep the repository layout so the hook installer sits beside the package.
         source = Path(temporary) / NAME
         hook_root = Path(temporary) / HOOK_PACKAGE
@@ -134,8 +147,7 @@ def source_package(args):
                 if parts[1] == HOOK_PACKAGE and relative == "scripts/install.py":
                     base = hook_root
                 elif parts[1] == NAME and (
-                    relative == "package.json"
-                    or relative.startswith("skills/" + NAME + "/")
+                    relative == "package.json" or relative.startswith("skills/" + NAME + "/")
                 ):
                     base = source
                 else:
@@ -181,12 +193,8 @@ def payload(source):
             files[relative] = data
     required = {"SKILL.md"}
     if not required <= set(files):
-        raise ValueError(
-            "Incomplete skill payload: " + str(sorted(required - set(files)))
-        )
-    if not re.search(
-        r"(?m)^name: working-backwards\s*$", files["SKILL.md"].decode("utf-8")
-    ):
+        raise ValueError("Incomplete skill payload: " + str(sorted(required - set(files))))
+    if not re.search(r"(?m)^name: working-backwards\s*$", files["SKILL.md"].decode("utf-8")):
         raise ValueError("The source skill identity is invalid.")
     return version, files
 
@@ -203,11 +211,9 @@ def atomic_json(path, data):
     guard(path)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as staged:
         stage = Path(staged.name)
-        staged.write(
-            (json.dumps(data, indent=2, sort_keys=True) + "\n").encode("utf-8")
-        )
+        staged.write((json.dumps(data, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     try:
-        os.replace(stage, path)
+        replace_with_retry(stage, path)
     finally:
         stage.unlink(missing_ok=True)
 
@@ -217,9 +223,7 @@ def read_state(root):
     if not path.exists():
         versions = guard(root / "versions")
         if versions.exists() and any(versions.iterdir()):
-            raise ValueError(
-                "Unknown version store; preserve it and inspect " + str(root)
-            )
+            raise ValueError("Unknown version store; preserve it and inspect " + str(root))
         return {"schema_version": 1, "versions": {}, "active": {}}
     state = json.loads(path.read_text(encoding="utf-8"))
     if (
@@ -244,18 +248,13 @@ def read_state(root):
                 or not isinstance(digest, str)
                 or not re.fullmatch(r"[0-9a-f]{64}", digest)
             ):
-                raise ValueError(
-                    "Invalid stored file identity; preserve installer state."
-                )
+                raise ValueError("Invalid stored file identity; preserve installer state.")
     for target, record in state["active"].items():
         if (
             target not in TARGETS
             or not isinstance(record, dict)
             or record.get("version") not in state["versions"]
-            or (
-                record.get("previous") is not None
-                and record["previous"] not in state["versions"]
-            )
+            or (record.get("previous") is not None and record["previous"] not in state["versions"])
         ):
             raise ValueError("Invalid activation state; preserve installer state.")
     return state
@@ -269,13 +268,8 @@ def verify_version(root, state, version):
     if version not in state["versions"]:
         raise ValueError("Version is not installed: " + version)
     directory = guard(root / "versions" / version)
-    if (
-        not directory.is_dir()
-        or inventory(directory) != state["versions"][version]["files"]
-    ):
-        raise ValueError(
-            "Stored version was modified; preserve and inspect " + str(directory)
-        )
+    if not directory.is_dir() or inventory(directory) != state["versions"][version]["files"]:
+        raise ValueError("Stored version was modified; preserve and inspect " + str(directory))
     return directory
 
 
@@ -285,14 +279,12 @@ def check_active(home, state, target):
     if active.exists():
         if not previous or not active.is_dir():
             raise ValueError(
-                "Unknown existing skill; preserve it and move it aside manually: "
-                + str(active)
+                "Unknown existing skill; preserve it and move it aside manually: " + str(active)
             )
         expected = state["versions"][previous["version"]]["files"]
         if inventory(active) != expected:
             raise ValueError(
-                "Locally modified skill; preserve your edits before retrying: "
-                + str(active)
+                "Locally modified skill; preserve your edits before retrying: " + str(active)
             )
     return active
 
@@ -306,8 +298,7 @@ def remove_stage(root, directory):
 def activate(home, root, state, selections):
     active_paths = {target: check_active(home, state, target) for target in selections}
     sources = {
-        target: verify_version(root, state, version)
-        for target, version in selections.items()
+        target: verify_version(root, state, version) for target, version in selections.items()
     }
     updated = [
         target
@@ -319,8 +310,7 @@ def activate(home, root, state, selections):
         target
         for target in updated
         if not active_paths[target].exists()
-        or inventory(active_paths[target])
-        != state["versions"][selections[target]]["files"]
+        or inventory(active_paths[target]) != state["versions"][selections[target]]["files"]
     ]
     if not updated:
         print("No changes: identical skill content is already active.")
@@ -337,9 +327,9 @@ def activate(home, root, state, selections):
             guard(active.parent).mkdir(parents=True, exist_ok=True)
             check_active(home, state, target)
             if active.exists():
-                os.replace(active, stage / (target + "-old"))
+                replace_with_retry(active, stage / (target + "-old"))
                 moved.append(target)
-            os.replace(stage / (target + "-new"), active)
+            replace_with_retry(stage / (target + "-new"), active)
             applied.append(target)
         next_state = json.loads(json.dumps(state))
         for target in updated:
@@ -358,19 +348,16 @@ def activate(home, root, state, selections):
         for target in reversed(changed):
             active = active_paths[target]
             if target in applied:
-                os.replace(active, stage / (target + "-failed"))
+                replace_with_retry(active, stage / (target + "-failed"))
             if target in moved:
-                os.replace(stage / (target + "-old"), active)
+                replace_with_retry(stage / (target + "-old"), active)
         raise
     else:
         try:
             remove_stage(root, stage)
         except (OSError, ValueError) as error:
             print(
-                "Activation succeeded; cleanup deferred at "
-                + str(stage)
-                + ": "
-                + str(error),
+                "Activation succeeded; cleanup deferred at " + str(stage) + ": " + str(error),
                 file=sys.stderr,
             )
     for target in updated:
@@ -388,9 +375,7 @@ def install(home, root, state, source, targets):
         if state["versions"][version]["files"] != expected:
             raise ValueError("Different content already exists for version " + version)
     elif destination.exists():
-        raise ValueError(
-            "Unknown existing version directory; preserve " + str(destination)
-        )
+        raise ValueError("Unknown existing version directory; preserve " + str(destination))
     else:
         stage = guard(root / "staging" / uuid.uuid4().hex)
         try:
@@ -398,7 +383,7 @@ def install(home, root, state, source, targets):
             if inventory(stage) != expected:
                 raise ValueError("Staged payload validation failed.")
             destination.parent.mkdir(parents=True, exist_ok=True)
-            os.replace(stage, destination)
+            replace_with_retry(stage, destination)
         finally:
             if stage.exists():
                 remove_stage(root, stage)
@@ -425,13 +410,13 @@ def read_settings(home):
             "Claude Code settings are not valid JSON; fix or preserve " + str(path)
         ) from error
     if not isinstance(settings, dict):
-        raise ValueError("Claude Code settings must be a JSON object: " + str(path))
+        raise TypeError("Claude Code settings must be a JSON object: " + str(path))
     hooks = settings.get("hooks", {})
     if not isinstance(hooks, dict) or not isinstance(hooks.get(HOOK_EVENT, []), list):
-        raise ValueError("Unexpected hooks layout; preserve " + str(path))
+        raise TypeError("Unexpected hooks layout; preserve " + str(path))
     for group in hooks.get(HOOK_EVENT, []):
         if not isinstance(group, dict) or not isinstance(group.get("hooks", []), list):
-            raise ValueError("Unexpected hooks layout; preserve " + str(path))
+            raise TypeError("Unexpected hooks layout; preserve " + str(path))
     return settings
 
 
@@ -468,11 +453,9 @@ def write_settings(home, original, updated):
     guard(path.parent).mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as staged:
         stage = Path(staged.name)
-        staged.write(
-            (json.dumps(updated, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
-        )
+        staged.write((json.dumps(updated, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     try:
-        os.replace(stage, path)
+        replace_with_retry(stage, path)
     finally:
         stage.unlink(missing_ok=True)
     return True
@@ -502,12 +485,14 @@ def offer_hook(source, home):
         )
         return
     result = subprocess.run(
-        [sys.executable, str(installer), "offer", "--home", str(home)]
+        [sys.executable, str(installer), "offer", "--home", str(home)], check=False
     )
     if result.returncode != 0:
         print(
-            HOOK_PACKAGE + " setup did not complete (exit code "
-            + str(result.returncode) + "). Working Backwards itself is installed."
+            HOOK_PACKAGE
+            + " setup did not complete (exit code "
+            + str(result.returncode)
+            + "). Working Backwards itself is installed."
         )
 
 
@@ -517,7 +502,7 @@ def uninstall(home, root, state):
     if active.exists():
         stage = guard(root / "staging" / uuid.uuid4().hex)
         stage.mkdir(parents=True)
-        os.replace(active, stage / "claude-removed")
+        replace_with_retry(active, stage / "claude-removed")
         next_state = json.loads(json.dumps(state))
         next_state["active"].pop("claude", None)
         atomic_json(root / "state.json", next_state)
@@ -543,9 +528,7 @@ def parser():
         default="claude",
         help="Only Claude Code is supported.",
     )
-    result.add_argument(
-        "--source", type=Path, help="Use a local package instead of a download."
-    )
+    result.add_argument("--source", type=Path, help="Use a local package instead of a download.")
     result.add_argument(
         "--version", dest="release_version", help="Install a release version or latest."
     )
@@ -585,22 +568,14 @@ def main(argv=None):
             ):
                 verify_version(root, state, version)
                 users = [
-                    target
-                    for target, row in state["active"].items()
-                    if row["version"] == version
+                    target for target, row in state["active"].items() if row["version"] == version
                 ]
-                print(
-                    version + (" active: " + ", ".join(users) if users else " retained")
-                )
+                print(version + (" active: " + ", ".join(users) if users else " retained"))
         else:
             settings = read_settings(home)
             if args.operation == "switch":
-                if not args.selected_version or not VERSION.fullmatch(
-                    args.selected_version
-                ):
-                    raise ValueError(
-                        "Choose a stored version: switch MAJOR.MINOR.PATCH"
-                    )
+                if not args.selected_version or not VERSION.fullmatch(args.selected_version):
+                    raise ValueError("Choose a stored version: switch MAJOR.MINOR.PATCH")
                 selections = dict.fromkeys(targets, args.selected_version)
             else:
                 selections = {}
