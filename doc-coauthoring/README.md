@@ -6,7 +6,7 @@ One editable source lives in [skills/doc-coauthoring/SKILL.md](skills/doc-coauth
 
 ## Direct installation (Windows and Linux)
 
-Python 3.9 or newer is required. No plugin, marketplace, administrator account, or global configuration change is needed.
+Python 3.11 or newer is required. No plugin, marketplace, administrator account, or global configuration change is needed.
 
 On Windows, download and extract the repository ZIP (or use a checkout), open `doc-coauthoring/`, and double-click **Install Doc Coauthoring.cmd**. Choose Codex, Claude Code, or both. Keep the accompanying `scripts/` directory next to the launcher.
 

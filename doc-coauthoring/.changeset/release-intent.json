@@ -1,0 +1,16 @@
+{
+  "bump": "minor",
+  "changesets": [
+    "python-3-11-minimum"
+  ],
+  "summary": {
+    "Breaking Changes": [
+      "Python 3.11 or newer is now required. On an older Python (such as the Python 3.9 that comes with macOS developer tools, or Python 3.10 on Ubuntu 22.04) the installer stops with a message and a python.org download link, and changes nothing."
+    ],
+    "Added": [],
+    "Changed": [
+      "The shell launcher also finds `python3.14`, `python3.13`, `python3.12` or `python3.11` when `python3` is older."
+    ],
+    "Fixed": []
+  }
+}
