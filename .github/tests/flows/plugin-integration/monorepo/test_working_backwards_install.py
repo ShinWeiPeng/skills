@@ -4,14 +4,15 @@ import contextlib
 import importlib.util
 import io
 import json
-from pathlib import Path
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
-from unittest import mock
 import zipfile
+from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[5]
 INSTALLER = ROOT / "working-backwards/scripts/install.py"
@@ -65,6 +66,10 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
             text=True,
             capture_output=True,
             encoding="utf-8",
+            # Windows writes OS errors in the console code page (e.g. cp950); make the child
+            # write UTF-8 so a failure message is decoded instead of becoming None.
+            env=dict(os.environ, PYTHONIOENCODING="utf-8"),
+            check=False,
         )
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result
@@ -132,6 +137,16 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
         self.assertEqual(self.settings.read_text(encoding="utf-8"), "{ not json")
         self.assertFalse(self.active().exists())
 
+    def test_settings_with_unexpected_types_stop_before_any_change(self):
+        # SPEC-0086 Solution 6: TypeError for a wrong settings type keeps the same outcome.
+        for content in ("[]", '{"hooks": []}', '{"hooks": {"UserPromptSubmit": ["text"]}}'):
+            with self.subTest(content=content):
+                self.settings.write_text(content, encoding="utf-8")
+                result = self.install(expected=1)
+                self.assertIn("Installation stopped", result.stderr)
+                self.assertEqual(self.settings.read_text(encoding="utf-8"), content)
+                self.assertFalse(self.active().exists())
+
     def run_main(self, *args, runner=None, locate=None):
         stdout = io.StringIO()
         calls = []
@@ -142,7 +157,9 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
 
         patches = [mock.patch.object(self.module.subprocess, "run", fake_run)]
         if locate is not None:
-            patches.append(mock.patch.object(self.module, "find_hook_installer", lambda source: locate))
+            patches.append(
+                mock.patch.object(self.module, "find_hook_installer", lambda source: locate)
+            )
         with contextlib.ExitStack() as stack:
             for patch in patches:
                 stack.enter_context(patch)
@@ -157,15 +174,20 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(
             calls,
-            [[sys.executable, str(self.root / "discussion-picker-hook/scripts/install.py"),
-              "offer", "--home", str(self.home)]],
+            [
+                [
+                    sys.executable,
+                    str(self.root / "discussion-picker-hook/scripts/install.py"),
+                    "offer",
+                    "--home",
+                    str(self.home),
+                ]
+            ],
         )
 
     def test_missing_or_failed_hook_setup_keeps_installation_successful(self):
         # SPEC-0071 AC-011 superseded by AC-017: report the reason, keep the result.
-        code, output, calls = self.run_main(
-            "install", "--source", str(self.package), locate=False
-        )
+        code, output, calls = self.run_main("install", "--source", str(self.package), locate=False)
         self.assertEqual(code, 0)
         self.assertEqual(calls, [])
         self.assertIn("discussion-picker-hook", output)
@@ -175,6 +197,86 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(len(calls), 1)
         self.assertIn("discussion-picker-hook", output)
+
+    def run_locked_install(self, failures):
+        """Install while another process (TGitCache, antivirus) briefly locks renames."""
+        real_replace = self.module.os.replace
+        calls = []
+        sleeps = []
+
+        def locked_os_replace(source, destination):
+            calls.append(Path(destination))
+            if len(calls) <= failures:
+                # The error Windows raises for a locked rename: WinError 5.
+                raise PermissionError(13, "Access is denied", str(source), 5, str(destination))
+            return real_replace(source, destination)
+
+        with (
+            mock.patch.object(self.module.os, "replace", locked_os_replace),
+            mock.patch("time.sleep", sleeps.append),
+            contextlib.redirect_stderr(io.StringIO()) as errors,
+        ):
+            code, _, _ = self.run_main("install", "--source", str(self.package), locate=False)
+        return code, calls, sleeps, errors.getvalue()
+
+    def test_briefly_locked_rename_is_retried(self):
+        # SPEC-0086 AC-002: a rename locked for a moment still installs.
+        code, calls, sleeps, errors = self.run_locked_install(failures=2)
+        self.assertEqual(code, 0, errors)
+        self.assertEqual(sleeps, [0.01, 0.02])
+        self.assertEqual(calls[0], calls[2])
+        self.assertTrue((self.active() / "SKILL.md").is_file())
+
+    def test_lasting_lock_stops_after_eight_attempts_and_keeps_previous_state(self):
+        # SPEC-0086 AC-004: give up with the original error; nothing changes.
+        before = self.home_files()
+        code, calls, sleeps, errors = self.run_locked_install(failures=100)
+        self.assertEqual(code, 1)
+        # The original error, not a new one: same text on every system, WinError 5 on Windows.
+        self.assertIn("Access is denied", errors)
+        if os.name == "nt":
+            self.assertIn("WinError 5", errors)
+        self.assertEqual(len(calls), 8)
+        self.assertEqual(sleeps, [0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64])
+        self.assertEqual(self.home_files(), before)
+
+    def home_files(self):
+        return {
+            str(path.relative_to(self.home)): path.read_bytes()
+            for path in self.home.rglob("*")
+            if path.is_file()
+        }
+
+    def test_other_rename_errors_are_not_retried(self):
+        # SPEC-0086 AC-005: only a lock (PermissionError) is worth waiting for.
+        calls = []
+
+        def broken_os_replace(source, destination):
+            calls.append(destination)
+            raise OSError("Injected disk failure")
+
+        with (
+            mock.patch.object(self.module.os, "replace", broken_os_replace),
+            mock.patch("time.sleep") as sleep,
+            contextlib.redirect_stderr(io.StringIO()) as errors,
+        ):
+            code, _, _ = self.run_main("install", "--source", str(self.package), locate=False)
+        self.assertEqual(code, 1)
+        self.assertIn("Injected disk failure", errors.getvalue())
+        self.assertEqual(len(calls), 1)
+        sleep.assert_not_called()
+
+    def test_cli_failure_shows_localized_operating_system_errors(self):
+        # SPEC-0086 AC-008: a non-English Windows error must reach the failure message.
+        self.home = self.root / "not-a-directory"
+        self.home.write_text("A file where the home directory should be", encoding="utf-8")
+        # Ask the operating system for the same error, in its own language, independently.
+        with self.assertRaises(OSError) as expected:
+            (self.home / ".working-backwards").mkdir(parents=True, exist_ok=True)
+        result = self.cli("install", "--source", str(self.package), expected=1)
+        self.assertIsNotNone(result.stderr)
+        self.assertIn("Installation stopped", result.stderr)
+        self.assertIn(expected.exception.strerror, result.stderr)
 
     def test_locally_modified_skill_is_preserved(self):
         self.install()
@@ -210,7 +312,9 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
             for path in sorted(self.package.rglob("*")):
                 if path.is_file():
                     name = "skills-working-backwards-" + version + "/working-backwards/"
-                    bundle.writestr(name + path.relative_to(self.package).as_posix(), path.read_bytes())
+                    bundle.writestr(
+                        name + path.relative_to(self.package).as_posix(), path.read_bytes()
+                    )
             picker = ROOT / "discussion-picker-hook"
             for path in sorted(picker.rglob("*")):
                 if path.is_file() and "__pycache__" not in path.parts:
@@ -231,15 +335,19 @@ class WorkingBackwardsInstallTests(unittest.TestCase):
             return subprocess.CompletedProcess(argv, 0)
 
         # An explicit --version always downloads, even when run from a checkout.
-        with mock.patch.object(self.module, "download", fake_download), mock.patch.object(
-            self.module.subprocess, "run", fake_run
-        ), contextlib.redirect_stdout(stdout):
+        with (
+            mock.patch.object(self.module, "download", fake_download),
+            mock.patch.object(self.module.subprocess, "run", fake_run),
+            contextlib.redirect_stdout(stdout),
+        ):
             code = self.module.main(["install", "--version", "latest", "--home", str(self.home)])
         self.assertEqual(code, 0)
         # SPEC-0071 AC-017: the hook installer comes from the same archive, no third download.
         self.assertEqual(offered, [True])
         self.assertEqual(len(requested), 2)
-        self.assertTrue(any("working-backwards-release/publication-record.json" in u for u in requested))
+        self.assertTrue(
+            any("working-backwards-release/publication-record.json" in u for u in requested)
+        )
         self.assertTrue(any("refs/tags/working-backwards%40" + version in u for u in requested))
         self.assertTrue((self.active() / "SKILL.md").is_file())
 
