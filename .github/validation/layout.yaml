@@ -632,6 +632,10 @@ entries:
   role: specification
   provenance: Canonical specification for retrying installer renames that another program briefly locks on Windows.
 - include:
+  - specs/SPEC-0087-python-version-promise.md
+  role: specification
+  provenance: Canonical specification for requiring Python 3.11 in the doc-coauthoring, working-backwards and discussion-picker-hook installers.
+- include:
   - discussion-picker-hook/README.md
   role: documentation
 - include:

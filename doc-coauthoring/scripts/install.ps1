@@ -14,7 +14,7 @@ foreach ($candidate in $candidates) {
     if ($runtime.Source -like '*\WindowsApps\python*.exe') { continue }
     $probePrefix = $candidate.Prefix
     try {
-        & $runtime.Source @probePrefix -c "import sys; sys.exit(sys.version_info < (3, 9))" 2>$null
+        & $runtime.Source @probePrefix -c "import sys; sys.exit(sys.version_info < (3, 11))" 2>$null
     }
     catch { continue }
     if ($LASTEXITCODE -eq 0) {
@@ -24,7 +24,7 @@ foreach ($candidate in $candidates) {
     }
 }
 if ($null -eq $selected) {
-    Write-Host 'Python 3.9 or newer is required. Install Python 3 from https://www.python.org/downloads/ and run this installer again.'
+    Write-Host 'Python 3.11 or newer is required. Install it from https://www.python.org/downloads/ and run this installer again.'
     exit 1
 }
 $installer = Join-Path $PSScriptRoot 'install.py'

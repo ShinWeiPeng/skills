@@ -8,7 +8,7 @@
 
 - Claude Code（目前不支援 Codex）。
 - 已安裝 `mattpocock-skills` 外掛：紀錄由其中的 `spec-governance` 管理。
-- Python 3.9 以上。
+- Python 3.11 以上。
 
 ## 安裝
 
