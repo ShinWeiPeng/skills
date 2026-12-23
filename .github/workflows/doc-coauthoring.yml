@@ -27,6 +27,7 @@ jobs:
           python .github/scripts/package_release.py detect
           --base "${{ github.event.pull_request.base.sha || github.event.before }}"
           --github-output "$GITHUB_OUTPUT"
+          ${{ github.event_name == 'push' && '--include-unreleased' || '' }}
 
   package-validation:
     needs: scope

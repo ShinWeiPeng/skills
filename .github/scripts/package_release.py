@@ -12,6 +12,9 @@ import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 
+# update_version_pr result: main moved on and already versioned the pending changesets.
+SKIPPED = "skipped"
+
 
 def git(root, *arguments, input=None, env=None, check=True):
     return subprocess.run(
@@ -43,6 +46,17 @@ def select_packages(paths, packages):
         ]
         selected.update(owners or packages)
     return [name for name in packages if name in selected]
+
+
+def unreleased_packages(root, packages, head):
+    """Packages whose version at head has no release tag: a merged Version PR not yet published."""
+    names = []
+    for name, package in packages.items():
+        source = git(root, "show", head + ":" + package["version_file"]).stdout
+        tag = "refs/tags/" + name + "@" + json.loads(source)["version"]
+        if git(root, "rev-parse", "--quiet", "--verify", tag, check=False).returncode:
+            names.append(name)
+    return names
 
 
 def assert_package_scope(package_root, paths):
@@ -199,28 +213,63 @@ def publish_directory(root, publication, branch, previous):
         return commit
 
 
+def apply_release_intent(root, package):
+    """Apply the package's pending changesets; return the version before and after."""
+    command(root, package["commands"]["check"])
+    before = json.loads((root / package["version_file"]).read_text(encoding="utf-8"))["version"]
+    command(root, package["commands"]["apply"])
+    after = json.loads((root / package["version_file"]).read_text(encoding="utf-8"))["version"]
+    return before, after
+
+
+def untracked_files(root, paths):
+    output = git(root, "ls-files", "--others", "--exclude-standard", "-z", "--", *paths).stdout
+    return {path for path in output.split("\0") if path}
+
+
+def snapshot_untracked(root, paths):
+    return {path: (root / path).read_bytes() for path in untracked_files(root, paths)}
+
+
+def discard_trial_apply(root, paths, kept):
+    """Undo a trial apply: restore tracked files and the untracked files present before it
+    (an uncommitted changeset the apply moved, for example), and delete only what it created."""
+    git(root, "checkout", "--no-overlay", "HEAD", "--", *paths)
+    for created in untracked_files(root, paths) - kept.keys():
+        (root / created).unlink()
+    for path, data in kept.items():
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_bytes(data)
+
+
 def update_version_pr(root, name, package):
+    applied_paths = [package["root"], package["version_file"]]
+    if git(root, "status", "--porcelain", "--untracked-files=no", "--", *applied_paths).stdout:
+        # The trial apply below is undone with a checkout, which would discard this work.
+        raise ValueError(name + ": uncommitted changes in the package; commit or stash them first")
+    kept = snapshot_untracked(root, applied_paths)
+    before, after = apply_release_intent(root, package)
+    if before == after:
+        # Nothing to version: publish this run's commit even if main has moved on.
+        return False
     source = git(root, "rev-parse", "HEAD").stdout.strip()
     git(root, "fetch", "--no-tags", "origin", "refs/heads/main")
     current_main = git(root, "rev-parse", "FETCH_HEAD").stdout.strip()
     if source != current_main:
-        raise ValueError(
-            "stale workflow cannot replace a Version PR from an older main source"
-        )
-    command(root, package["commands"]["check"])
-    before = json.loads((root / package["version_file"]).read_text(encoding="utf-8"))[
-        "version"
-    ]
-    command(root, package["commands"]["apply"])
-    after = json.loads((root / package["version_file"]).read_text(encoding="utf-8"))[
-        "version"
-    ]
-    if before == after:
-        return False
+        # Another merge moved main on: rebuild the Version PR from the newest main, never
+        # from this older source. The workflow's per-package concurrency group runs one
+        # release job at a time, so no other run pushes this branch meanwhile.
+        discard_trial_apply(root, applied_paths, kept)
+        git(root, "checkout", "--quiet", "--detach", current_main)
+        before, after = apply_release_intent(root, package)
+        if before == after:
+            print(
+                name + ": the pending changesets were already versioned on a newer main;"
+                " the run for that commit publishes them. Skipping."
+            )
+            return SKIPPED
     changed = git(root, "diff", "HEAD", "--name-only", "-z").stdout.split("\0")
-    untracked = git(
-        root, "ls-files", "--others", "--exclude-standard", "-z"
-    ).stdout.split("\0")
+    untracked = sorted(untracked_files(root, []))
     assert_package_scope(package["root"], [p for p in changed + untracked if p])
     branch = package["version_branch"]
     previous = remote_head(root, branch)
@@ -236,13 +285,22 @@ def update_version_pr(root, name, package):
         "-m",
         "chore: version " + name + " " + after,
     )
-    git(
-        root,
-        "push",
-        "--force-with-lease=refs/heads/" + branch + ":" + (previous or ""),
-        "origin",
-        "HEAD:refs/heads/" + branch,
-    )
+    same_content = False
+    if previous:
+        git(root, "fetch", "--no-tags", "origin", "refs/heads/" + branch)
+        tree = git(root, "rev-parse", "HEAD^{tree}").stdout
+        same_content = tree == git(root, "rev-parse", previous + "^{tree}").stdout
+    if same_content:
+        # A new commit with the same content would rerun CI and dismiss approvals.
+        print(name + ": the Version PR already has this content. Not pushing.")
+    else:
+        git(
+            root,
+            "push",
+            "--force-with-lease=refs/heads/" + branch + ":" + (previous or ""),
+            "origin",
+            "HEAD:refs/heads/" + branch,
+        )
     query = subprocess.run(
         [
             "gh",
@@ -384,6 +442,11 @@ def main():
     parser.add_argument("--base")
     parser.add_argument("--head", default="HEAD")
     parser.add_argument("--github-output", type=Path)
+    parser.add_argument(
+        "--include-unreleased",
+        action="store_true",
+        help="also select packages whose version has no release tag (push to main)",
+    )
     args = parser.parse_args()
     root = args.root.resolve()
     packages = load_packages(root)
@@ -403,17 +466,18 @@ def main():
                     args.head,
                 ).stdout.split("\0")
                 selected = select_packages([p for p in paths if p], packages)
+            if args.include_unreleased:
+                # A cancelled queued run can leave a merged Version PR unpublished.
+                unreleased = unreleased_packages(root, packages, args.head)
+                selected = [name for name in packages if name in selected or name in unreleased]
             outputs = {
                 name: "true" if name in selected else "false" for name in packages
             }
         else:
             package = packages[args.package]
             if args.operation == "version":
-                outputs = {
-                    "changed": str(
-                        update_version_pr(root, args.package, package)
-                    ).lower()
-                }
+                result = update_version_pr(root, args.package, package)
+                outputs = {"changed": result if result == SKIPPED else str(result).lower()}
             else:
                 outputs = {"publication": publish_package(root, args.package, package)}
         if args.github_output:
