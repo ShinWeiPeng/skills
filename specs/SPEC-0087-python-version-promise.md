@@ -1,7 +1,7 @@
 ---
 spec_id: SPEC-0087
 title: 套件承諾的 Python 版本與 Lint/Typecheck 檢查版本一致
-status: confirmed
+status: implemented
 ---
 
 # 套件承諾的 Python 版本與 Lint/Typecheck 檢查版本一致
@@ -166,12 +166,12 @@ None.
 | ID | Requirement | Criterion | Verification Layer | Method | Evidence |
 |---|---|---|---|---|---|
 | AC-001 | REQ-001 | 兩個 README 寫 3.11，搜尋不到 `3.9` | 開發機 | `git grep -n "3\.9" doc-coauthoring/README.md working-backwards/README.md` 無結果 || 2026-12-23：`git grep -n "3\.9"` 兩個 README 無結果；`test_readmes_promise_python_3_11` 通過。 |
-| AC-002 | REQ-002 | 假 `python3` 回報 3.10、假 `python3.12` 回報 3.12 時，`.sh` 用 `python3.12` 執行安裝程式；全部太舊時輸出含 "Python 3.11 or newer is required" 與 python.org，代碼 1 | 開發機 | monorepo unittest（Linux CI 執行；用假的 Python 指令） || 2026-12-23：`test_posix_launchers_find_a_versioned_python_when_python3_is_old`、`test_posix_launchers_explain_when_every_python_is_old` 在 Windows（Git Bash）通過；假 Python 執行啟動器自己的版本判斷並模擬 3.9／3.10／3.12。把門檻暫改回 `(3, 10)` 時這些測試失敗，證明有測到 3.11 門檻。Linux 待 CI。 |
+| AC-002 | REQ-002 | 假 `python3` 回報 3.10、假 `python3.12` 回報 3.12 時，`.sh` 用 `python3.12` 執行安裝程式；全部太舊時輸出含 "Python 3.11 or newer is required" 與 python.org，代碼 1 | 開發機 | monorepo unittest（Linux CI 執行；用假的 Python 指令） || 2026-12-23：`test_posix_launchers_find_a_versioned_python_when_python3_is_old`、`test_posix_launchers_explain_when_every_python_is_old` 在 Windows（Git Bash）通過；假 Python 執行啟動器自己的版本判斷並模擬 3.9／3.10／3.12。把門檻暫改回 `(3, 10)` 時這些測試失敗，證明有測到 3.11 門檻。2026-12-23：PR #95 CI 在 ubuntu-latest × Python 3.11／3.12／3.13 的 Doc package、Working backwards package、Governance job 全部通過（run 51224897160、51224897093、51224897172）。 |
 | AC-003 | REQ-003 | 只有回報 3.10 的假 Python 時，`install.ps1` 輸出含 "Python 3.11 or newer is required"，代碼 1 | 開發機 | monorepo unittest（Windows 執行） || 2026-12-23：`test_windows_launchers_refuse_python_3_10` 在 Windows 通過；門檻暫改回 `(3, 10)` 時失敗。 |
 | AC-004 | REQ-004 | 以模擬 `sys.version_info = (3, 10, 0)` 執行三個 `install.py`：stderr 含 "Python 3.11 or newer is required (found 3.10.0)"，代碼 1，暫存的家目錄沒有任何新檔案 | 開發機 | monorepo unittest || 2026-12-23：`test_installers_stop_on_old_python_before_touching_the_home` 通過（三個 `install.py`；stderr 含 "(found 3.10.0)"、代碼 1、家目錄為空）。 |
 | AC-005 | REQ-005 | 三個 `install.py` 以 `ast.parse(..., feature_version=(3, 9))` 解析成功；同一測試對含 `match` 的範例文字解析失敗，證明檢查有效 | 開發機 | monorepo unittest || 2026-12-23：`test_installers_stay_readable_by_python_3_9` 通過；同測試確認含 `match` 的範例會被擋。 |
 | AC-006 | REQ-006 | `release.py check` 對兩個套件都通過；release intent 的 bump 是 `minor`，「Breaking Changes」有最低 Python 3.11 的說明 | 開發機 | `python doc-coauthoring/scripts/release.py check`、`python working-backwards/scripts/release.py check` || 2026-12-23：`release.py check` 兩個套件都 exit 0；release intent `bump: minor`，「Breaking Changes」寫明需要 3.11（目前版本 0.3.2、0.2.3，升 minor 後為 0.4.0、0.3.0）。 |
-| AC-007 | REQ-007 | 現有 monorepo 測試全部通過；GitHub CI 兩個套件在 Ubuntu、Windows × 3.11／3.12／3.13 全綠 | 開發機 | `python -m unittest discover -s .github/tests/flows/plugin-integration/monorepo -p "test_*.py" -v`；PR CI || 2026-12-23：本機 Windows／Python 3.13 完整 monorepo 測試 122 個通過（7 個依平台跳過）；架構 release gate PASS: VERIFIED。CI 待 PR。 |
+| AC-007 | REQ-007 | 現有 monorepo 測試全部通過；GitHub CI 兩個套件在 Ubuntu、Windows × 3.11／3.12／3.13 全綠 | 開發機 | `python -m unittest discover -s .github/tests/flows/plugin-integration/monorepo -p "test_*.py" -v`；PR CI || 2026-12-23：本機 Windows／Python 3.13 完整 monorepo 測試 122 個通過（7 個依平台跳過）；架構 release gate PASS: VERIFIED。2026-12-23：PR #95 CI 27 項通過、0 項失敗、3 項依設計跳過（release、Version engineering package 只在 main 跑）；兩個套件在 Ubuntu、Windows × 3.11／3.12／3.13 全綠。 |
 
 ## Out of Scope
 
@@ -195,3 +195,4 @@ None.
 - 2026-12-22: Q-006 答「加小測試」→ DEC-007；討論完成，填寫 Solution、Requirements、Acceptance Criteria、Out of Scope，等待使用者確認。
 - 2026-12-22: 使用者確認 SPEC → status: confirmed。尚未「開始執行」。
 - 2026-12-23: 使用者說「開始執行」；PR #92 合併後從 main 89a2886 開始。PR #92 與其 Version PR 已把版本發到 doc-coauthoring 0.3.2、working-backwards 0.2.3，所以 DEC-006 的 minor 實際是 0.3.2 → 0.4.0、0.2.3 → 0.3.0。在 `.github/validation/layout.yaml` 登記本 SPEC（release gate 要求）。三個 `install.py` 的檢查行加 `# noqa: UP036`，因為 SPEC-0085 的 ruff 目標是 3.11，會把這段給舊 Python 用的檢查當成多餘。填入驗收證據（CI 待 PR）。
+- 2026-12-23: PR #95 CI 全部通過，補上 AC-002（Linux）與 AC-007 的 CI 證據 → status: implemented。hook 安裝程式原本就有的 5 項 ruff 問題與 2 處排版，使用者決定留給 SPEC-0085 處理。
