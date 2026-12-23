@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.1
+
+### Breaking Changes
+
+
+### Added
+
+
+### Changed
+
+
+### Fixed
+
+- Building the release package on Windows no longer fails with "Access is denied" when another program briefly holds a newly written file.
+
 ## 0.3.0
 
 ### Breaking Changes
