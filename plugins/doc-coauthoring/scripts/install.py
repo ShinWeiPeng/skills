@@ -3,6 +3,18 @@
 
 from __future__ import annotations
 
+import sys
+
+# Keep this file readable by Python 3.9 so that an older Python reaches this check,
+# before any other import, and gets a clear message instead of a traceback.
+# The check exists for Pythons older than the lint target, hence the noqa.
+if sys.version_info < (3, 11):  # noqa: UP036
+    found = ".".join(str(part) for part in sys.version_info[:3])
+    sys.exit(
+        f"Python 3.11 or newer is required (found {found}). Install it from "
+        "https://www.python.org/downloads/ and run this installer again."
+    )
+
 import argparse
 import hashlib
 import io
@@ -12,7 +24,6 @@ import re
 import shutil
 import stat
 import subprocess
-import sys
 import tempfile
 import time
 import urllib.parse
