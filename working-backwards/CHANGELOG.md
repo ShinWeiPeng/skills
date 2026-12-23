@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.3
+
+### Breaking Changes
+
+
+### Added
+
+
+### Changed
+
+
+### Fixed
+
+- Installing, switching, rolling back or uninstalling on Windows no longer fails with "Access is denied" when another program briefly holds a newly written skill file.
+
 ## 0.2.2
 
 ### Breaking Changes
