@@ -1,6 +1,7 @@
 """Public contracts for independently released packages in one Git repository."""
 
 import importlib.util
+import io
 import json
 import os
 import shutil
@@ -314,9 +315,13 @@ class ReleaseRecoveryTests(unittest.TestCase):
             "HEAD:refs/heads/plugin-release/sample",
         )
         self.git("checkout", "--detach", old_source)
-        package = dict(self.package, version_branch="plugin-release/sample")
-        with self.assertRaisesRegex(ValueError, "stale workflow"):
-            release.update_version_pr(self.root, "sample", package)
+        package = dict(
+            self.package,
+            version_branch="plugin-release/sample",
+            commands=dict(self.package["commands"], apply=["python", "-c", "pass"]),
+        )
+        # SPEC-0089: with nothing to version the old run only reports "unchanged".
+        self.assertFalse(release.update_version_pr(self.root, "sample", package))
         self.assertEqual(
             release.remote_head(self.root, "plugin-release/sample"), current
         )
@@ -456,3 +461,231 @@ class VersionPrIsolationTests(unittest.TestCase):
                 )
                 self.assertFalse((root / "engineering/intent.json").exists())
                 self.assertFalse((root / "docs/intent.json").exists())
+
+
+class MergeRaceTests(unittest.TestCase):
+    """SPEC-0089: two merges seconds apart must not lose a release or a Version PR."""
+
+    PORT = (
+        "import json,sys\nfrom pathlib import Path\n"
+        "r=Path(sys.argv[1]);i=sorted(r.glob('intent*.json'))\n"
+        "if sys.argv[2]=='apply' and i:\n"
+        " v=max((json.loads(f.read_text())['next'] for f in i),\n"
+        "  key=lambda x:[int(n) for n in x.split('.')])\n"
+        " (r/'package.json').write_text(json.dumps({'version':v}))\n"
+        " (r/'CHANGELOG.md').write_text(v+' '+' '.join(f.name for f in i))\n"
+        " [f.unlink() for f in i]\n"
+    )
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="merge-race-", dir=ROOT)
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name) / "source"
+        self.root.mkdir()
+        remote = Path(temporary.name) / "remote.git"
+        self.git("init", "--quiet", "--initial-branch=main", "--template=")
+        subprocess.run(
+            ["git", "init", "--bare", "--initial-branch=main", "--template=", str(remote)],
+            capture_output=True,
+            check=True,
+        )
+        self.git("config", "user.name", "Merge Race")
+        self.git("config", "user.email", "race@example.invalid")
+        self.git("remote", "add", "origin", str(remote))
+        # A demand-owned command port fake: real Git and orchestration, fake version engine.
+        (self.root / "port.py").write_text(self.PORT)
+        self.packages = {}
+        for name, version in [("wb", "0.2.2"), ("doc", "0.3.1")]:
+            (self.root / name).mkdir()
+            (self.root / name / "package.json").write_text(json.dumps({"version": version}))
+            self.packages[name] = {
+                "root": name,
+                "version_file": name + "/package.json",
+                "version_branch": "plugin-release/" + name,
+                "commands": {
+                    "check": ["python", str(self.root / "port.py"), name, "check"],
+                    "apply": ["python", str(self.root / "port.py"), name, "apply"],
+                },
+            }
+        self.git("add", "--all")
+        self.git("commit", "--quiet", "-m", "base")
+        self.git("push", "--quiet", "origin", "main")
+        original_run = subprocess.run
+
+        def fake_gh(arguments, *args, **kwargs):
+            if arguments[0] == "gh":
+                output = "[]" if arguments[2] == "list" else "https://example.invalid/pr"
+                return subprocess.CompletedProcess(arguments, 0, output, "")
+            return original_run(arguments, *args, **kwargs)
+
+        patcher = mock.patch.object(release.subprocess, "run", side_effect=fake_gh)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def git(self, *args):
+        return release.git(self.root, *args).stdout.strip()
+
+    def merge(self, message, files):
+        """Push one merge to main and return its commit."""
+        self.git("checkout", "--quiet", "main")
+        for path, text in files.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+        self.git("add", "--all")
+        self.git("commit", "--quiet", "-m", message)
+        self.git("push", "--quiet", "origin", "main")
+        return self.git("rev-parse", "HEAD")
+
+    def run_version_step(self, name, commit):
+        """The release job's version step, started for an older or current main commit."""
+        self.git("checkout", "--quiet", "--detach", commit)
+        return release.update_version_pr(self.root, name, self.packages[name])
+
+    def test_merged_version_pr_still_publishes_after_main_moves_on(self):
+        merged = self.merge("merge wb Version PR", {"wb/package.json": '{"version": "0.2.3"}'})
+        self.merge("merge doc Version PR", {"doc/package.json": '{"version": "0.3.2"}'})
+        # False means the workflow goes on to publish this commit.
+        self.assertFalse(self.run_version_step("wb", merged))
+        self.assertIsNone(release.remote_head(self.root, "plugin-release/wb"))
+
+    def test_version_pr_opens_from_newer_main_when_another_package_merged_first(self):
+        feature = self.merge("merge wb feature", {"wb/intent.json": '{"next": "0.3.0"}'})
+        latest = self.merge("merge doc feature", {"doc/intent.json": '{"next": "0.4.0"}'})
+        self.assertIs(self.run_version_step("wb", feature), True)
+        head = release.remote_head(self.root, "plugin-release/wb")
+        self.assertIsNotNone(head)
+        self.git("fetch", "--quiet", "origin", "plugin-release/wb")
+        self.assertEqual(self.git("rev-parse", head + "^"), latest)
+        self.assertEqual(
+            sorted(self.git("diff", "--name-only", latest, head).splitlines()),
+            ["wb/CHANGELOG.md", "wb/intent.json", "wb/package.json"],
+        )
+        self.assertEqual(
+            json.loads(self.git("show", head + ":wb/package.json"))["version"], "0.3.0"
+        )
+
+    def test_same_package_merged_twice_bumps_once_with_both_changes(self):
+        feature = self.merge("merge wb feature 1", {"wb/intent.json": '{"next": "0.3.0"}'})
+        latest = self.merge(
+            "merge wb feature 2",
+            {"wb/intent-2.json": '{"next": "0.2.3"}', "wb/note.txt": "second change"},
+        )
+        self.assertIs(self.run_version_step("wb", feature), True)
+        self.assertIs(self.run_version_step("wb", latest), True)
+        self.git("fetch", "--quiet", "origin", "plugin-release/wb")
+        head = release.remote_head(self.root, "plugin-release/wb")
+        # Two changesets (a minor and a patch) give one bump to the higher version.
+        self.assertEqual(
+            json.loads(self.git("show", head + ":wb/package.json"))["version"], "0.3.0"
+        )
+        self.assertEqual(
+            self.git("show", head + ":wb/CHANGELOG.md"), "0.3.0 intent-2.json intent.json"
+        )
+        self.assertEqual(
+            self.git("ls-tree", "--name-only", head, "wb/"),
+            "wb/CHANGELOG.md\nwb/note.txt\nwb/package.json",
+        )
+        self.assertEqual(self.git("show", head + ":wb/note.txt"), "second change")
+
+    def test_late_old_run_does_not_replace_a_newer_version_pr_with_older_content(self):
+        feature = self.merge("merge wb feature 1", {"wb/intent.json": '{"next": "0.3.0"}'})
+        latest = self.merge("merge wb feature 2", {"wb/note.txt": "second change"})
+        self.assertIs(self.run_version_step("wb", latest), True)
+        newer = release.remote_head(self.root, "plugin-release/wb")
+        self.assertIs(self.run_version_step("wb", feature), True)
+        # Same content: the Version PR keeps its commit, so CI and approvals stand.
+        self.assertEqual(release.remote_head(self.root, "plugin-release/wb"), newer)
+        self.git("fetch", "--quiet", "origin", "plugin-release/wb")
+        self.assertEqual(self.git("rev-parse", newer + "^"), latest)
+        self.assertEqual(self.git("show", newer + ":wb/note.txt"), "second change")
+
+    def test_old_run_skips_when_newer_main_already_versioned_its_changes(self):
+        feature = self.merge("merge wb feature", {"wb/intent.json": '{"next": "0.3.0"}'})
+        self.merge("merge wb Version PR", {"wb/package.json": '{"version": "0.3.0"}'})
+        (self.root / "wb/intent.json").unlink()
+        self.git("add", "--all")
+        self.git("commit", "--quiet", "-m", "consume intent")
+        self.git("push", "--quiet", "origin", "main")
+        self.git("checkout", "--quiet", "--detach", feature)
+        # A file the maintainer kept in the package folder before the run.
+        (self.root / "wb/notes-in-progress.txt").write_text("keep me")
+        output = Path(self.root.parent) / "github-output.txt"
+        argv = ["package_release.py", "version", "--package", "wb", "--root", str(self.root)]
+        argv += ["--github-output", str(output)]
+        with (
+            mock.patch.object(release, "load_packages", return_value=self.packages),
+            mock.patch.object(sys, "argv", argv),
+            mock.patch("sys.stdout", new_callable=io.StringIO) as stdout,
+        ):
+            self.assertEqual(release.main(), 0)
+        self.assertEqual(output.read_text(encoding="utf-8"), "changed=skipped\n")
+        self.assertIn("already versioned on a newer main", stdout.getvalue())
+        self.assertIsNone(release.remote_head(self.root, "plugin-release/wb"))
+        self.assertEqual((self.root / "wb/notes-in-progress.txt").read_text(), "keep me")
+        # The trial apply's CHANGELOG.md was created by the run, so it is removed.
+        self.assertFalse((self.root / "wb/CHANGELOG.md").exists())
+
+    def test_uncommitted_package_changes_stop_the_version_step_untouched(self):
+        latest = self.merge("merge wb feature", {"wb/intent.json": '{"next": "0.3.0"}'})
+        self.git("checkout", "--quiet", "--detach", latest)
+        edited = '{"version": "0.2.2", "note": "work in progress"}'
+        (self.root / "wb/package.json").write_text(edited)
+        with self.assertRaisesRegex(ValueError, "uncommitted"):
+            release.update_version_pr(self.root, "wb", self.packages["wb"])
+        self.assertEqual((self.root / "wb/package.json").read_text(), edited)
+        self.assertTrue((self.root / "wb/intent.json").exists())
+        self.assertIsNone(release.remote_head(self.root, "plugin-release/wb"))
+
+    def detect(self, base, *extra):
+        output = Path(self.root.parent) / "detect-output.txt"
+        output.unlink(missing_ok=True)
+        argv = ["package_release.py", "detect", "--root", str(self.root), "--base", base]
+        argv += ["--github-output", str(output), *extra]
+        with (
+            mock.patch.object(release, "load_packages", return_value=self.packages),
+            mock.patch.object(sys, "argv", argv),
+            mock.patch("sys.stdout", new_callable=io.StringIO),
+        ):
+            self.assertEqual(release.main(), 0)
+        return dict(line.split("=") for line in output.read_text(encoding="utf-8").split())
+
+    def test_push_scope_also_selects_a_package_whose_version_has_no_tag(self):
+        self.git("tag", "wb@0.2.2")  # wb is published; doc 0.3.1 was merged but never published
+        before = self.git("rev-parse", "HEAD")
+        self.merge("merge a spec", {"specs/SPEC-9999-note.md": "only a specification changed"})
+        self.assertEqual(self.detect(before), {"wb": "false", "doc": "false"})
+        self.assertEqual(
+            self.detect(before, "--include-unreleased"), {"wb": "false", "doc": "true"}
+        )
+
+    def test_workflows_include_unreleased_packages_only_on_push(self):
+        flag = "${{ github.event_name == 'push' && '--include-unreleased' || '' }}"
+        for workflow in ["release.yml", "doc-coauthoring.yml", "working-backwards.yml"]:
+            with self.subTest(workflow=workflow):
+                text = (ROOT / ".github/workflows" / workflow).read_text(encoding="utf-8")
+                step = text[text.index("package_release.py detect") :]
+                step = step[: step.index("\n\n")]
+                self.assertIn(flag, step)
+
+    def test_rebuild_keeps_an_uncommitted_local_changeset(self):
+        feature = self.merge("merge wb feature", {"wb/intent.json": '{"next": "0.3.0"}'})
+        self.merge("merge doc feature", {"doc/intent.json": '{"next": "0.4.0"}'})
+        self.git("checkout", "--quiet", "--detach", feature)
+        # A changeset written locally and not committed yet: the trial apply consumes it.
+        (self.root / "wb/intent-local.json").write_text('{"next": "0.2.3"}')
+        self.assertIs(release.update_version_pr(self.root, "wb", self.packages["wb"]), True)
+        self.git("fetch", "--quiet", "origin", "plugin-release/wb")
+        head = release.remote_head(self.root, "plugin-release/wb")
+        self.assertEqual(
+            self.git("show", head + ":wb/CHANGELOG.md"), "0.3.0 intent-local.json intent.json"
+        )
+
+    def test_staged_package_changes_also_stop_the_version_step(self):
+        latest = self.merge("merge wb feature", {"wb/intent.json": '{"next": "0.3.0"}'})
+        self.git("checkout", "--quiet", "--detach", latest)
+        (self.root / "wb/extra.txt").write_text("staged, not committed")
+        self.git("add", "wb/extra.txt")
+        with self.assertRaisesRegex(ValueError, "uncommitted"):
+            release.update_version_pr(self.root, "wb", self.packages["wb"])
+        self.assertEqual(self.git("diff", "--cached", "--name-only"), "wb/extra.txt")
+        self.assertIsNone(release.remote_head(self.root, "plugin-release/wb"))
