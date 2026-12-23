@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "current_version": "0.3.0",
-  "previous_version": "0.2.3",
+  "current_version": "0.3.1",
+  "previous_version": "0.3.0",
   "production_fingerprint": "sha256:23efbfad6b7296f8efd6d60791b5c1f67d2bc7c70c08c7cec8880593973b18a0",
   "applied_changesets": [
-    "python-3-11-minimum"
+    "release-rename-retry"
   ]
 }
