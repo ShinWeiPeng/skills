@@ -300,6 +300,6 @@ try {
     if ($failures.Count -gt 0) { throw ($failures -join [Environment]::NewLine) }
     exit 0
 } catch {
-    Write-Error $_.Exception.Message
+    [Console]::Error.WriteLine($_.Exception.Message)
     exit 1
 }
