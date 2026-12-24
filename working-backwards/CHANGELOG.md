@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.2
+
+### Breaking Changes
+
+
+### Added
+
+
+### Changed
+
+- No script changes since 0.3.1; every pull request now checks the package's Python scripts with ruff and mypy.
+
+### Fixed
+
+
 ## 0.3.1
 
 ### Breaking Changes
