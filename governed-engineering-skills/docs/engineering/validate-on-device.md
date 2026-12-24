@@ -10,7 +10,7 @@ The agent reaches for it automatically for every SPEC acceptance row marked `實
 
 ## Prerequisites
 
-A small profile in `validation/on-device.yaml`: the serial or TCP connection and one scenario per check, with the events to expect in order, the patterns to forbid and the metric thresholds. The firmware prints `VAL_EVENT`, `VAL_SAMPLE`, `VAL_STAT` and `VAL_DROP` lines.
+A small profile in `validation/on-device.yaml`: the serial or TCP connection and one scenario per check, with the lines to expect in order and the lines to forbid (both regular expressions, so escape characters such as `(` and `.`) and the metric thresholds. The evidence is the project's own events or log. The firmware prints `VAL_SAMPLE`, `VAL_STAT` and `VAL_DROP` lines only for statistics and high-rate measurements.
 
 ## Common questions
 

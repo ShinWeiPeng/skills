@@ -6,9 +6,7 @@ import json
 import unittest
 from pathlib import Path
 
-REPOSITORY_ROOT = next(
-    p for p in Path(__file__).resolve().parents if (p / "CLAUDE.md").is_file()
-)
+REPOSITORY_ROOT = next(p for p in Path(__file__).resolve().parents if (p / "CLAUDE.md").is_file())
 ENGINEERING = REPOSITORY_ROOT / "skills" / "engineering"
 SKILL_ROOT = ENGINEERING / "delivery-quality-gate"
 
@@ -36,9 +34,7 @@ class DeliveryQualityGateContractTests(unittest.TestCase):
         self.assertIn("delivery-quality-gate", json.dumps(compatibility))
         link = "(./skills/engineering/delivery-quality-gate/SKILL.md)"
         self.assertIn(link, read(REPOSITORY_ROOT / "README.md"))
-        self.assertIn(
-            "(./delivery-quality-gate/SKILL.md)", read(ENGINEERING / "README.md")
-        )
+        self.assertIn("(./delivery-quality-gate/SKILL.md)", read(ENGINEERING / "README.md"))
         self.assertTrue(
             (REPOSITORY_ROOT / "docs" / "engineering" / "delivery-quality-gate.md").is_file()
         )
@@ -65,11 +61,59 @@ class DeliveryQualityGateContractTests(unittest.TestCase):
     def test_functional_tests_and_hardware_question(self) -> None:
         # AC-004
         self.assertIn("at least one automated test", self.skill)
-        self.assertIn("whole test suite passes", self.skill)
         self.assertIn("reproduces the bug", self.skill)
         self.assertIn("**Hardware.**", self.skill)
         self.assertIn("`validate-on-device`", self.skill)
         self.assertIn("neither talks to nor", self.skill)
+
+    def test_delivery_runs_the_scope_chosen_in_the_spec(self) -> None:
+        # SPEC-0083 AC-003, AC-008
+        self.assertNotIn("whole test suite passes", self.skill)
+        self.assertIn("test scope the user chose in the change's SPEC", self.skill)
+        self.assertIn("every test in that scope passes", self.skill)
+        self.assertRegex(self.skill, r"with every\s+expected value unchanged")
+
+    def test_report_shows_test_scope_and_what_did_not_run(self) -> None:
+        # SPEC-0083 AC-006, AC-009, AC-014, AC-017, AC-031
+        row = next(
+            line for line in self.report.splitlines() if line.startswith("| Functional tests |")
+        )
+        self.assertIn("scope: <all / key features / by dependency>", row)
+        for phrase in (
+            "the tests that actually ran",
+            "Tests not run: N",
+            "Features not checked: N",
+            "existing tests whose expected values changed",
+            "could not be tested, and why",
+            "not tested on real hardware",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.report)
+
+    def test_html_report_is_made_by_the_shared_program(self) -> None:
+        # SPEC-0083 AC-019, AC-020, AC-021, AC-022
+        skill = " ".join(self.skill.split())
+        for phrase in (
+            "scripts/make_test_report.py",
+            "references/test-record.md",
+            "`.gitignore`",
+            "link it in the reply",
+            "Do not ask the user anything to fill it in",
+            "Never write a report by hand",
+            "never write a report program inside the project",
+            "An item without evidence never counts as passed",
+            "Python 3.11",
+            "detail page",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, skill)
+        self.assertTrue((SKILL_ROOT / "references" / "test-report-template.html").is_file())
+
+    def test_open_device_rows_keep_the_delivery_incomplete(self) -> None:
+        # SPEC-0083 AC-031
+        skill = " ".join(self.skill.split())
+        self.assertIn("acceptance row marked `實機` has not run", skill)
+        self.assertIn("is not complete yet", skill)
 
     def test_report_lists_four_checks_and_blocks_incomplete_work(self) -> None:
         # AC-005

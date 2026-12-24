@@ -88,6 +88,18 @@ class EvaluateTests(unittest.TestCase):
     def test_empty_log_is_blocked(self) -> None:
         self.assertEqual(verdict("")["verdict"], "BLOCKED")
 
+    def test_plain_log_and_event_lines_can_be_judged(self) -> None:
+        # SPEC-0083 AC-029
+        log = "12 Info: Boot OK\n40 Warning: Save rejected, needs MANUAL mode\nEVT 0003 reason=1\nEND\n"
+        scenario = {
+            "id": "save",
+            "end_pattern": "END",
+            "expect": ["Warning: Save rejected, needs MANUAL mode", "EVT 0003 reason=1"],
+        }
+        self.assertEqual(verdict(log, scenario)["verdict"], "PASS")
+        wrong = log.replace("Save rejected", "Save accepted")
+        self.assertEqual(verdict(wrong, scenario)["verdict"], "FAIL")
+
     def test_every_criterion_is_reported(self) -> None:
         names = [item["criterion"] for item in verdict(GOOD_LOG)["criteria"]]
         for expected in ("capture complete", "forbid", "expect", "metric latency_us max", "dropped"):

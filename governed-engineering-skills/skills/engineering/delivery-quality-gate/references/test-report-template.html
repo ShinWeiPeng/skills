@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="make_test_report">
+<title>{{title}}</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--slate:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#2a3138);--soft:light-dark(#f4f6f8,#171d23);--y:#ffd84a;--ok:light-dark(#1f7a4d,#5fd39a);--bad:light-dark(#c0261c,#ff7b70);--mid:light-dark(#8a6d00,#e6c34a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.dark{background:var(--soft)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.1;margin:0 0 12px;font-weight:800;overflow-wrap:anywhere}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:0 0 14px;font-weight:800}
+h3{font-size:18px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:inherit}
+.meta{color:var(--slate);font-size:15px;max-width:none}
+.nav{display:flex;gap:18px;flex-wrap:wrap;border-top:3px solid var(--ink);padding-top:12px;font-size:15px}
+.nav a{font-weight:700;text-decoration:none}
+.nav a:hover,.nav a:focus-visible{text-decoration:underline}
+.verdict{border-left:6px solid var(--y);padding:4px 0 4px 18px;margin:0 0 18px}
+.verdict b{display:block;font-size:clamp(20px,2.2vw,26px);line-height:1.35}
+.verdict span{display:block;max-width:72ch;margin-top:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}
+th{font-weight:700;color:var(--slate);white-space:nowrap}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}.na{color:var(--mid);font-weight:700}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item h4{margin:0 0 4px;font-size:17px}
+.about{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:8px 0 16px;max-width:1150px}
+.about dt{font-weight:700}
+.about dd{margin:0}
+.data{margin:16px 0}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.msg td:first-child{width:7em;font-variant-numeric:tabular-nums}
+.lines{display:block;font-family:Consolas,"Noto Sans Mono","Noto Sans TC",monospace;font-size:13px}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:600px){.about{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--slate)}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p class="meta">{{meta}}</p>
+<h1>{{title}}</h1>
+{{nav}}
+</div></section>
+{{sections}}
+</body>
+</html>

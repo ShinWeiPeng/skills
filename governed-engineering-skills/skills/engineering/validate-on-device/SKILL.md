@@ -35,7 +35,9 @@ scenarios:
     max_dropped: 0
 ```
 
-The firmware prints evidence as lines starting with `VAL_`: `VAL_EVENT name=...`, `VAL_SAMPLE metric=... value=...` for raw samples, `VAL_STAT metric=... n=... max=... p99=... mean=...` for statistics aggregated on the device (use this on high-frequency paths so logging does not change the timing), and `VAL_DROP count=...` when records were lost. Supported statistics are `count`, `min`, `max`, `mean` and percentiles such as `p50` or `p99`.
+`expect` and `forbid` are regular expressions that match any text, so the product's normal output is evidence. Escape characters such as `(`, `.` and `+` in a plain line: `"Warning: 0003\\(reason=2\\)"`. Without that, a `forbid` pattern can miss the line it should catch. Use the project's own events when it has them, and also expect the new and edited log lines. When it has no events, use its log. Expect the level and the text, in order. A device also prints background lines, so extra lines are not a failure; list Warning and Error lines you did not expect in the report.
+
+Keep `VAL_` lines for statistics and high-rate measurements. The firmware prints them as lines starting with `VAL_`: `VAL_EVENT name=...` for a moment that has no event or log line, `VAL_SAMPLE metric=... value=...` for raw samples, `VAL_STAT metric=... n=... max=... p99=... mean=...` for statistics aggregated on the device (use this on high-frequency paths so logging does not change the timing), and `VAL_DROP count=...` when records were lost. Supported statistics are `count`, `min`, `max`, `mean` and percentiles such as `p50` or `p99`.
 
 Test output goes in its own folder that Git ignores, for example `artifacts/validation/<scenario>-<date>/`.
 

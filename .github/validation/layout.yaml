@@ -143,6 +143,7 @@ entries:
   - governed-engineering-skills/skills/engineering/spec-governance/references/spec-template.md
   - governed-engineering-skills/skills/engineering/tdd/SKILL.md
   - governed-engineering-skills/skills/engineering/tdd/mocking.md
+  - governed-engineering-skills/skills/engineering/tdd/references/log-and-event.md
   - governed-engineering-skills/skills/engineering/tdd/tests.md
   - governed-engineering-skills/skills/engineering/validate-on-device/SKILL.md
   - governed-engineering-skills/skills/engineering/validate-on-device/references/providers.md
@@ -284,6 +285,7 @@ entries:
   - governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/validation_layout.py
   - governed-engineering-skills/skills/engineering/validate-on-device/scripts/validate_on_device.py
   - governed-engineering-skills/skills/engineering/spec-governance/scripts/check_spec.py
+  - governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py
   - governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/run_storage.py
   role: production
 - include:
@@ -353,6 +355,9 @@ entries:
   - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_delivery_quality_gate.py
   - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_ask_matt_routing.py
   - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_optimizing_performance.py
+  - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_tdd_test_scope.py
+  - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_log_event_rules.py
+  - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_make_test_report.py
   - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_spec_check.py
   - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_skill_usage_report.py
   - governed-engineering-skills/tests/flows/plugin-integration/plugin/test_install_local.ps1
@@ -396,6 +401,10 @@ entries:
   - governed-engineering-skills/plugins/governed-engineering-skills/.changeset/*.md
   - governed-engineering-skills/plugins/governed-engineering-skills/.changeset/release-intent.json
   role: metadata
+- include:
+  - governed-engineering-skills/skills/engineering/delivery-quality-gate/references/test-report-template.html
+  role: template
+  provenance: HTML test report page that make_test_report.py fills in
 - include:
   - governed-engineering-skills/skills/engineering/govern-modular-event-architecture/references/validation-layout.example.yaml
   role: template
@@ -658,6 +667,10 @@ entries:
   role: specification
   provenance: Canonical specification for retrying the generated release folder rename that another program briefly locks on Windows.
 - include:
+  - specs/SPEC-0083-ask-user-test-scope.md
+  role: specification
+  provenance: Canonical specification for choosing the test scope before coding and reporting every delivery with events or logs as evidence.
+- include:
   - discussion-picker-hook/README.md
   role: documentation
 - include:
@@ -693,6 +706,12 @@ dynamic_dependencies:
     - governed-engineering-skills/scripts/skill_usage_report.py
     rationale: Contract test loads the public skill usage report from its explicit
       script path.
+  governed-engineering-skills/tests/flows/plugin-integration/plugin/test_make_test_report.py:
+    sha256: ff5c261e15e90c34f3d99e18e3dde0c9b07bf904ce3ea630c752a7b6ed27952f
+    targets:
+    - governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py
+    rationale: Behaviour test loads the public test report program from its explicit
+      skill path.
   governed-engineering-skills/tests/flows/plugin-integration/plugin/test_spec_check.py:
     sha256: 4e5cd8f4172b57167d2a7a5c48ce5e0f273ef181512da0f0ee1a7b8b630c2cfa
     targets:

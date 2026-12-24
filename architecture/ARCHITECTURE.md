@@ -45,7 +45,7 @@ flowchart TD
 - **Purpose:** Move an engineering idea or defect through discussion, test-first implementation, quality checks, device validation and review.
 - **Children:** `spec_governance_domain`
 - **Related Flows:** None
-- **Protection Rationale:** Every code change is written test-first; hardware-bound code is tested against a fake hardware abstraction.; No code change is reported complete before functional tests, Lint, Typecheck and format pass.; Temporary diagnosis instrumentation is listed, never committed, and removed before diagnosis ends.; A dedicated optimization of a module with a performance goal reports before and after numbers, and a regression over the module's threshold blocks delivery.
+- **Protection Rationale:** Every code change is written test-first; hardware-bound code is tested against a fake hardware abstraction.; No code change is reported complete before functional tests, Lint, Typecheck and format pass.; The HTML test report is made from the record the tests wrote; an item without evidence never counts as passed.; Temporary diagnosis instrumentation is listed, never committed, and removed before diagnosis ends.; A dedicated optimization of a module with a performance goal reports before and after numbers, and a regression over the module's threshold blocks delivery.
 
 ### `spec_governance_domain`
 
@@ -141,6 +141,14 @@ flowchart TD
 
 - `plugin-distribution-error` — `plugin_assembly_composition` / `domain-value` / `cross-module`
 - `personal-marketplace-publication-record` — `plugin_assembly_composition` / `domain-value` / `cross-module`
+- `test-report-input-error` — `delivery_workflow_domain` / `private-helper` / `private`
+- `test-report-step` — `delivery_workflow_domain` / `private-helper` / `private`
+- `test-report-check` — `delivery_workflow_domain` / `private-helper` / `private`
+- `test-report-case` — `delivery_workflow_domain` / `private-helper` / `private`
+- `test-report-feature` — `delivery_workflow_domain` / `private-helper` / `private`
+- `test-report-outcome` — `delivery_workflow_domain` / `private-helper` / `private`
+- `test-report-delivery` — `delivery_workflow_domain` / `private-helper` / `private`
+- `test-report-page` — `delivery_workflow_domain` / `private-helper` / `private`
 - `governance-diagnostic` — `governance_workflow_domain` / `private-helper` / `private`
 - `governance-manifest-error` — `governance_workflow_domain` / `private-helper` / `private`
 - `governance-ast-evidence` — `governance_workflow_domain` / `private-helper` / `private`
