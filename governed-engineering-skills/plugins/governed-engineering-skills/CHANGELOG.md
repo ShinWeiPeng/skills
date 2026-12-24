@@ -1,5 +1,11 @@
 # Governed Engineering Skills
 
+## 0.29.1
+
+### Changed
+
+- Every Python script, tool and test passes the repository's ruff and mypy checks; behaviour is unchanged.
+
 ## 0.29.0
 
 ### Added
