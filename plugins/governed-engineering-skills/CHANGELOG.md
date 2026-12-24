@@ -1,5 +1,11 @@
 # Governed Engineering Skills
 
+## 0.29.2
+
+### Fixed
+
+- The Windows Marketplace installer no longer wraps its error message, so PowerShell's error formatting cannot split the Claude Code setup link.
+
 ## 0.29.1
 
 ### Changed

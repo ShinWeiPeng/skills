@@ -1,5 +1,5 @@
 {
-  "content_fingerprint": "sha256:19f7e2c8f0c519e4c8a7fbae0afcde4a4bd229865850ab58ae2c2f0ac480a4a9",
+  "content_fingerprint": "sha256:484e431876657ab425661a36ba8a408195ebd9a0192f3124e2dfc6d0ceaa083c",
   "files": [
     {
       "path": ".changeset/applied/0.10.0/formatter-governance.md",
@@ -157,6 +157,11 @@
       "size": 897
     },
     {
+      "path": ".changeset/applied/0.29.1/python-lint-cleanup.md",
+      "sha256": "cd80f56052eb4e6a4c90e3c527fc0ee7f10d48f399590b7c0df5aa19e2b1beba",
+      "size": 642
+    },
+    {
       "path": ".changeset/applied/0.3.0/explicit-prerelease-group.md",
       "sha256": "eb45c1bb276d6e6dcdaace79742e3ced496226b3ad4c3e0734663ebd862cc316",
       "size": 180
@@ -292,18 +297,18 @@
       "size": 343
     },
     {
-      "path": ".changeset/python-lint-cleanup.md",
-      "sha256": "cd80f56052eb4e6a4c90e3c527fc0ee7f10d48f399590b7c0df5aa19e2b1beba",
-      "size": 642
+      "path": ".changeset/installer-error-line-wrap.md",
+      "sha256": "ba2f7d3d3a7ff7f76222d7638aab549e22359fe0a16d9a5bbf40b37eaa8feee5",
+      "size": 454
     },
     {
       "path": ".changeset/release-state.json",
-      "sha256": "0c37233c76948aa7adb6110ce2c298c5ceb5bf55c1d8452f23af340bf430e615",
-      "size": 272
+      "sha256": "b2177dc0b25643ebb89ad502ade6f091e21eeffe96d8b5508c9b8dfc558459c0",
+      "size": 278
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "0b24b3d94acbcfa78872a923d14a6606a56ce86e48da41ef2fdf69bab3f191ce",
+      "sha256": "deed3c3c520cf28b85c9cefad0d889b332442c8283cac9f93d83fa0149d2e44a",
       "size": 1792
     },
     {
@@ -313,8 +318,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "19751ee72a1f2c807d879fb0d6738f567f0a795406e3b3c1b0c002bec02f65cc",
-      "size": 19233
+      "sha256": "58eef4d8ebd24377383821c6def0a4111dbfa6a4cb11c07aa28260516a362052",
+      "size": 19401
     },
     {
       "path": "docs/versioning.md",
@@ -323,7 +328,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "78b7d16766e176c5483b6d647cdc93b0d6df2a7bb0ecf6aadc8205a2813303fa",
+      "sha256": "83931066c256653db0755caa1841b80021bc1c5a91a3fb70ddfc4c698ec5ef06",
       "size": 402
     },
     {
@@ -1039,5 +1044,5 @@
   ],
   "plugin_name": "governed-engineering-skills",
   "schema_version": "1.0.0",
-  "version": "0.29.1"
+  "version": "0.29.2"
 }
