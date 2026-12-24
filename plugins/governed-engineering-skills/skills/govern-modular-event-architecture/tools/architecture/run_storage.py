@@ -1,16 +1,15 @@
 """Versioned run storage adapter. Hashes prove integrity, not observations."""
 
-from datetime import datetime, timezone
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import stat
 import uuid
 from contextlib import contextmanager
 from contextvars import ContextVar
-
+from datetime import UTC, datetime
+from pathlib import Path
 
 MAX_BYTES = 5_000_000
 
@@ -95,7 +94,7 @@ def read_json(path, *, root=None):
 
 
 def _now():
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _metadata(metadata):
@@ -200,9 +199,13 @@ def allocate_run(root, kind, run_id=None, metadata=None):
     path = safe_path(root, Path("artifacts") / kind / run_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.mkdir()  # exclusive across processes
-    record = dict(
-        schema_version=1, run_id=run_id, kind=kind, started_at=_now(), metadata=metadata
-    )
+    record = {
+        "schema_version": 1,
+        "run_id": run_id,
+        "kind": kind,
+        "started_at": _now(),
+        "metadata": metadata,
+    }
     with (path / ".run.json").open("x", encoding="utf-8") as stream:
         json.dump(record, stream, ensure_ascii=False, indent=2)
     return path
@@ -255,9 +258,6 @@ def operation(root, path):
     token = _active_operation.set(path)
     try:
         yield identity
-    except BaseException:
-        raise
-    else:
         lock.unlink()
     finally:
         _active_operation.reset(token)
@@ -370,7 +370,7 @@ def source_snapshot(root):
 
     def git(*args):
         result = subprocess.run(
-            ["git", "-C", str(root), *args], capture_output=True, timeout=30
+            ["git", "-C", str(root), *args], check=False, capture_output=True, timeout=30
         )
         if result.returncode:
             raise ValueError("source provenance unavailable: Git command failed")
@@ -382,6 +382,7 @@ def source_snapshot(root):
         revision = "unversioned"
     # Include ignored governed source: Git identifies revision, never scan scope.
     import fnmatch
+
     import yaml
 
     policy_path = safe_path(root, "validation/layout.yaml")

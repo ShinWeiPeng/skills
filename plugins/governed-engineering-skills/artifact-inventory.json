@@ -1,5 +1,5 @@
 {
-  "content_fingerprint": "sha256:2ff5c91ac856dc4825521210e0441739c862ea3b1d9338f03f14e09e3aa55f65",
+  "content_fingerprint": "sha256:19f7e2c8f0c519e4c8a7fbae0afcde4a4bd229865850ab58ae2c2f0ac480a4a9",
   "files": [
     {
       "path": ".changeset/applied/0.10.0/formatter-governance.md",
@@ -152,6 +152,11 @@
       "size": 1265
     },
     {
+      "path": ".changeset/applied/0.29.0/optimizing-performance.md",
+      "sha256": "55ff51298f7ba639286ec05423b89e3f4b3ba7fb725a24292c2fdb6fbbe4435c",
+      "size": 897
+    },
+    {
       "path": ".changeset/applied/0.3.0/explicit-prerelease-group.md",
       "sha256": "eb45c1bb276d6e6dcdaace79742e3ced496226b3ad4c3e0734663ebd862cc316",
       "size": 180
@@ -287,18 +292,18 @@
       "size": 343
     },
     {
-      "path": ".changeset/optimizing-performance.md",
-      "sha256": "55ff51298f7ba639286ec05423b89e3f4b3ba7fb725a24292c2fdb6fbbe4435c",
-      "size": 897
+      "path": ".changeset/python-lint-cleanup.md",
+      "sha256": "cd80f56052eb4e6a4c90e3c527fc0ee7f10d48f399590b7c0df5aa19e2b1beba",
+      "size": 642
     },
     {
       "path": ".changeset/release-state.json",
-      "sha256": "3493dc11b836dd7ae3915df2bec4fa3948ad2b6c8f9c28056bdd141d8dff9210",
-      "size": 275
+      "sha256": "0c37233c76948aa7adb6110ce2c298c5ceb5bf55c1d8452f23af340bf430e615",
+      "size": 272
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "7ef21326d94c9e11aef41e31ba71dc8a87127751fd0f414ca38945192bcd3890",
+      "sha256": "0b24b3d94acbcfa78872a923d14a6606a56ce86e48da41ef2fdf69bab3f191ce",
       "size": 1792
     },
     {
@@ -308,8 +313,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "980bffdb403f05b6da887f7029d776b75d33028c84d98a1716c967e3b8aec794",
-      "size": 19101
+      "sha256": "19751ee72a1f2c807d879fb0d6738f567f0a795406e3b3c1b0c002bec02f65cc",
+      "size": 19233
     },
     {
       "path": "docs/versioning.md",
@@ -318,7 +323,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "db2a293a9e93145a8c26025da003c7db38f29f9de89f2375a6e8be38cb08729c",
+      "sha256": "78b7d16766e176c5483b6d647cdc93b0d6df2a7bb0ecf6aadc8205a2813303fa",
       "size": 402
     },
     {
@@ -328,13 +333,13 @@
     },
     {
       "path": "scripts/validate_integration.py",
-      "sha256": "ef98f2a91a24874a764accee21f3a8ec3fc1c44e50b8f2e4c97424ec35f2084f",
-      "size": 4336
+      "sha256": "43dde530daeeb3ea0c1f92fc2620b86fc66372c053fa740c8982994f28058e29",
+      "size": 4335
     },
     {
       "path": "scripts/version_governance.py",
-      "sha256": "8edfe65be81d3f0369e4de7df2a1cfc4ca582fad82ac91e410caf43a3fc09b01",
-      "size": 32434
+      "sha256": "faece9706fa2f4811d540a827524ea18addf1f7597d0f90e250b8b36ffeba2b2",
+      "size": 32598
     },
     {
       "path": "skills/ask-matt/SKILL.md",
@@ -658,43 +663,43 @@
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/architecture_cli.py",
-      "sha256": "d457093078b68e665ccedd670fee85d43b8bb8962e7bef88490bf971746d80f7",
-      "size": 13605
+      "sha256": "b076d83b120c0a7ca320245f6c2ed9a2c13293a84b78aa6e7b46f969f30cd48e",
+      "size": 13618
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/ast_analyzer.py",
-      "sha256": "560d9544fc047d7ed76c0e312e12d76e9c07b72ef7bf2a2fb12b72f98aab4345",
-      "size": 49309
+      "sha256": "8b9116d036e81d8961f2d10c2db3aa5e768b216c8c3a07bf7cf81af1efa1aa21",
+      "size": 49489
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/bootstrap_project.py",
-      "sha256": "8a60cef4a3bcc106a533ac1670f56ea892370a3809a2c57ae1fe265add8e81a6",
-      "size": 11216
+      "sha256": "1c3883ecd39b10520494b921e8699b71343dd7577bce43f0b7767cceec00dba2",
+      "size": 11191
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/boundary_catalog.py",
-      "sha256": "52bdf699cfb594f5f9c87f23e829c5180712febaa6f55465969ad9878c648aa0",
-      "size": 11043
+      "sha256": "1db58b4ac19e3a0b0ff540145eddfd95a37ba4c39b245be47e4f59ea1afeb32e",
+      "size": 11078
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/c_analyzer.py",
-      "sha256": "eb28d15890961fef33dd429a10b9c7fe660acadf1f1ec30e8e36fd73dd7bbdff",
-      "size": 37386
+      "sha256": "542d8d43ba31e998050ccba0ce0924a8b772706f9c2aa46a66bf58d01ac75acb",
+      "size": 37406
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/check_architecture.py",
-      "sha256": "5f0bfc866842aa15da8c347134d8175b4c28a0222bd41fc19b57bbc187750ffe",
-      "size": 28357
+      "sha256": "8ad4cad378494dd262d0fe6416126ba40d9003b984d34b3f8c3fabdf534d38db",
+      "size": 28371
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/governance_adoption.py",
-      "sha256": "f50b72fc889c690d45ec095dce257dd1e15c83846a61c4ba30b88b42892df3b9",
-      "size": 20426
+      "sha256": "c1d3ed022eaeb52839f1b5bacf85de2fad79338bb36e9af8d9042129261e8cdd",
+      "size": 20461
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/libclang_toolchain_adapter.py",
-      "sha256": "e05508a631fce9f8d8e756f4359364ffb2c7d5af9cd4a644413a0da04818430b",
-      "size": 18524
+      "sha256": "ba6cb4b6914b9fa428566158f228a8d5d52a9f08559dc9758d81a6973b793734",
+      "size": 18688
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/libclang_toolchain_contract.py",
@@ -708,93 +713,93 @@
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/realtime_analysis.py",
-      "sha256": "191defef9bc80403ba052b0eef9475a702ff297281888858747cfbb165f4bc51",
-      "size": 30830
+      "sha256": "c66bba3831248ae82c284b2d3eb575849804141da95d3c0ec69dd28b29cf7627",
+      "size": 30893
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/render_architecture.py",
-      "sha256": "c8ad8c74ec1bf7a9045081912e74cf957e61f404311013aab7edff65d3853193",
-      "size": 58568
+      "sha256": "0c90e11fbdd6ff40b3dff708d9d1b354f1efde0aa4e03a4b7acea75101642c93",
+      "size": 59937
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/run_storage.py",
-      "sha256": "25bd50e1ae3eff1af4c077476a0a18b7dff93b9e64f6200b83f8ca2052018ba4",
-      "size": 15781
+      "sha256": "a555f60ed429ff4f16e9e4db01cddf3efcdd21197c92a76d6c62ab85f7c7fdf5",
+      "size": 15774
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/schema_description.py",
-      "sha256": "a2a1137a56a04b21129d28bd519cc16fe6196248996452b034a8c9ef355461f3",
-      "size": 32684
+      "sha256": "1373507ac9d28c790b371ce5d6ea2d0833c07f9981b32489981f84f1504d94ca",
+      "size": 32681
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/schema_v2.py",
-      "sha256": "c608bda1ab14e98a4dfd218fa7ebc450aee2a8dd7e1d4eebcd7f8b2c9ade3f50",
-      "size": 65545
+      "sha256": "ced141226acca1d72be253216d41d2ca4de72fbdaf387adfb0067e9c260164f7",
+      "size": 65473
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/source_sets.py",
-      "sha256": "a1845d5677b89b425032a925f8ecb659b266b29ecb9bf81a34c3367dd59b371e",
-      "size": 7993
+      "sha256": "d8442fd17b04d267b4d85c589f75da2aee25f6a978b3b815b9ed255f1f143c17",
+      "size": 7992
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/state_catalog.py",
-      "sha256": "45a6558575f14b9d2eb053858a7e5c85c7b7f9f6a89b6fbdf3168c224c5efe14",
-      "size": 13409
+      "sha256": "d82aab46d964cb1659007a7775f8174ac7614582d02dca86685630335eb5e498",
+      "size": 13408
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/type_catalog.py",
-      "sha256": "1f54929604d3f98765120ba84d2cae614ade21223e69ff288dd63aa636fb843b",
-      "size": 18881
+      "sha256": "c4aad84be623ebeb5d7227328a5d0fd86257699b25ae992a295aa94b677d2ef5",
+      "size": 18880
     },
     {
       "path": "skills/govern-modular-event-architecture/scripts/validation_layout.py",
-      "sha256": "f7e877f1a4360efb4d336326d3774a30a16335aac1219de29e6754fc77e5d46f",
-      "size": 18230
+      "sha256": "85d701d18646c1682782074dfce8aaf9f006378b95bfd8d1bb6ae15ad013d35a",
+      "size": 18277
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/architecture_cli.py",
-      "sha256": "760497efa7ca82f4cfa08a8a467120176d3d4946383d0501d270e1f1890247d4",
-      "size": 13641
+      "sha256": "de1c160779559e7fa1d365009856eef95d90d84826f95cb61541db7a10b7a2e3",
+      "size": 13884
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/ast_analyzer.py",
-      "sha256": "560d9544fc047d7ed76c0e312e12d76e9c07b72ef7bf2a2fb12b72f98aab4345",
-      "size": 49309
+      "sha256": "8b9116d036e81d8961f2d10c2db3aa5e768b216c8c3a07bf7cf81af1efa1aa21",
+      "size": 49489
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/bootstrap_project.py",
-      "sha256": "a135cd8b7f91c0321a8eae7a3bb7e12f2203f34b430a82ed7ae4d7c24b6a1e24",
-      "size": 9807
+      "sha256": "89fbb6c1c69ae672f92fb40edb89df62ebe08f103b1b8ecea5bf9bc383f640bf",
+      "size": 9782
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/boundary_catalog.py",
-      "sha256": "52bdf699cfb594f5f9c87f23e829c5180712febaa6f55465969ad9878c648aa0",
-      "size": 11043
+      "sha256": "1db58b4ac19e3a0b0ff540145eddfd95a37ba4c39b245be47e4f59ea1afeb32e",
+      "size": 11078
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/c_analyzer.py",
-      "sha256": "eb28d15890961fef33dd429a10b9c7fe660acadf1f1ec30e8e36fd73dd7bbdff",
-      "size": 37386
+      "sha256": "542d8d43ba31e998050ccba0ce0924a8b772706f9c2aa46a66bf58d01ac75acb",
+      "size": 37406
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/check.py",
-      "sha256": "2bee53bbfd486cd863275ac0674deb604788445d793cb0429eb2f335d4d1c9e5",
-      "size": 172
+      "sha256": "b43556bb25bafe270fb00d2771098e55406fd7f00c0cd35776f6c9cd471123c7",
+      "size": 171
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/check_architecture.py",
-      "sha256": "5f0bfc866842aa15da8c347134d8175b4c28a0222bd41fc19b57bbc187750ffe",
-      "size": 28357
+      "sha256": "8ad4cad378494dd262d0fe6416126ba40d9003b984d34b3f8c3fabdf534d38db",
+      "size": 28371
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/governance_adoption.py",
-      "sha256": "f50b72fc889c690d45ec095dce257dd1e15c83846a61c4ba30b88b42892df3b9",
-      "size": 20426
+      "sha256": "c1d3ed022eaeb52839f1b5bacf85de2fad79338bb36e9af8d9042129261e8cdd",
+      "size": 20461
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/libclang_toolchain_adapter.py",
-      "sha256": "e05508a631fce9f8d8e756f4359364ffb2c7d5af9cd4a644413a0da04818430b",
-      "size": 18524
+      "sha256": "ba6cb4b6914b9fa428566158f228a8d5d52a9f08559dc9758d81a6973b793734",
+      "size": 18688
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/libclang_toolchain_contract.py",
@@ -808,13 +813,13 @@
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/realtime_analysis.py",
-      "sha256": "191defef9bc80403ba052b0eef9475a702ff297281888858747cfbb165f4bc51",
-      "size": 30830
+      "sha256": "c66bba3831248ae82c284b2d3eb575849804141da95d3c0ec69dd28b29cf7627",
+      "size": 30893
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/render_architecture.py",
-      "sha256": "c8ad8c74ec1bf7a9045081912e74cf957e61f404311013aab7edff65d3853193",
-      "size": 58568
+      "sha256": "0c90e11fbdd6ff40b3dff708d9d1b354f1efde0aa4e03a4b7acea75101642c93",
+      "size": 59937
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/requirements.txt",
@@ -823,38 +828,38 @@
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/run_storage.py",
-      "sha256": "25bd50e1ae3eff1af4c077476a0a18b7dff93b9e64f6200b83f8ca2052018ba4",
-      "size": 15781
+      "sha256": "a555f60ed429ff4f16e9e4db01cddf3efcdd21197c92a76d6c62ab85f7c7fdf5",
+      "size": 15774
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/schema_description.py",
-      "sha256": "a2a1137a56a04b21129d28bd519cc16fe6196248996452b034a8c9ef355461f3",
-      "size": 32684
+      "sha256": "1373507ac9d28c790b371ce5d6ea2d0833c07f9981b32489981f84f1504d94ca",
+      "size": 32681
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/schema_v2.py",
-      "sha256": "c608bda1ab14e98a4dfd218fa7ebc450aee2a8dd7e1d4eebcd7f8b2c9ade3f50",
-      "size": 65545
+      "sha256": "ced141226acca1d72be253216d41d2ca4de72fbdaf387adfb0067e9c260164f7",
+      "size": 65473
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/source_sets.py",
-      "sha256": "a1845d5677b89b425032a925f8ecb659b266b29ecb9bf81a34c3367dd59b371e",
-      "size": 7993
+      "sha256": "d8442fd17b04d267b4d85c589f75da2aee25f6a978b3b815b9ed255f1f143c17",
+      "size": 7992
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/state_catalog.py",
-      "sha256": "45a6558575f14b9d2eb053858a7e5c85c7b7f9f6a89b6fbdf3168c224c5efe14",
-      "size": 13409
+      "sha256": "d82aab46d964cb1659007a7775f8174ac7614582d02dca86685630335eb5e498",
+      "size": 13408
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/type_catalog.py",
-      "sha256": "1f54929604d3f98765120ba84d2cae614ade21223e69ff288dd63aa636fb843b",
-      "size": 18881
+      "sha256": "c4aad84be623ebeb5d7227328a5d0fd86257699b25ae992a295aa94b677d2ef5",
+      "size": 18880
     },
     {
       "path": "skills/govern-modular-event-architecture/tools/architecture/validation_layout.py",
-      "sha256": "84d660ec8b8c4f80aa21f28268e8c466a98d701f7924c25874e46a87ddc2846f",
-      "size": 29785
+      "sha256": "45d28cb7a05226e25b79d2bde2f441ed8625854b00fd63a0a0eeaf76e75046f7",
+      "size": 29863
     },
     {
       "path": "skills/grill-me/SKILL.md",
@@ -988,8 +993,8 @@
     },
     {
       "path": "skills/spec-governance/scripts/check_spec.py",
-      "sha256": "db97e25d3d68ce9e9100a4d524a0f9ff9164d3fd9d84eafb3ab9ce3c69fdeb7a",
-      "size": 3668
+      "sha256": "24b8028a8cf19adcf1096c5ad21005dc4e73a344979f1431dc6aaf53ee73dc2e",
+      "size": 3681
     },
     {
       "path": "skills/tdd/SKILL.md",
@@ -1028,11 +1033,11 @@
     },
     {
       "path": "skills/validate-on-device/scripts/validate_on_device.py",
-      "sha256": "7172ee66b21744568f1fae3664adef5215d9ac7d9eb5d74aefacb3a34db886c8",
-      "size": 11810
+      "sha256": "313106d337807d54deec94179a657ffc8440e8d28c9dca53a77d622f1bc4a6ad",
+      "size": 11902
     }
   ],
   "plugin_name": "governed-engineering-skills",
   "schema_version": "1.0.0",
-  "version": "0.29.0"
+  "version": "0.29.1"
 }

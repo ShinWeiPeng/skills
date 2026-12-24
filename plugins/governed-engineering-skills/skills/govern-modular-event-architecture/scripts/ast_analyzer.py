@@ -8,16 +8,16 @@ import re
 import shlex
 import sys
 import time
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from check_architecture import Diagnostic, dependency_violation
 from libclang_toolchain_contract import ToolchainProviderError
 from source_sets import classify_path
-
 
 SOURCE_SUFFIXES = {".c", ".cc", ".cpp"}
 HEADER_SUFFIXES = {".h", ".hh", ".hpp"}
@@ -42,7 +42,7 @@ class AstEvidence:
     worker_count: int = 1
 
 
-@lru_cache(maxsize=None)
+@cache
 def _resolved(raw_path: str) -> Path:
     return Path(raw_path).resolve()
 
@@ -55,7 +55,7 @@ def _inside(path: Path, root: Path) -> bool:
         return False
 
 
-@lru_cache(maxsize=None)
+@cache
 def _relative_strings(raw_path: str, raw_root: str) -> str:
     return Path(
         os.path.relpath(
@@ -81,7 +81,7 @@ def _roots(
     }
 
 
-@lru_cache(maxsize=None)
+@cache
 def _owner_from_roots(
     raw_path: str,
     root_items: tuple[tuple[str, tuple[str, ...]], ...],
@@ -727,7 +727,7 @@ def _mutable_global(cursor: Any, cindex: Any) -> bool:
     canonical = cursor.type.get_canonical()
     if canonical.is_const_qualified():
         return False
-    if (
+    return not (
         canonical.kind
         in {
             cindex.TypeKind.CONSTANTARRAY,
@@ -735,9 +735,7 @@ def _mutable_global(cursor: Any, cindex: Any) -> bool:
             cindex.TypeKind.VARIABLEARRAY,
         }
         and canonical.element_type.is_const_qualified()
-    ):
-        return False
-    return True
+    )
 
 
 def _assignment_write(
@@ -823,28 +821,28 @@ def _state_checks(
         if classification not in {"production", "generated-production"}:
             continue
         if _mutable_global(cursor, cindex):
-            key = (_relative(path, project_root), cursor.spelling)
-            discovered[key] = cursor
-            item = catalog.get(key)
+            symbol_key = (_relative(path, project_root), cursor.spelling)
+            discovered[symbol_key] = cursor
+            item = catalog.get(symbol_key)
             if item is None:
-                classification, source_set = classify_path(manifest, key[0])
+                classification, source_set = classify_path(manifest, symbol_key[0])
                 if classification == "generated-production" and source_set is not None:
                     owner = str(source_set.get("owner", ""))
                     item = {
-                        "id": f"catalog-only:{key[0]}:{key[1]}",
+                        "id": f"catalog-only:{symbol_key[0]}:{symbol_key[1]}",
                         "owner": owner,
                         "visibility": "module-public",
                         "read_authority": [owner],
                         "write_authority": [owner],
                     }
                     evidence.catalog_only_generated_state.append(
-                        {"path": key[0], "symbol": key[1], "owner": owner}
+                        {"path": symbol_key[0], "symbol": symbol_key[1], "owner": owner}
                     )
                     diagnostics.append(
                         Diagnostic(
                             "CSTATE007",
                             "INFO",
-                            f"{key[0]}:{key[1]}",
+                            f"{symbol_key[0]}:{symbol_key[1]}",
                             f"catalog-only generated state owned by {owner!r}",
                         )
                     )
@@ -856,7 +854,7 @@ def _state_checks(
                     Diagnostic(
                         "CSTATE001",
                         "MUST",
-                        f"{key[0]}:{key[1]}",
+                        f"{symbol_key[0]}:{symbol_key[1]}",
                         "mutable static-storage object is missing from state_objects",
                     )
                 )
@@ -873,7 +871,7 @@ def _state_checks(
                     Diagnostic(
                         "CSTATE002",
                         "MUST",
-                        f"{key[0]}:{key[1]}",
+                        f"{symbol_key[0]}:{symbol_key[1]}",
                         f"AST owner/storage {actual_owner!r}/{actual_storage!r} does not match catalog {expected_owner!r}/{expected_storage!r}",
                     )
                 )
@@ -884,16 +882,16 @@ def _state_checks(
                     Diagnostic(
                         "CSTATE002",
                         "MUST",
-                        f"{key[0]}:{key[1]}",
+                        f"{symbol_key[0]}:{symbol_key[1]}",
                         f"AST type {cursor.type.spelling!r} does not match catalog {item.get('type')!r}",
                     )
                 )
-    for key in sorted(set(catalog).difference(discovered)):
+    for catalog_key in sorted(set(catalog).difference(discovered)):
         diagnostics.append(
             Diagnostic(
                 "CSTATE001",
                 "MUST",
-                f"{key[0]}:{key[1]}",
+                f"{catalog_key[0]}:{catalog_key[1]}",
                 "cataloged state object is missing from AST definitions",
             )
         )
@@ -920,17 +918,17 @@ def _state_checks(
             "private-helper",
         }:
             continue
-        owner = modules.get(str(item.get("owner")), {})
-        declaration_path = str(item.get("declaration", {}).get("path", ""))
+        type_owner = modules.get(str(item.get("owner")), {})
+        declared_path = str(item.get("declaration", {}).get("path", ""))
         if any(
-            Path(declaration_path).match(str(pattern))
-            for pattern in owner.get("public_headers", [])
+            Path(declared_path).match(str(pattern))
+            for pattern in type_owner.get("public_headers", [])
         ):
             diagnostics.append(
                 Diagnostic(
                     "CSTATE005",
                     "MUST",
-                    f"{declaration_path}:{item.get('declaration', {}).get('symbol', '')}",
+                    f"{declared_path}:{item.get('declaration', {}).get('symbol', '')}",
                     f"private runtime type {type_id!r} is defined in a public contract header",
                 )
             )
@@ -1117,7 +1115,7 @@ def analyze_ast(
         )
         return evidence
     try:
-        from clang import cindex
+        from clang import cindex  # type: ignore[import-not-found, import-untyped]  # libclang bindings ship no type stubs
     except (ImportError, OSError) as exc:
         diagnostics.append(
             Diagnostic(
@@ -1204,7 +1202,7 @@ def analyze_ast(
             translation_unit = cindex.Index.create().parse(
                 str(source), args=arguments, options=options
             )
-        except Exception as exc:  # libclang raises binding-specific exceptions
+        except Exception as exc:  # noqa: BLE001 - libclang raises binding-specific exceptions
             timing["status"] = "parse-failed"
             timing["parse_seconds"] = round(time.perf_counter() - parse_started, 6)
             timing["total_seconds"] = round(time.perf_counter() - started, 6)

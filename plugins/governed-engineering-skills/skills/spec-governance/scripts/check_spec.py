@@ -25,7 +25,7 @@ ID_PATTERN = re.compile(r"^\|\s*((?:DEC|REQ|AC)-\d{3,})\s*\|(.*)$")
 
 
 def _front_matter(text: str) -> dict[str, str]:
-    match = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    match = re.match(r"---\n(.*?)\n---\n", text, re.DOTALL)
     if not match:
         return {}
     values: dict[str, str] = {}
@@ -37,7 +37,7 @@ def _front_matter(text: str) -> dict[str, str]:
 
 
 def _sections(text: str) -> dict[str, str]:
-    parts = re.split(r"^## (.+)$", text, flags=re.M)
+    parts = re.split(r"^## (.+)$", text, flags=re.MULTILINE)
     return {parts[i].strip(): parts[i + 1] for i in range(1, len(parts) - 1, 2)}
 
 

@@ -7,12 +7,11 @@ import re
 from pathlib import Path
 from typing import Any
 
+from boundary_catalog import validate_boundary_catalog
 from check_architecture import (
     BANNED_AI_APPROVERS,
     DESCRIPTION_SCHEMA_VERSION,
     DESCRIPTION_STANDARD_VERSION,
-    SCHEMA_VERSION,
-    STANDARD_VERSION,
     SUPPORTED_SCHEMA_VERSIONS,
     Diagnostic,
     ManifestError,
@@ -20,17 +19,15 @@ from check_architecture import (
     _is_nonempty_string,
     load_yaml,
 )
+from realtime_analysis import analyze_realtime_profile
 from schema_description import (
     ID_PATTERN,
     PROTECTED_RULES,
     validate_description_manifest,
 )
-from type_catalog import validate_type_catalog
-from state_catalog import validate_state_catalog
-from boundary_catalog import validate_boundary_catalog
 from source_sets import validate_manifest_source_paths, validate_source_sets
-from realtime_analysis import analyze_realtime_profile
-
+from state_catalog import validate_state_catalog
+from type_catalog import validate_type_catalog
 
 TIMING_CLASSES = {"hard-real-time", "soft-real-time", "best-effort"}
 PROFILE_STATUSES = {"legacy-review", "proposed", "accepted", "superseded"}
@@ -354,7 +351,9 @@ def validate_manifest_v2(
         for item in data.get("modules", [])
         if isinstance(item, dict) and _is_nonempty_string(item.get("id"))
     }
-    project = data.get("project") if isinstance(data.get("project"), dict) else {}
+    project = data.get("project")
+    if not isinstance(project, dict):
+        project = {}
     diagram_language = project.get("diagram_language")
     if schema_version == "2.2.0":
         if diagram_language is not None and (
@@ -372,11 +371,9 @@ def validate_manifest_v2(
                 configuration=True,
             )
         for module_id, module in modules.items():
-            description = (
-                module.get("description")
-                if isinstance(module.get("description"), dict)
-                else {}
-            )
+            description = module.get("description")
+            if not isinstance(description, dict):
+                description = {}
             summaries = description.get("diagram_summaries")
             location = f"{module_id}.description.diagram_summaries"
             if summaries is not None and not isinstance(summaries, dict):
@@ -462,7 +459,7 @@ def validate_manifest_v2(
         )
     release_roots = 0
     for root_id, root in composition_roots.items():
-        module_id = root.get("module")
+        module_ref = root.get("module")
         source_set_id = root.get("source_set")
         path = str(root.get("path", "")).replace("\\", "/")
         if root.get("kind") not in {"release", "validation", "test"}:
@@ -475,10 +472,7 @@ def validate_manifest_v2(
             )
         if root.get("kind") == "release":
             release_roots += 1
-        if (
-            module_id not in modules
-            or modules.get(module_id, {}).get("role") != "composition"
-        ):
+        if module_ref not in modules or modules.get(module_ref, {}).get("role") != "composition":
             _diag(
                 diagnostics,
                 "CMP003",
@@ -516,7 +510,7 @@ def validate_manifest_v2(
             )
         module_paths = [
             str(item).replace("\\", "/").rstrip("/")
-            for item in modules.get(str(module_id), {}).get("paths", [])
+            for item in modules.get(str(module_ref), {}).get("paths", [])
         ]
         if module_paths and not any(
             path == prefix or path.startswith(prefix + "/") for prefix in module_paths
@@ -697,13 +691,13 @@ def validate_manifest_v2(
     realtime_profiles = {profile_id for _, profile_id in realtime_pairs}
 
     for workload_id, workload in workloads.items():
-        flow_id = workload.get("flow")
-        if flow_id not in flows:
+        flow_ref = workload.get("flow")
+        if flow_ref not in flows:
             _diag(
                 diagnostics,
                 "EXE010",
                 f"{workload_id}.flow",
-                f"unknown Flow {flow_id!r}",
+                f"unknown Flow {flow_ref!r}",
             )
         referenced_steps = _refs(
             workload.get("steps"),
@@ -714,7 +708,7 @@ def validate_manifest_v2(
             required=True,
         )
         for step_id in referenced_steps:
-            if flow_id in flows and step_ids[step_id][0] != flow_id:
+            if flow_ref in flows and step_ids[step_id][0] != flow_ref:
                 _diag(
                     diagnostics,
                     "EXE012",
@@ -935,13 +929,13 @@ def validate_manifest_v2(
             )
 
     for unit_id, unit in units.items():
-        profile_id = unit.get("profile")
-        if profile_id not in profiles:
+        profile_ref = unit.get("profile")
+        if profile_ref not in profiles:
             _diag(
                 diagnostics,
                 "EXE030",
                 f"{unit_id}.profile",
-                f"unknown execution profile {profile_id!r}",
+                f"unknown execution profile {profile_ref!r}",
             )
         if unit.get("kind") not in UNIT_KINDS:
             _diag(
@@ -980,7 +974,7 @@ def validate_manifest_v2(
                     "obsolete pre-release field; use realtime_task or interrupt_interference",
                     configuration=True,
                 )
-        if profile_id in realtime_profiles:
+        if profile_ref in realtime_profiles:
             if unit.get("kind") not in {"dedicated-task", "interrupt"}:
                 _diag(
                     diagnostics,
@@ -1010,21 +1004,21 @@ def validate_manifest_v2(
                 )
 
     for mapping_id, mapping in mappings.items():
-        profile_id = mapping.get("profile")
-        workload_id = mapping.get("workload")
-        if profile_id not in profiles:
+        profile_ref = mapping.get("profile")
+        workload_ref = mapping.get("workload")
+        if profile_ref not in profiles:
             _diag(
                 diagnostics,
                 "EXE040",
                 f"{mapping_id}.profile",
-                f"unknown execution profile {profile_id!r}",
+                f"unknown execution profile {profile_ref!r}",
             )
-        if workload_id not in workloads:
+        if workload_ref not in workloads:
             _diag(
                 diagnostics,
                 "EXE041",
                 f"{mapping_id}.workload",
-                f"unknown workload {workload_id!r}",
+                f"unknown workload {workload_ref!r}",
             )
         mapped_units = _refs(
             mapping.get("units"),
@@ -1042,18 +1036,18 @@ def validate_manifest_v2(
             f"{mapping_id}.steps",
             required=True,
         )
-        if workload_id in workloads:
-            allowed_steps = set(workloads[workload_id].get("steps", []))
+        if workload_ref in workloads:
+            allowed_steps = set(workloads[workload_ref].get("steps", []))
             for step_id in mapped_steps:
                 if step_id not in allowed_steps:
                     _diag(
                         diagnostics,
                         "EXE044",
                         f"{mapping_id}.steps",
-                        f"step {step_id!r} is outside workload {workload_id!r}",
+                        f"step {step_id!r} is outside workload {workload_ref!r}",
                     )
         for unit_id in mapped_units:
-            if profile_id in profiles and units[unit_id].get("profile") != profile_id:
+            if profile_ref in profiles and units[unit_id].get("profile") != profile_ref:
                 _diag(
                     diagnostics,
                     "EXE045",
@@ -1082,24 +1076,24 @@ def validate_manifest_v2(
     }
     contract_refs = {**ports, **events}
     for channel_id, channel in channels.items():
-        profile_id = channel.get("profile")
-        if profile_id not in profiles:
+        profile_ref = channel.get("profile")
+        if profile_ref not in profiles:
             _diag(
                 diagnostics,
                 "EXE050",
                 f"{channel_id}.profile",
-                f"unknown execution profile {profile_id!r}",
+                f"unknown execution profile {profile_ref!r}",
             )
         for field in ("from_unit", "to_unit"):
-            unit_id = channel.get(field)
-            if unit_id not in units:
+            unit_ref = channel.get(field)
+            if unit_ref not in units:
                 _diag(
                     diagnostics,
                     "EXE051",
                     f"{channel_id}.{field}",
-                    f"unknown unit {unit_id!r}",
+                    f"unknown unit {unit_ref!r}",
                 )
-            elif profile_id in profiles and units[unit_id].get("profile") != profile_id:
+            elif profile_ref in profiles and units[unit_ref].get("profile") != profile_ref:
                 _diag(
                     diagnostics,
                     "EXE052",
@@ -1161,7 +1155,7 @@ def validate_manifest_v2(
                 "obsolete pre-release field; use realtime_timing",
                 configuration=True,
             )
-        if profile_id in realtime_profiles and not isinstance(
+        if profile_ref in realtime_profiles and not isinstance(
             channel.get("realtime_timing"), dict
         ):
             _diag(
@@ -1439,8 +1433,8 @@ def validate_manifest_v2(
                 "SCHED063",
                 f"{study_id}.soft_acceptance_plans[{index}]",
             )
-            workload_id = plan.get("workload")
-            if workload_id not in soft_workload_refs:
+            workload_ref = plan.get("workload")
+            if workload_ref not in soft_workload_refs:
                 _diag(
                     diagnostics,
                     "SCHED063",
@@ -1448,7 +1442,7 @@ def validate_manifest_v2(
                     "must reference a soft-real-time study workload",
                 )
             else:
-                planned_soft_workloads.add(str(workload_id))
+                planned_soft_workloads.add(str(workload_ref))
             for field in ("validation_plan_path", "evidence_format"):
                 if not _is_nonempty_string(plan.get(field)):
                     _diag(
@@ -1546,16 +1540,16 @@ def validate_manifest_v2(
                     "SCHED064",
                     f"{study_id}.soft_slo_results[{index}]",
                 )
-                workload_id = slo.get("workload")
-                if workload_id not in soft_workload_refs:
+                workload_ref = slo.get("workload")
+                if workload_ref not in soft_workload_refs:
                     _diag(
                         diagnostics,
                         "SCHED064",
                         f"{study_id}.soft_slo_results[{index}].workload",
                         "must reference a soft-real-time study workload",
                     )
-                if slo.get("verdict") == "pass" and workload_id in soft_workload_refs:
-                    passing_slo_workloads.add(str(workload_id))
+                if slo.get("verdict") == "pass" and workload_ref in soft_workload_refs:
+                    passing_slo_workloads.add(str(workload_ref))
                 elif slo.get("verdict") != "pass":
                     _diag(
                         diagnostics,
@@ -1779,8 +1773,8 @@ def validate_manifest_v2(
             )
 
     for variant_id, variant in variants.items():
-        profile_id = variant.get("profile")
-        if profile_id not in profiles:
+        profile_ref = variant.get("profile")
+        if profile_ref not in profiles:
             _diag(
                 diagnostics,
                 "EXE060",
@@ -1811,8 +1805,7 @@ def validate_manifest_v2(
                 configuration=True,
             )
         if variant.get("release") is True and (
-            profile_id not in profiles
-            or profiles[profile_id].get("status") != "accepted"
+            profile_ref not in profiles or profiles[profile_ref].get("status") != "accepted"
         ):
             _diag(
                 diagnostics,

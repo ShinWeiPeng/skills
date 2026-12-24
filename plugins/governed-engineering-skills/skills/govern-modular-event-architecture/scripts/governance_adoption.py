@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import re
 import json
+import re
 from datetime import date
 from pathlib import Path
 from typing import Any
-
 
 SCHEMA_VERSION = "2.2.0"
 SUPPORTED_SCHEMA_VERSIONS = {"2.1.0", SCHEMA_VERSION}
@@ -495,8 +494,10 @@ def render_adoption_documents(
     markdown.extend(
         [
             "",
-            "The manifest, analyzer evidence, baseline approvals, and accepted ADRs "
-            "remain authoritative inputs. This report is a deterministic review projection.",
+            (
+                "The manifest, analyzer evidence, baseline approvals, and accepted ADRs "
+                "remain authoritative inputs. This report is a deterministic review projection."
+            ),
             "",
         ]
     )

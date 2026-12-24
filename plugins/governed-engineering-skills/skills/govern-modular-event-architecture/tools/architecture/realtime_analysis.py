@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from fractions import Fraction
 from math import ceil
-import re
-from typing import Any
+from typing import Any, TypeGuard
 
 TIMING_CLASS_RANK = {
     "best-effort": 0,
@@ -15,11 +15,11 @@ TIMING_CLASS_RANK = {
 SUPPORTED_ANALYSIS_METHOD = "rate-monotonic-rta"
 
 
-def _positive_int(value: Any) -> bool:
+def _positive_int(value: Any) -> TypeGuard[int]:
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
 
 
-def _nonnegative_int(value: Any) -> bool:
+def _nonnegative_int(value: Any) -> TypeGuard[int]:
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
@@ -143,7 +143,7 @@ def _task_fingerprint(
     channels: dict[str, dict[str, Any]],
 ) -> tuple[Any, ...]:
     task_rows: list[tuple[Any, ...]] = []
-    for unit_id, unit in units.items():
+    for unit in units.values():
         if unit.get("profile") != profile_id or unit.get("kind") != "dedicated-task":
             continue
         task = unit.get("realtime_task", {})
@@ -707,23 +707,23 @@ def analyze_realtime_profile(
         bound = 0
         valid = True
         for unit_id in ordered_units:
-            result = task_results.get(str(unit_id))
-            if result is None:
+            task_result = task_results.get(str(unit_id))
+            if task_result is None:
                 problems.append(f"{chain_id} references unknown task {unit_id!r}")
                 valid = False
-            elif not _nonnegative_int(result.get("response_ns")):
+            elif not _nonnegative_int(task_result.get("response_ns")):
                 problems.append(
                     f"{chain_id} cannot use task {unit_id!r} without a valid RTA bound"
                 )
                 valid = False
             else:
-                bound += result["response_ns"]
+                bound += task_result["response_ns"]
         for index, channel_id in enumerate(ordered_channels):
-            channel = profile_channels.get(str(channel_id))
-            if channel is None:
+            if str(channel_id) not in profile_channels:
                 problems.append(f"{chain_id} references unknown channel {channel_id!r}")
                 valid = False
                 continue
+            channel = profile_channels[str(channel_id)]
             if (
                 channel.get("from_unit") != ordered_units[index]
                 or channel.get("to_unit") != ordered_units[index + 1]

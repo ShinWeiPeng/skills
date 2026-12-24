@@ -8,7 +8,6 @@ from typing import Any
 
 from check_architecture import Diagnostic, _diag, _is_nonempty_string
 
-
 ID_PATTERN = re.compile(r"[a-z0-9]+(?:[._-][a-z0-9]+)*")
 EDGE_PATTERN = re.compile(
     r"(?P<source>[a-z0-9]+(?:[._-][a-z0-9]+)*)"
@@ -170,14 +169,17 @@ def validate_boundary_catalog(
                 contract_ids.append(str(contract))
         producer_contract = raw.get("producer_contract")
         consumer_contract = raw.get("consumer_contract")
-        if producer and producer_contract in types:
-            if types[str(producer_contract)].get("owner") != producer:
-                _diag(
-                    diagnostics,
-                    "BND003",
-                    f"{row_id}.producer_contract",
-                    "producer contract must be owned by the producer",
-                )
+        if (
+            producer
+            and producer_contract in types
+            and types[str(producer_contract)].get("owner") != producer
+        ):
+            _diag(
+                diagnostics,
+                "BND003",
+                f"{row_id}.producer_contract",
+                "producer contract must be owned by the producer",
+            )
         if consumer and consumer_contract in types:
             contract_owner = str(types[str(consumer_contract)].get("owner", ""))
             direct_reuse = (
@@ -264,29 +266,29 @@ def validate_boundary_catalog(
                         "edge references an unknown module",
                     )
                 target.add(edge)
-        for source, target in allowed:
+        for source, target_id in allowed:
             if (
                 source in modules
-                and target in modules
-                and target not in modules[source].get("depends_on", [])
+                and target_id in modules
+                and target_id not in modules[source].get("depends_on", [])
             ):
                 _diag(
                     diagnostics,
                     "BND006",
                     f"{row_id}.allowed_edges",
-                    f"allowed edge {source}->{target} is absent from depends_on",
+                    f"allowed edge {source}->{target_id} is absent from depends_on",
                 )
-        for source, target in forbidden:
+        for source, target_id in forbidden:
             if (
                 source in modules
-                and target in modules
-                and target in modules[source].get("depends_on", [])
+                and target_id in modules
+                and target_id in modules[source].get("depends_on", [])
             ):
                 _diag(
                     diagnostics,
                     "BND006",
                     f"{row_id}.forbidden_edges",
-                    f"forbidden edge {source}->{target} is declared in depends_on",
+                    f"forbidden edge {source}->{target_id} is declared in depends_on",
                 )
         if allowed.intersection(forbidden):
             _diag(
