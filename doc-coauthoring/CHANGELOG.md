@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.2
+
+### Breaking Changes
+
+
+### Added
+
+
+### Changed
+
+- The package's Python scripts pass the repository's ruff and mypy checks; their behaviour is unchanged.
+
+### Fixed
+
+
 ## 0.4.1
 
 ### Breaking Changes
