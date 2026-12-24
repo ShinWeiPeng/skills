@@ -734,6 +734,18 @@ class CrossPlatformMarketplaceInstallerTests(unittest.TestCase):
             self.assertEqual(1, result.returncode)
             self.assertIn("failed with exit code 3", result.stderr)
             self.assertIn("https://code.claude.com/docs/en/setup", result.stderr)
+            # SPEC-0084 AC-002: the whole message stays on one line, whatever the
+            # path length or console width, with no PowerShell error formatting.
+            message = (
+                "Install Claude Code from https://code.claude.com/docs/en/setup, "
+                "open a new terminal, then rerun this installer."
+            )
+            self.assertTrue(
+                any(message in line for line in result.stderr.splitlines()),
+                result.stderr,
+            )
+            self.assertNotIn("CategoryInfo", result.stderr)
+            self.assertNotIn("FullyQualifiedErrorId", result.stderr)
             self.assertNotIn("plugin install", command_log.read_text(encoding="utf-8"))
 
             silent = temp / "silent-install.ps1"

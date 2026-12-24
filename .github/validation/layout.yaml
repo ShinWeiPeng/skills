@@ -634,6 +634,10 @@ entries:
   role: specification
   provenance: Canonical specification for advancing the Claude Code plugin version on every governed-engineering-skills release.
 - include:
+  - specs/SPEC-0084-installer-error-line-wrap.md
+  role: specification
+  provenance: Canonical specification for printing the Windows Marketplace installer's error message on one line.
+- include:
   - specs/SPEC-0085-lint-typecheck-cleanup.md
   role: specification
   provenance: Canonical specification for the repository-wide Python Lint and Typecheck cleanup and its CI check.
