@@ -30,9 +30,9 @@ flowchart TD
 - **Owned State:** None
 - **Side Effects:** None
 - **Errors:** None
-- **Invariants:** Every code change is written test-first; hardware-bound code is tested against a fake hardware abstraction.; No code change is reported complete before functional tests, Lint, Typecheck and format pass.; Temporary diagnosis instrumentation is listed, never committed, and removed before diagnosis ends.; A dedicated optimization of a module with a performance goal reports before and after numbers, and a regression over the module's threshold blocks delivery.
-- **Entrypoints:** [`tdd`](../../governed-engineering-skills/skills/engineering/tdd/SKILL.md) (skill)
-- **Public Symbols:** [`tdd`](../../governed-engineering-skills/skills/engineering/tdd/SKILL.md) (skill)<br>[`delivery-quality-gate`](../../governed-engineering-skills/skills/engineering/delivery-quality-gate/SKILL.md) (skill)<br>[`optimizing-performance`](../../governed-engineering-skills/skills/engineering/optimizing-performance/SKILL.md) (skill)
+- **Invariants:** Every code change is written test-first; hardware-bound code is tested against a fake hardware abstraction.; No code change is reported complete before functional tests, Lint, Typecheck and format pass.; The HTML test report is made from the record the tests wrote; an item without evidence never counts as passed.; Temporary diagnosis instrumentation is listed, never committed, and removed before diagnosis ends.; A dedicated optimization of a module with a performance goal reports before and after numbers, and a regression over the module's threshold blocks delivery.
+- **Entrypoints:** [`tdd`](../../governed-engineering-skills/skills/engineering/tdd/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py) (function)
+- **Public Symbols:** [`tdd`](../../governed-engineering-skills/skills/engineering/tdd/SKILL.md) (skill)<br>[`delivery-quality-gate`](../../governed-engineering-skills/skills/engineering/delivery-quality-gate/SKILL.md) (skill)<br>[`main`](../../governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py) (function)<br>[`optimizing-performance`](../../governed-engineering-skills/skills/engineering/optimizing-performance/SKILL.md) (skill)
 
 ### `spec_governance_domain`
 
@@ -64,6 +64,14 @@ flowchart TD
 
 | ID | Owner | Declaration | Visibility | Semantic kind | Consumers | References |
 |---|---|---|---|---|---|---|
+| `test-report-input-error` | `delivery_workflow_domain` | `InputError` (class, `governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py`) | private | private-helper | `delivery_workflow_domain` | None |
+| `test-report-step` | `delivery_workflow_domain` | `Step` (class, `governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py`) | private | private-helper | `delivery_workflow_domain` | None |
+| `test-report-check` | `delivery_workflow_domain` | `Check` (class, `governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py`) | private | private-helper | `delivery_workflow_domain` | None |
+| `test-report-case` | `delivery_workflow_domain` | `Case` (class, `governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py`) | private | private-helper | `delivery_workflow_domain` | None |
+| `test-report-feature` | `delivery_workflow_domain` | `Feature` (class, `governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py`) | private | private-helper | `delivery_workflow_domain` | None |
+| `test-report-outcome` | `delivery_workflow_domain` | `Outcome` (class, `governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py`) | private | private-helper | `delivery_workflow_domain` | None |
+| `test-report-delivery` | `delivery_workflow_domain` | `Delivery` (class, `governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py`) | private | private-helper | `delivery_workflow_domain` | None |
+| `test-report-page` | `delivery_workflow_domain` | `Report` (class, `governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py`) | private | private-helper | `delivery_workflow_domain` | None |
 
 ## State Ownership
 

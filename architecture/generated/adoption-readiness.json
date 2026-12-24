@@ -42,6 +42,7 @@
           "governed-engineering-skills/plugins/governed-engineering-skills/scripts/version_governance.py",
           "governed-engineering-skills/scripts/assemble_plugin.py",
           "governed-engineering-skills/scripts/validate_distribution.py",
+          "governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py",
           "governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/architecture_cli.py",
           "governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/ast_analyzer.py",
           "governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts/bootstrap_project.py",

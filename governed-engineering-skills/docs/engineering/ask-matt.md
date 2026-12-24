@@ -29,7 +29,7 @@ You never type it: the agent reaches for it automatically on every software-engi
 | A commit message | [pr](https://aihero.dev/skills-pr) |
 | A finished feature | suggest [retro](https://aihero.dev/skills-retro) |
 
-After you say **開始執行**, it runs: first-time test build and hardware abstraction if the project has none, then `tdd`, `delivery-quality-gate`, `validate-on-device` for `實機` rows, `code-review`, and the commit message, then suggests `retro`.
+After you say **開始執行**, it runs: first-time test build and hardware abstraction if the project has none, then `tdd` (which first asks which features to check: all, key features or by dependency), `delivery-quality-gate` (which runs that scope and makes the HTML test report), `validate-on-device` for `實機` rows, `code-review`, and the commit message, then suggests `retro`.
 
 A new project agrees a performance goal for each module before implementation starts; the first step after 開始執行 writes them into the `CLAUDE.md` goal table that [optimizing-performance](https://aihero.dev/skills-optimizing-performance) reads.
 

@@ -47,6 +47,8 @@ This design exists to avoid a generic review skill that does not know your stand
 
 The **smell baseline** sits under the repo's standards. It is twelve code smells from chapter 3 of Fowler's _Refactoring_: Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest. Each is a labelled heuristic ("possible Feature Envy"), never a hard violation. Each states what the smell is and how to fix it, so a finding comes with a fix attached rather than only a complaint. Both axes skip anything your linter already enforces.
 
+The Standards axis also reads the log lines and events of every feature the diff adds or edits: whether a person can understand each line, whether code bypasses the log module, and whether each event is in the project's event definition table.
+
 ## Common questions
 
 **It collides with Claude Code's own `/code-review`. What do I do?**

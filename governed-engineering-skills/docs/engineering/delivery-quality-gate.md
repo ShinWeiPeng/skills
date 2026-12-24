@@ -35,4 +35,14 @@ checked, or when a project has never recorded its Lint and Typecheck commands.
 - A delivery with any missing, `FAIL`, or `BLOCKED` row is not called complete.
 - Each change has at least one automated test, and a bug fix has a test that
   reproduces the bug.
+- Existing tests run in the test scope chosen in the SPEC (all, key features, or
+  by dependency; see [tdd](https://aihero.dev/skills-tdd)), and every one passes.
+  The report lists the tests that ran, the tests not run and the features not
+  checked.
+- An HTML test report shows the evidence of every test: what was sent, the reply,
+  and the events or log lines with their time and level. One shared program makes
+  it from the record the tests write, so every project gets the same report. It
+  needs Python 3.11 or newer.
+- While an acceptance row for the real device has not run, the report says that
+  the delivery is not complete yet.
 - A project that had no recorded checks gains them in its build system and README.

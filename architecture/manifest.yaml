@@ -170,6 +170,8 @@ modules:
       hardware abstraction.
     - No code change is reported complete before functional tests, Lint, Typecheck and format
       pass.
+    - The HTML test report is made from the record the tests wrote; an item without evidence never
+      counts as passed.
     - Temporary diagnosis instrumentation is listed, never committed, and removed before diagnosis
       ends.
     - A dedicated optimization of a module with a performance goal reports before and after numbers,
@@ -178,6 +180,9 @@ modules:
   - path: governed-engineering-skills/skills/engineering/tdd/SKILL.md
     symbol: tdd
     kind: skill
+  - path: governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py
+    symbol: main
+    kind: function
   public_symbols:
   - path: governed-engineering-skills/skills/engineering/tdd/SKILL.md
     symbol: tdd
@@ -185,6 +190,9 @@ modules:
   - path: governed-engineering-skills/skills/engineering/delivery-quality-gate/SKILL.md
     symbol: delivery-quality-gate
     kind: skill
+  - path: governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py
+    symbol: main
+    kind: function
   - path: governed-engineering-skills/skills/engineering/optimizing-performance/SKILL.md
     symbol: optimizing-performance
     kind: skill
@@ -1199,6 +1207,145 @@ types:
     type: string-array
     role: metadata
     meaning: Optional Codex publication verification observations.
+- id: test-report-input-error
+  owner: delivery_workflow_domain
+  language: python
+  declaration:
+    path: governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py
+    symbol: InputError
+    kind: class
+  visibility: private
+  semantic_kind: private-helper
+  description: Refusal of a test record or delivery data file, with the place and the reason.
+  lifetime: One test report run.
+  mutability: immutable
+  mutation_authority: []
+  consumers:
+  - delivery_workflow_domain
+  references: []
+  fields: []
+- id: test-report-step
+  owner: delivery_workflow_domain
+  language: python
+  declaration:
+    path: governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py
+    symbol: Step
+    kind: class
+  visibility: private
+  semantic_kind: private-helper
+  description: One recorded message, event or log line with its time.
+  lifetime: One test report run.
+  mutability: immutable
+  mutation_authority: []
+  consumers:
+  - delivery_workflow_domain
+  references: []
+  fields: []
+- id: test-report-check
+  owner: delivery_workflow_domain
+  language: python
+  declaration:
+    path: governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py
+    symbol: Check
+    kind: class
+  visibility: private
+  semantic_kind: private-helper
+  description: One judged check with its expected value, actual value and result.
+  lifetime: One test report run.
+  mutability: immutable
+  mutation_authority: []
+  consumers:
+  - delivery_workflow_domain
+  references: []
+  fields: []
+- id: test-report-case
+  owner: delivery_workflow_domain
+  language: python
+  declaration:
+    path: governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py
+    symbol: Case
+    kind: class
+  visibility: private
+  semantic_kind: private-helper
+  description: One recorded test with its steps, checks and result.
+  lifetime: One test report run.
+  mutability: owner-mutable
+  mutation_authority:
+  - delivery_workflow_domain
+  consumers:
+  - delivery_workflow_domain
+  references: []
+  fields: []
+- id: test-report-feature
+  owner: delivery_workflow_domain
+  language: python
+  declaration:
+    path: governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py
+    symbol: Feature
+    kind: class
+  visibility: private
+  semantic_kind: private-helper
+  description: One feature of the project and why it was not fully checked.
+  lifetime: One test report run.
+  mutability: immutable
+  mutation_authority: []
+  consumers:
+  - delivery_workflow_domain
+  references: []
+  fields: []
+- id: test-report-outcome
+  owner: delivery_workflow_domain
+  language: python
+  declaration:
+    path: governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py
+    symbol: Outcome
+    kind: class
+  visibility: private
+  semantic_kind: private-helper
+  description: One program check or one real-device row with its result.
+  lifetime: One test report run.
+  mutability: owner-mutable
+  mutation_authority:
+  - delivery_workflow_domain
+  consumers:
+  - delivery_workflow_domain
+  references: []
+  fields: []
+- id: test-report-delivery
+  owner: delivery_workflow_domain
+  language: python
+  declaration:
+    path: governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py
+    symbol: Delivery
+    kind: class
+  visibility: private
+  semantic_kind: private-helper
+  description: Checked delivery data of one change.
+  lifetime: One test report run.
+  mutability: immutable
+  mutation_authority: []
+  consumers:
+  - delivery_workflow_domain
+  references: []
+  fields: []
+- id: test-report-page
+  owner: delivery_workflow_domain
+  language: python
+  declaration:
+    path: governed-engineering-skills/skills/engineering/delivery-quality-gate/scripts/make_test_report.py
+    symbol: Report
+    kind: class
+  visibility: private
+  semantic_kind: private-helper
+  description: Recorded tests and delivery data while the HTML pages are built.
+  lifetime: One test report run.
+  mutability: owner-mutable
+  mutation_authority:
+  - delivery_workflow_domain
+  consumers:
+  - delivery_workflow_domain
+  references: []
+  fields: []
 - id: governance-diagnostic
   owner: governance_workflow_domain
   language: python

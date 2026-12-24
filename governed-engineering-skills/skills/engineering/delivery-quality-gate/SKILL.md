@@ -51,17 +51,41 @@ Ask these on every delivery. Never reuse an answer from an earlier delivery.
 ## 4. Functional tests
 
 - Each change has at least one automated test that checks its externally visible
-  behavior, and the whole test suite passes before delivery.
+  behavior.
+- Run the existing tests in the test scope the user chose in the change's SPEC
+  (all, key features, or by dependency; see the `tdd` skill), and check that
+  every test in that scope passes before delivery.
 - A bug fix has an automated test that reproduces the bug and now passes.
-- A refactor passes the whole existing test suite unchanged.
+- A refactor passes every existing test in the chosen scope, with every
+  expected value unchanged. Making a test write its record is not a change of what it
+  expects.
 
 ## 5. Report
 
-Write the delivery report in the format of
-[references/delivery-report.md](references/delivery-report.md). It lists four
-items with the actual command and result for each: functional tests, Lint,
-Typecheck, and format. If any of the four items is missing, `FAIL`, or `BLOCKED`,
-do not report the delivery as complete.
+Every delivery has a short report in the reply, in the format of
+[references/delivery-report.md](references/delivery-report.md), and a full HTML
+test report. The short report lists four items with the actual command and result
+for each: functional tests, Lint, Typecheck, and format. If any of the four items
+is missing, `FAIL`, or `BLOCKED`, do not report the delivery as complete. While an
+acceptance row marked `實機` has not run, the delivery is not complete yet either:
+say so, and make the report again after `validate-on-device`.
+
+Make both with [scripts/make_test_report.py](scripts/make_test_report.py):
+
+1. Run the tests in the chosen scope. They write the test record, in the format of
+   [references/test-record.md](references/test-record.md).
+2. Write the delivery data next to it, from the change's SPEC and the check
+   results. Do not ask the user anything to fill it in.
+3. Run the program. It compares expected and actual itself, puts the result into
+   [references/test-report-template.html](references/test-report-template.html),
+   and moves long evidence to a detail page. Paste the short report it prints.
+4. Keep the files in the project's report folder, which `.gitignore` lists, and
+   link it in the reply. Make the report again when the code changes after it.
+
+An item without evidence never counts as passed. Never write a report by hand, and
+never write a report program inside the project. When the program refuses a file, fix
+what wrote it: the test, or your delivery data. When the machine has no Python 3.11 or newer, tell the user,
+give the short report in the reply, and say that no HTML report was made.
 
 ## 6. Formatting
 

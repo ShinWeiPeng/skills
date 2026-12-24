@@ -30,7 +30,7 @@ The skill rests on three terms.
 
 **Vertical slice.** Write one test at one seam, then the minimal implementation, then repeat. The first cycle is a **tracer bullet** that proves a single path end to end. The opposite is horizontal slicing: all the tests first, then all the code. Tests written in bulk verify *imagined* behaviour. They check the shape of things rather than what a user does, and they commit you to a test structure before you understand the implementation.
 
-**Pre-agreed seam.** A seam is the public boundary you observe behaviour at without reaching inside. The rule has no exceptions. No test goes at an unconfirmed seam. In the full chain the seams are agreed earlier, during `to-spec` (removed in 0.28.0): "`/tdd` is told to only work at pre-agreed test seams, `/code-review` checks that only agreed-upon test seams were used." Invoked on its own, `tdd` asks you directly.
+**Pre-agreed seam.** A seam is the public boundary you observe behaviour at without reaching inside. The rule has no exceptions. No test goes at an unconfirmed seam. In the full chain the seams are agreed earlier, during `to-spec` (removed in 0.28.0): "`/tdd` is told to only work at pre-agreed test seams, `/code-review` checks that only agreed-upon test seams were used." Today they are written in the change's SPEC, and confirming the SPEC confirms them. Tests for existing features always start at the entry point, so nobody asks you about those.
 
 The three anti-patterns it is written to prevent:
 
@@ -51,6 +51,20 @@ regression suite can satisfy SIL when it runs this production code and preserves
 actual commands, results, cases and source hashes. A build or architecture check
 alone cannot complete functional validation. Selected PIL/HIL cases run after the
 appropriate target build and flash, with their own recorded results.
+
+## Test scope
+
+A change must not break what already worked. Before any code is written, the agent asks once which existing features this change checks, with a table that shows which ones have a test, and writes the answer into the change's SPEC:
+
+- **All** (always recommended): every feature. The agent adds the missing tests before it changes the code, in a commit of their own, and starts without a second question.
+- **Key features**: you tick the features to check in the full list. The agent marks the ones it recommends: used often, loses data or is unsafe when it breaks, or many features depend on it.
+- **By dependency**: the features this change can reach, from the changed code up to the commands, buttons or messages you actually use.
+
+A feature counts as tested only when a test uses it from its entry point, the way you do. A feature with only its inner code tested is marked partly tested, and one tested with fake hardware is marked as not tested on real hardware. For the last two scopes you tick what to check and which missing tests to add in one reply. When a change deliberately alters an existing behaviour, that behaviour is listed in the SPEC and its old test's expected value is changed before the code. The same scope runs during the loop and at delivery.
+
+## Log and events
+
+Every feature a change adds or edits writes a log that a person can read, through one log module. When the product already has events, the feature sends them too. The SPEC lists each log line, and the tests compare the whole line, so a line that says "saved" when nothing was saved is caught. A project that already has a log module keeps it, with its own output, levels and line format; only the text of new and edited lines has to be readable. A project that only calls `printf` or `print` gets a log module that writes to the same place. The first change in a project without a log module discusses its interface with you, and its output when there is none yet, based on what the hardware has. Tests record what they sent and received, and [delivery-quality-gate](https://aihero.dev/skills-delivery-quality-gate) turns that record into the test report.
 
 ## Common questions
 
@@ -84,7 +98,7 @@ No. Run against one ticket, it can propose work that belongs to a sibling ticket
 
 ## It's working if
 
-- It stops and names the seams it intends to test at, and waits, before any test file exists.
+- The SPEC names the seams and the test scope before any test file exists.
 - One test appears, goes red, gets just enough code to pass, and only then does the next test appear, not a batch of tests followed by a batch of code.
 - Test names read as capabilities ("user can checkout with valid cart"), not as internals ("checkout calls paymentService.process").
 - Expected values in assertions are literals you can trace to the spec, not values recomputed the way the code computes them.
