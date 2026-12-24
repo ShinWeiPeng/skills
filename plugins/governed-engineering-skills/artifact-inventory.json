@@ -1,5 +1,5 @@
 {
-  "content_fingerprint": "sha256:484e431876657ab425661a36ba8a408195ebd9a0192f3124e2dfc6d0ceaa083c",
+  "content_fingerprint": "sha256:7a55c1b950263e9406a71bd1f718a04b2887476315ccf87e8246eef22f18e1c9",
   "files": [
     {
       "path": ".changeset/applied/0.10.0/formatter-governance.md",
@@ -162,6 +162,11 @@
       "size": 642
     },
     {
+      "path": ".changeset/applied/0.29.2/installer-error-line-wrap.md",
+      "sha256": "ba2f7d3d3a7ff7f76222d7638aab549e22359fe0a16d9a5bbf40b37eaa8feee5",
+      "size": 454
+    },
+    {
       "path": ".changeset/applied/0.3.0/explicit-prerelease-group.md",
       "sha256": "eb45c1bb276d6e6dcdaace79742e3ced496226b3ad4c3e0734663ebd862cc316",
       "size": 180
@@ -297,18 +302,18 @@
       "size": 343
     },
     {
-      "path": ".changeset/installer-error-line-wrap.md",
-      "sha256": "ba2f7d3d3a7ff7f76222d7638aab549e22359fe0a16d9a5bbf40b37eaa8feee5",
-      "size": 454
+      "path": ".changeset/release-state.json",
+      "sha256": "c7d87f9497c756ee6b84cc9346e917d64fc2790805abb4309cf45687614af58f",
+      "size": 270
     },
     {
-      "path": ".changeset/release-state.json",
-      "sha256": "b2177dc0b25643ebb89ad502ade6f091e21eeffe96d8b5508c9b8dfc558459c0",
-      "size": 278
+      "path": ".changeset/test-scope-choice.md",
+      "sha256": "85c52c1703d517c4b44ca257f87e3bda9665d794983d6fe7117035c9e5ea5d89",
+      "size": 2075
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "deed3c3c520cf28b85c9cefad0d889b332442c8283cac9f93d83fa0149d2e44a",
+      "sha256": "f02e4ffc19a9aa6b175f16a4b96e209ce8300bab491302ae47f130e6a01aee47",
       "size": 1792
     },
     {
@@ -318,8 +323,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "58eef4d8ebd24377383821c6def0a4111dbfa6a4cb11c07aa28260516a362052",
-      "size": 19401
+      "sha256": "4ebb9b3ffac4dd8838825fef648ba368a4395223b3269345bd74b8f4cab5a385",
+      "size": 21345
     },
     {
       "path": "docs/versioning.md",
@@ -328,7 +333,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "83931066c256653db0755caa1841b80021bc1c5a91a3fb70ddfc4c698ec5ef06",
+      "sha256": "0eb822d4bd95f0c106d066c1c27fa8715fcb173f770f9641d46bb6d9a229c27a",
       "size": 402
     },
     {
@@ -348,8 +353,8 @@
     },
     {
       "path": "skills/ask-matt/SKILL.md",
-      "sha256": "359abb6198669b09726e61a0886b1a25f25972e202ce490681481483dd763ae7",
-      "size": 4457
+      "sha256": "d1e702c0955da94818094d969bd9c1546c5aed6331ca5e9a6b60abe7dde6e22a",
+      "size": 5300
     },
     {
       "path": "skills/ask-matt/agents/openai.yaml",
@@ -368,8 +373,8 @@
     },
     {
       "path": "skills/code-review/SKILL.md",
-      "sha256": "84d55a8c151e578dbc7df4287e840422fbcfce870c8af23801f0c371e50d325f",
-      "size": 6668
+      "sha256": "d68a103be0a923d79307d1ec227fae6a06cb2f136d0d037f26875212a5cf6448",
+      "size": 7161
     },
     {
       "path": "skills/code-review/agents/openai.yaml",
@@ -378,8 +383,8 @@
     },
     {
       "path": "skills/delivery-quality-gate/SKILL.md",
-      "sha256": "dd651e015ef92b5125ecc8766b260dbd17bf0eb024dc0079ee34655af8e5e0ec",
-      "size": 3973
+      "sha256": "495efd0b64a62f884fed4696e248e4f647559d556dbaaf73867d2f7c01047db5",
+      "size": 5564
     },
     {
       "path": "skills/delivery-quality-gate/agents/openai.yaml",
@@ -388,13 +393,28 @@
     },
     {
       "path": "skills/delivery-quality-gate/references/delivery-report.md",
-      "sha256": "9554d0ccc52aa5039c0434b0e757e94e37a8ec9ccdd96b3113113efdd4c22be1",
-      "size": 861
+      "sha256": "85de207fe9c8cad88b2152de0ed591931a5985caae9530f276ca35639dfa5d89",
+      "size": 1583
+    },
+    {
+      "path": "skills/delivery-quality-gate/references/test-record.md",
+      "sha256": "75ba93e240208ca52aa308295e07ed59a2e0bd225df3ae9304bf02402157b844",
+      "size": 8176
+    },
+    {
+      "path": "skills/delivery-quality-gate/references/test-report-template.html",
+      "sha256": "05a9f617d574de233ff48fb3d9e3c6febed981c149e932e7dd59aee151587215",
+      "size": 3245
     },
     {
       "path": "skills/delivery-quality-gate/references/tool-defaults.md",
       "sha256": "b5a4998374337e41388056a166ee212cf7708ee7efa2e013df6cf77e16594e75",
       "size": 842
+    },
+    {
+      "path": "skills/delivery-quality-gate/scripts/make_test_report.py",
+      "sha256": "ec022b6c85dce1f11568b9bb969d9842ac8fba80a10d147b869e80f740fd6c3d",
+      "size": 39915
     },
     {
       "path": "skills/diagnosing-bugs/SKILL.md",
@@ -1003,8 +1023,8 @@
     },
     {
       "path": "skills/tdd/SKILL.md",
-      "sha256": "45a534b7d02aa093f6e9f6d5c074af952776b528eae056d3924f690742fa1472",
-      "size": 4682
+      "sha256": "ad8eed8190a4186a6366fefda74b591f0fc2cca75f5dd12e29ec539faea55d43",
+      "size": 8390
     },
     {
       "path": "skills/tdd/agents/openai.yaml",
@@ -1017,14 +1037,19 @@
       "size": 1481
     },
     {
+      "path": "skills/tdd/references/log-and-event.md",
+      "sha256": "7aab6905bedc197abfe27e9f1cca58137a4264e0696dfdfa260f7501b8fac498",
+      "size": 6879
+    },
+    {
       "path": "skills/tdd/tests.md",
       "sha256": "859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a",
       "size": 2214
     },
     {
       "path": "skills/validate-on-device/SKILL.md",
-      "sha256": "8912ff5693205dac72533037f328451b3eb30962e3956072a7f5cf1a40590cf8",
-      "size": 4162
+      "sha256": "3fc769badf098999f5ae987a7bf4a1a2f909a6a269f7e3d4afd188f36c7d3a53",
+      "size": 4841
     },
     {
       "path": "skills/validate-on-device/agents/openai.yaml",
@@ -1044,5 +1069,5 @@
   ],
   "plugin_name": "governed-engineering-skills",
   "schema_version": "1.0.0",
-  "version": "0.29.2"
+  "version": "0.30.0"
 }

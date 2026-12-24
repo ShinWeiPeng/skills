@@ -40,13 +40,18 @@ When a step uses two skills, name both. When no row fits, say `使用 skill：as
 | Writing a commit message | `pr` |
 | A feature is finished | suggest `retro` |
 
+## Before 開始執行
+
+- When the change adds or edits a feature, the SPEC lists every log line it adds or edits. When the project has no log module yet (one with only `printf` or `print` has none), or its interface, line format or output changes, discuss the log module in this SPEC. For the rules on both, call the Skill tool with "tdd" and read its log and event reference.
+- List the small decisions you made yourself, and where the new tests go, at the top of the SPEC when you present it. The user confirms them with the SPEC, without a question for each. A question that a skill tells you to ask is still asked.
+
 ## After 開始執行
 
 Run these steps in order. Load each skill when its step starts and name it on the first line of that reply.
 
 1. **First time in a project only:** if the project has no test build on the development machine, or no hardware abstraction that tests can replace, build them first. This work belongs to the current SPEC, which must say so.
-2. `tdd`: write the code test-first, one behaviour at a time. Hardware-bound code goes behind a hardware abstraction and is tested with a fake.
-3. `delivery-quality-gate`: functional tests, Lint, Typecheck and formatting of the changed code.
+2. `tdd`: first ask the user the test scope for existing tests (all, key features or by dependency) and write it into the SPEC; add the missing tests; then write the code test-first, one behaviour at a time, with its log and events. Hardware-bound code goes behind a hardware abstraction and is tested with a fake.
+3. `delivery-quality-gate`: functional tests in the chosen test scope, Lint, Typecheck and formatting of the changed code, and the HTML test report.
 4. `validate-on-device`: only for acceptance rows whose verification layer is `實機`.
 5. `code-review`: check the change against the project's standards and the SPEC.
 6. `pr`: write the commit message (Gerrit format).
