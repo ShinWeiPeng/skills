@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "current_version": "0.4.1",
-  "previous_version": "0.4.0",
-  "production_fingerprint": "sha256:edbfdd55fef5b3e8d8ad820d5214f2fecc075f74ca3dfd73527b5366a032f76a",
+  "current_version": "0.4.2",
+  "previous_version": "0.4.1",
+  "production_fingerprint": "sha256:451dc7ad09dff1c2fd2ae1a1a5a60e8ac652f6f81ad2474e30243fd047be98a6",
   "applied_changesets": [
-    "release-rename-retry"
+    "python-lint-cleanup"
   ]
 }
