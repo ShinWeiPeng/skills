@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
-  "current_version": "0.29.0",
-  "previous_version": "0.28.0",
-  "bump": "minor",
-  "production_fingerprint": "sha256:37ea7e38ef6263d655ecdd3d586487c7fc2be0b71e98ba7e3c0ec9670003426b",
+  "current_version": "0.29.1",
+  "previous_version": "0.29.0",
+  "bump": "patch",
+  "production_fingerprint": "sha256:094e6313af6caa43311fdaf86713c9d1aeb252b8adfa5fab14267dd4abc8b734",
   "applied_changesets": [
-    "optimizing-performance"
+    "python-lint-cleanup"
   ]
 }
