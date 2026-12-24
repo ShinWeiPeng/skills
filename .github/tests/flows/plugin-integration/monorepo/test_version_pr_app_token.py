@@ -7,10 +7,10 @@ settings are missing.
 """
 
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import unittest
+from pathlib import Path
 
 import yaml
 
@@ -126,6 +126,7 @@ class VersionJobAppTokenTests(unittest.TestCase):
                     )
                     result = subprocess.run(
                         [bash, "-e", "-c", check["run"]],
+                        check=False,
                         env=environment,
                         capture_output=True,
                         text=True,

@@ -4,7 +4,6 @@ import sys
 import unittest
 from pathlib import Path
 
-
 SKILL_ROOT = (
     next(p for p in Path(__file__).resolve().parents if (p / "CLAUDE.md").is_file())
     / "skills/engineering/govern-modular-event-architecture"
@@ -12,7 +11,6 @@ SKILL_ROOT = (
 sys.path.insert(0, str(SKILL_ROOT / "scripts"))
 
 from realtime_analysis import analyze_realtime_profile
-
 
 TEST_WORKLOADS = {
     "test-workload": {

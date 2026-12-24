@@ -1,12 +1,11 @@
 """The clean checkout remains usable without tracking local validation state."""
 
-from pathlib import Path
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[5]
 SCRIPT = ROOT / ".github/scripts/prepare_validation.py"
@@ -26,6 +25,7 @@ class PreparationTests(unittest.TestCase):
     def run_prepare(self):
         return subprocess.run(
             [sys.executable, str(SCRIPT), "--project-root", str(self.root)],
+            check=False,
             capture_output=True,
             text=True,
         )
@@ -62,6 +62,7 @@ class PreparationTests(unittest.TestCase):
         if os.name == "nt":
             result = subprocess.run(
                 ["cmd", "/c", "mklink", "/J", str(link), str(outside)],
+                check=False,
                 capture_output=True,
             )
             self.assertEqual(0, result.returncode)

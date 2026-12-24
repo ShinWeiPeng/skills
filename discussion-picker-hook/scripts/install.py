@@ -18,9 +18,9 @@ if sys.version_info < (3, 11):  # noqa: UP036
 import argparse
 import json
 import os
-from pathlib import Path
 import stat
 import tempfile
+from pathlib import Path
 
 NAME = "discussion-picker-hook"
 HOOK_EVENT = "UserPromptSubmit"
@@ -40,12 +40,14 @@ HOOK_COMMAND = "echo '" + HOOK_TEXT + "'"
 KNOWN_HOOK_COMMANDS = {HOOK_COMMAND}
 # Hand-written ask-matt reminders this hook replaces; removed only on an exact match.
 LEGACY_ASK_MATT_COMMANDS = {
-    "printf %s '{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\","
-    "\"additionalContext\":\"Reminder (user hook): for every software-engineering "
-    "request in this message, including discussion, explanation, diagnosis, review and "
-    "code changes, invoke the mattpocock-skills:ask-matt skill first and follow its "
-    "workflow (SPEC discussion, user confirmation, and an explicit \u958b\u59cb\u57f7\u884c before "
-    "product changes). Skip only for messages that are not engineering work.\"}}'",
+    (
+        'printf %s \'{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit",'
+        '"additionalContext":"Reminder (user hook): for every software-engineering '
+        "request in this message, including discussion, explanation, diagnosis, review and "
+        "code changes, invoke the mattpocock-skills:ask-matt skill first and follow its "
+        "workflow (SPEC discussion, user confirmation, and an explicit \u958b\u59cb\u57f7\u884c before "
+        "product changes). Skip only for messages that are not engineering work.\"}}'"
+    ),
 }
 NOT_INSTALLED = 3
 
@@ -79,13 +81,13 @@ def read_settings(home):
             "Claude Code settings are not valid JSON; fix or preserve " + str(path)
         ) from error
     if not isinstance(settings, dict):
-        raise ValueError("Claude Code settings must be a JSON object: " + str(path))
+        raise ValueError("Claude Code settings must be a JSON object: " + str(path))  # noqa: TRY004 - invalid file content; callers catch ValueError
     hooks = settings.get("hooks", {})
     if not isinstance(hooks, dict) or not isinstance(hooks.get(HOOK_EVENT, []), list):
-        raise ValueError("Unexpected hooks layout; preserve " + str(path))
+        raise ValueError("Unexpected hooks layout; preserve " + str(path))  # noqa: TRY004 - invalid file content; callers catch ValueError
     for group in hooks.get(HOOK_EVENT, []):
         if not isinstance(group, dict) or not isinstance(group.get("hooks", []), list):
-            raise ValueError("Unexpected hooks layout; preserve " + str(path))
+            raise ValueError("Unexpected hooks layout; preserve " + str(path))  # noqa: TRY004 - invalid file content; callers catch ValueError
     return settings
 
 
@@ -135,9 +137,7 @@ def write_settings(home, original, updated):
     guard(path.parent).mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as staged:
         stage = Path(staged.name)
-        staged.write(
-            (json.dumps(updated, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
-        )
+        staged.write((json.dumps(updated, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     try:
         os.replace(stage, path)
     finally:

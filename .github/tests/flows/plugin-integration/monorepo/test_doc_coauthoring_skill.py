@@ -1,10 +1,10 @@
 """doc-coauthoring writing rules and hackmd-note-writer retirement (SPEC-0071 AC-002 to AC-006)."""
 
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[5]
 SKILL_DIR = ROOT / "doc-coauthoring/skills/doc-coauthoring"
@@ -36,6 +36,7 @@ class DocCoauthoringWritingRulesTests(unittest.TestCase):
                 note.write_text(text, encoding="utf-8")
                 result = subprocess.run(
                     [sys.executable, str(VALIDATOR), str(note)],
+                    check=False,
                     capture_output=True,
                     text=True,
                 )

@@ -2,13 +2,12 @@
 
 import fnmatch
 import hashlib
-import json
 import os
-from pathlib import Path
-import sys
 import stat
-import yaml
+import sys
+from pathlib import Path
 
+import yaml
 
 MAX_BYTES = 5_000_000
 
@@ -36,15 +35,15 @@ CODE = {".py", ".c", ".cpp", ".cc", ".h", ".hpp", ".rs", ".go", ".js", ".ts", ".
 
 def _diag(items, rule, path, expected, reason, blocked=False):
     items.append(
-        dict(
-            rule_id=rule,
-            severity="MUST",
-            location=path,
-            expected=expected,
-            message=reason + "; expected " + expected,
-            configuration=blocked,
-            disposition="active",
-        )
+        {
+            "rule_id": rule,
+            "severity": "MUST",
+            "location": path,
+            "expected": expected,
+            "message": reason + "; expected " + expected,
+            "configuration": blocked,
+            "disposition": "active",
+        }
     )
 
 
@@ -97,7 +96,7 @@ def _read(path, root):
         )
     result = yaml.safe_load(raw.decode("utf-8-sig"))
     if not isinstance(result, dict):
-        raise ValueError("expected a mapping")
+        raise ValueError("expected a mapping")  # noqa: TRY004 - invalid file content; callers catch ValueError
     return result
 
 
@@ -390,7 +389,7 @@ def assess_layout(project_root, manifest, *, analyzer_evidence=None):
             )
             if storage_path.is_dir():
                 sys.path.insert(0, str(storage_path))
-            from run_storage import validate_run, read_json
+            from run_storage import read_json, validate_run
 
             for run in run_roots:
                 terminal = _safe(root, run + "/manifest.json")
@@ -402,7 +401,6 @@ def assess_layout(project_root, manifest, *, analyzer_evidence=None):
                         if identity.get("run_id") != run.split("/")[-1]:
                             raise ValueError("incomplete run identity mismatch")
                         # Incomplete allocation is retained but never acceptance evidence.
-                        pass
                 except (OSError, ValueError, KeyError, TypeError) as exc:
                     _diag(
                         items,
@@ -461,16 +459,16 @@ def assess_layout(project_root, manifest, *, analyzer_evidence=None):
         if items
         else "PASS"
     )
-    return dict(
-        verdict=verdict,
-        diagnostics=items,
-        coverage=dict(
+    return {
+        "verdict": verdict,
+        "diagnostics": items,
+        "coverage": dict(
             layout="whole-filesystem-declared-scope",
             runtime_isolation="not-proven-by-layout",
             **coverage,
         ),
-        files=sum(
+        "files": sum(
             e["role"] not in {"run-output", "legacy-output", "governance-state"}
             for e in records.values()
         ),
-    )
+    }

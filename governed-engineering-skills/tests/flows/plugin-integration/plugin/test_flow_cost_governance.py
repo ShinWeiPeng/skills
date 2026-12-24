@@ -3,7 +3,6 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-
 REPOSITORY_ROOT = next(
     p for p in Path(__file__).resolve().parents if (p / "CLAUDE.md").is_file()
 )
@@ -25,6 +24,8 @@ def collapse_whitespace(text: str) -> str:
 
 
 class SharedFlowCostContractTests(unittest.TestCase):
+    reference: str
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.reference = read(

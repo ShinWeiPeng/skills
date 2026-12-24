@@ -13,17 +13,15 @@ import sys
 import tarfile
 import tempfile
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 import yaml
-
 from libclang_toolchain_contract import (
     LibclangToolchainEvidence,
     ToolchainProviderError,
 )
-
 
 LOCK_SCHEMA = "governed-libclang-toolchain-lock/2"
 RECEIPT_SCHEMA = "governed-libclang-toolchain-receipt/1"
@@ -343,7 +341,7 @@ class EspressifLibclangToolchainAdapter:
         clang_version = str(receipt.get("clang_version", ""))
         if bind_library:
             try:
-                from clang import cindex
+                from clang import cindex  # type: ignore[import-not-found, import-untyped]  # libclang bindings ship no type stubs
             except (ImportError, OSError) as exc:
                 raise ToolchainProviderError(
                     "CAST001", "python-binding", str(exc)
@@ -419,7 +417,7 @@ class EspressifLibclangToolchainAdapter:
                 )
             binding_version = _binding_version(str(provider["binding"]["version"]))
             try:
-                from clang import cindex
+                from clang import cindex  # type: ignore[import-not-found, import-untyped]  # libclang bindings ship no type stubs
 
                 cindex.Config.set_library_file(str(library))
                 clang_version = _probe(cindex, str(provider["target_triple"]))
@@ -446,7 +444,7 @@ class EspressifLibclangToolchainAdapter:
                 "library_sha256": library_hash,
                 "target_triple": str(provider["target_triple"]),
                 "clang_version": clang_version,
-                "installed_at": datetime.now(timezone.utc).isoformat(),
+                "installed_at": datetime.now(UTC).isoformat(),
             }
             (payload / RECEIPT_NAME).write_text(
                 json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8"

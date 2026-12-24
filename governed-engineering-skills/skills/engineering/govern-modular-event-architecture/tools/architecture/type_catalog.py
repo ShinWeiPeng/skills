@@ -12,7 +12,6 @@ from check_architecture import (
     dependency_violation,
 )
 
-
 TYPE_KINDS = {
     "struct",
     "union",

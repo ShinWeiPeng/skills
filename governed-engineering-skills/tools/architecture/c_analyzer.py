@@ -25,7 +25,6 @@ from check_architecture import (
 )
 from source_sets import classify_path
 
-
 SOURCE_SUFFIXES = {".c", ".h", ".cc", ".cpp", ".hh", ".hpp"}
 INCLUDE_PATTERN = re.compile(r'^\s*#\s*include\s*"([^"]+)"')
 SYSTEM_INCLUDE_PATTERN = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]')
@@ -84,7 +83,7 @@ def _source_files(
     if compile_commands and compile_commands.is_file():
         try:
             entries = json.loads(compile_commands.read_text(encoding="utf-8"))
-            files = []
+            listed_files = []
             for entry in entries:
                 if not isinstance(entry, dict) or "file" not in entry:
                     continue
@@ -97,8 +96,8 @@ def _source_files(
                 if candidate.suffix.lower() in SOURCE_SUFFIXES and _inside(
                     candidate, project_root
                 ):
-                    files.append(candidate)
-            return sorted(set(files)), "compile_commands+lexical", diagnostics
+                    listed_files.append(candidate)
+            return sorted(set(listed_files)), "compile_commands+lexical", diagnostics
         except (OSError, json.JSONDecodeError) as exc:
             diagnostics.append(
                 Diagnostic(

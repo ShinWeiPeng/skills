@@ -3,7 +3,6 @@
 import ctypes
 import ctypes.util
 import os
-from pathlib import Path
 import select
 import shutil
 import subprocess
@@ -11,6 +10,7 @@ import sys
 import tempfile
 import time
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[5]
 PACKAGE = ROOT / "doc-coauthoring"
@@ -49,6 +49,7 @@ class DesktopInstallTests(unittest.TestCase):
         )
         return subprocess.run(
             [self.shell(), str(self.wrapper), *args, "--home", str(self.home)],
+            check=False,
             cwd=self.root,
             input=enter,
             text=True,
@@ -133,7 +134,7 @@ class DesktopInstallTests(unittest.TestCase):
             [validator, str(self.package / "Install Doc Coauthoring.desktop")],
             ["sh", "-n", str(self.wrapper)],
         ]:
-            result = subprocess.run(command, text=True, capture_output=True)
+            result = subprocess.run(command, check=False, text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     @unittest.skipIf(os.name == "nt", "GLib desktop parser requires Linux")
@@ -203,6 +204,7 @@ class DesktopInstallTests(unittest.TestCase):
             ]
             result = subprocess.run(
                 argv,
+                check=False,
                 cwd=self.root,
                 input="\n",
                 text=True,
@@ -222,6 +224,7 @@ class DesktopInstallTests(unittest.TestCase):
             ]
             result = subprocess.run(
                 argv,
+                check=False,
                 cwd=self.root,
                 input="",
                 text=True,

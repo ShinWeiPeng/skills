@@ -84,9 +84,9 @@ def make_source_repository(destination: Path) -> Path:
         if (REPO_ROOT.parent / "release-packages.json").is_file()
         else REPO_ROOT
     )
-    for relative in ["architecture", "validation"]:
-        if not (destination / relative).exists():
-            shutil.copytree(project_root / relative, destination / relative)
+    for folder in ["architecture", "validation"]:
+        if not (destination / folder).exists():
+            shutil.copytree(project_root / folder, destination / folder)
     if not (destination / ".agents/plugins/marketplace.json").is_file():
         target = destination / ".agents/plugins/marketplace.json"
         target.parent.mkdir(parents=True, exist_ok=True)

@@ -7,9 +7,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest import mock
 from pathlib import Path
-
+from unittest import mock
 
 PLUGIN_ROOT = (
     next(p for p in Path(__file__).resolve().parents if (p / "CLAUDE.md").is_file())
@@ -39,9 +38,8 @@ class SemVerPolicyTests(unittest.TestCase):
             "0.5.0-rc.1",
             "0.5.0+build.1",
         ):
-            with self.subTest(invalid=invalid):
-                with self.assertRaises(ValueError):
-                    MODULE.parse_semver(invalid)
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                MODULE.parse_semver(invalid)
 
     def test_cachebuster_preserves_stable_formal_version(self) -> None:
         self.assertEqual(
@@ -63,9 +61,8 @@ class SemVerPolicyTests(unittest.TestCase):
             MODULE.next_version("0.5.0-beta.6", bump="minor"),
         )
         for unsupported in ("0.5.0-beta.5", "0.6.0-beta.1", "0.5.0-rc.1"):
-            with self.subTest(unsupported=unsupported):
-                with self.assertRaises(ValueError):
-                    MODULE.next_version(unsupported, bump="minor")
+            with self.subTest(unsupported=unsupported), self.assertRaises(ValueError):
+                MODULE.next_version(unsupported, bump="minor")
 
 
 class RepositoryPolicyTests(unittest.TestCase):
@@ -146,7 +143,7 @@ class RepositoryPolicyTests(unittest.TestCase):
         changesets: list[str],
         extra: dict[str, object] | None = None,
     ) -> Path:
-        intent = {
+        intent: dict[str, object] = {
             "bump": bump,
             "changesets": changesets,
             "summary": {"Changed": ["Applied governed plugin changes."]},

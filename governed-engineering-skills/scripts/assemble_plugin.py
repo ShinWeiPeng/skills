@@ -12,9 +12,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-
+from typing import Any
 
 PLUGIN_NAME = "governed-engineering-skills"
 MARKETPLACE_NAME = "governed-engineering"
@@ -171,7 +171,7 @@ def _assert_replaceable_output(repo_root: Path, output: Path) -> None:
         )
 
 
-def _inventory(artifact: Path) -> dict[str, object]:
+def _inventory(artifact: Path) -> dict[str, Any]:
     manifest_path = artifact / ".codex-plugin" / "plugin.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     files = []
@@ -236,7 +236,7 @@ def assemble(
     output: Path,
     *,
     source_inventory: list[tuple[str, Path]] | None = None,
-) -> dict[str, object]:
+) -> dict[str, Any]:
     repo_root = repo_root.resolve()
     output = output.resolve()
     shell = repo_root / SHELL_PATH
@@ -279,7 +279,7 @@ def assemble(
             shutil.rmtree(staging)
 
 
-def validate_artifact(repo_root: Path, artifact: Path) -> dict[str, object]:
+def validate_artifact(repo_root: Path, artifact: Path) -> dict[str, Any]:
     artifact = artifact.resolve()
     inventory_path = artifact / INVENTORY_NAME
     if not inventory_path.is_file():
@@ -300,7 +300,7 @@ def validate_artifact(repo_root: Path, artifact: Path) -> dict[str, object]:
     return actual
 
 
-def rehearse_release(repo_root: Path) -> dict[str, object]:
+def rehearse_release(repo_root: Path) -> dict[str, Any]:
     """Validate an index-only checkout while keeping package and Git roots explicit."""
     repo_root = repo_root.resolve()
     resolved = subprocess.run(
@@ -393,7 +393,7 @@ def localize_artifact(
     artifact: Path,
     *,
     cachebuster: str | None = None,
-) -> dict[str, object]:
+) -> dict[str, Any]:
     """Add one local-only Codex cachebuster to an inventory-valid formal artifact."""
     inventory_path = artifact / INVENTORY_NAME
     if not inventory_path.is_file():
@@ -406,7 +406,7 @@ def localize_artifact(
     manifest_path = artifact / ".codex-plugin" / "plugin.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     formal_version = str(manifest.get("version", "")).split("+", 1)[0]
-    token = cachebuster or datetime.now(timezone.utc).strftime("local-%Y%m%d%H%M%S%f")
+    token = cachebuster or datetime.now(UTC).strftime("local-%Y%m%d%H%M%S%f")
     token = re.sub(r"[^a-z0-9-]+", "-", token.strip().lower()).strip("-")
     if not formal_version or not token:
         raise DistributionError(
@@ -464,7 +464,7 @@ def _assert_replaceable_publication_output(output: Path) -> None:
 def write_marketplace_publication(
     repo_root: Path,
     artifact: Path,
-    result: dict[str, object],
+    result: dict[str, Any],
     output: Path,
     *,
     source_commit: str,
@@ -550,7 +550,7 @@ def write_marketplace_publication(
 
 
 def _validate_schema(
-    value: object, schema: dict[str, object], path: str = "handoff"
+    value: object, schema: dict[str, Any], path: str = "handoff"
 ) -> None:
     expected_type = schema.get("type")
     type_map = {"object": dict, "array": list, "string": str, "boolean": bool}
@@ -590,8 +590,8 @@ def _validate_schema(
 
 def validate_marketplace_publication(
     publication_root: Path,
-    payload: dict[str, object],
-    schema: dict[str, object],
+    payload: dict[str, Any],
+    schema: dict[str, Any],
 ) -> None:
     _validate_schema(payload, schema)
     if payload["sparse_paths"] != list(MARKETPLACE_SPARSE_PATHS):

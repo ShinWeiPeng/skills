@@ -4,12 +4,12 @@ import contextlib
 import importlib.util
 import io
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[5]
@@ -61,6 +61,7 @@ class DiscussionPickerHookTests(unittest.TestCase):
     def cli(self, *args, expected=0):
         result = subprocess.run(
             [sys.executable, str(INSTALLER), *args, "--home", str(self.home)],
+            check=False,
             text=True,
             capture_output=True,
             encoding="utf-8",
@@ -184,7 +185,7 @@ class DiscussionPickerHookTests(unittest.TestCase):
         ):
             if shutil.which(argv[0]) is None:
                 continue
-            result = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8")
+            result = subprocess.run(argv, check=False, capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.strip(), expected)
             ran += 1

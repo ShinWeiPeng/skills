@@ -8,7 +8,6 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 TAG_LINE_RE = re.compile(r"^######\s+tags:\s*(.*?)\s*$")
 INLINE_TAGS_RE = re.compile(r"(?:`[^`\r\n]+`\s*)+")
@@ -180,11 +179,10 @@ def validate_native_toc(
     )
 
     for line_no, line in visible_lines:
-        if toc_line_no < line_no < first_major_line:
-            if MANUAL_TOC_LINK_RE.fullmatch(line.strip()):
-                errors.append(
-                    f"Line {line_no}: remove the manual TOC entry; HackMD builds it from [TOC]."
-                )
+        if toc_line_no < line_no < first_major_line and MANUAL_TOC_LINK_RE.fullmatch(line.strip()):
+            errors.append(
+                f"Line {line_no}: remove the manual TOC entry; HackMD builds it from [TOC]."
+            )
 
 
 def validate_native_tags(

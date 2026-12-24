@@ -3,7 +3,6 @@ import sys
 import unittest
 from pathlib import Path
 
-
 PROJECT_ROOT = next(
     p for p in Path(__file__).resolve().parents if (p / "CLAUDE.md").is_file()
 )
@@ -27,7 +26,7 @@ class ArchitectureSmokeTest(unittest.TestCase):
             "text",
         ]
         result = subprocess.run(
-            command, cwd=PROJECT_ROOT, capture_output=True, text=True
+            command, check=False, cwd=PROJECT_ROOT, capture_output=True, text=True
         )
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 

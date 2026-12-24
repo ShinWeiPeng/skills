@@ -6,16 +6,17 @@ import json
 import os
 import shutil
 import subprocess
-import tempfile
 import sys
-from unittest import mock
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[5]
 SPEC = importlib.util.spec_from_file_location(
     "package_release", ROOT / ".github/scripts/package_release.py"
 )
+assert SPEC is not None and SPEC.loader is not None
 release = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(release)
 
@@ -195,6 +196,7 @@ class PackageLauncherTests(unittest.TestCase):
                 command = ["sh", str(launcher), "marker", "two words"]
             result = subprocess.run(
                 command,
+                check=False,
                 capture_output=True,
                 text=True,
                 env=os.environ | {"GOVERNED_INSTALLER_NO_DELAY": "1"},
@@ -330,13 +332,15 @@ class ReleaseRecoveryTests(unittest.TestCase):
         )
 
     def test_retry_after_tag_success_and_publication_failure_keeps_tag_identity(self):
-        with mock.patch.object(
-            release,
-            "publish_directory",
-            side_effect=OSError("temporary publication failure"),
+        with (
+            mock.patch.object(
+                release,
+                "publish_directory",
+                side_effect=OSError("temporary publication failure"),
+            ),
+            self.assertRaises(OSError),
         ):
-            with self.assertRaises(OSError):
-                self.publish()
+            self.publish()
         tag = self.git("rev-parse", "sample@0.1.0")
         self.assertIsNone(release.remote_head(self.root, "sample-release"))
         self.assertEqual(self.publish(), "published")
@@ -411,7 +415,13 @@ class VersionPrIsolationTests(unittest.TestCase):
                 requests = []
                 original_run = subprocess.run
 
-                def boundary(arguments, *args, **kwargs):
+                def boundary(
+                    arguments,
+                    *args,
+                    requests=requests,
+                    original_run=original_run,
+                    **kwargs,
+                ):
                     if arguments[0] == "gh":
                         requests.append(arguments)
                         return subprocess.CompletedProcess(

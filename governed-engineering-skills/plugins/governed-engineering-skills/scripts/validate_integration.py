@@ -12,7 +12,6 @@ sys.dont_write_bytecode = True
 
 from version_governance import validate_repository
 
-
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 SKILLS_ROOT = PLUGIN_ROOT / "skills"
 EXPECTED_SKILLS = {

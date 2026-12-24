@@ -9,8 +9,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "CLAUDE.md").is_file())
+
+
+class _CaseSensitiveConfigParser(configparser.ConfigParser):
+    """Keep desktop entry keys such as ``Exec`` in their original case."""
+
+    def optionxform(self, optionstr: str) -> str:
+        return optionstr
 
 
 class CrossPlatformMarketplaceInstallerTests(unittest.TestCase):
@@ -20,8 +26,7 @@ class CrossPlatformMarketplaceInstallerTests(unittest.TestCase):
 
         self.assertTrue(desktop_launcher.is_file(), desktop_launcher)
         self.assertTrue(gui_launcher.is_file(), gui_launcher)
-        parser = configparser.ConfigParser(interpolation=None)
-        parser.optionxform = str
+        parser = _CaseSensitiveConfigParser(interpolation=None)
         parser.read(desktop_launcher, encoding="utf-8")
 
         entry = parser["Desktop Entry"]
@@ -455,7 +460,8 @@ class CrossPlatformMarketplaceInstallerTests(unittest.TestCase):
         log.write_text("", encoding="utf-8")
         for tool in self._POSIX_TOOLS:
             source = shutil.which(tool)
-            self.assertIsNotNone(source, tool)
+            if source is None:
+                self.fail(tool)
             (bin_dir / tool).symlink_to(source)
         (bin_dir / "git").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
         # The fake Claude CLI is not on PATH; the fake official installer copies it

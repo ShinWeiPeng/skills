@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[5]
 PACKAGE = "governed-engineering-skills"
 SCRIPT = ROOT / PACKAGE / "plugins" / PACKAGE / "scripts" / "version_governance.py"
 _SPEC = importlib.util.spec_from_file_location("version_governance", SCRIPT)
+assert _SPEC is not None and _SPEC.loader is not None
 governance = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(governance)
 
@@ -78,6 +79,7 @@ class ClaudePluginVersionReleaseTests(unittest.TestCase):
     def apply_intent(self, plugin):
         return subprocess.run(
             [sys.executable, str(SCRIPT), "--root", str(plugin), "apply-intent"],
+            check=False,
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -104,7 +106,7 @@ class ClaudePluginVersionReleaseTests(unittest.TestCase):
     def test_release_fails_without_writing_when_claude_manifest_is_unusable(self):
         for claude_version in (None, "1.4.0-beta.1"):
             with self.subTest(claude_version=claude_version):
-                package, plugin = self.make_package(claude_version=claude_version)
+                _package, plugin = self.make_package(claude_version=claude_version)
                 self.queue_release(plugin, "patch")
                 watched = [
                     plugin / "package.json",

@@ -11,7 +11,6 @@ from unittest import mock
 
 import yaml
 
-
 SKILL_ROOT = (
     next(p for p in Path(__file__).resolve().parents if (p / "CLAUDE.md").is_file())
     / "skills/engineering/govern-modular-event-architecture"
@@ -19,8 +18,8 @@ SKILL_ROOT = (
 SCRIPTS = SKILL_ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
-from bootstrap_project import bootstrap
 from ast_analyzer import _parse_arguments
+from bootstrap_project import bootstrap
 from c_analyzer import _discover_named_types, analyze
 from check_architecture import exit_code, validate_manifest
 
@@ -1351,6 +1350,8 @@ class SchemaV2Tests(unittest.TestCase):
 
 
 class CAnalyzerV2Tests(unittest.TestCase):
+    provider_evidence: object
+
     @classmethod
     def setUpClass(cls) -> None:
         from libclang_toolchain_adapter import EspressifLibclangToolchainAdapter

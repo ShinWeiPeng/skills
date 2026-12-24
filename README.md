@@ -46,3 +46,14 @@ python -m unittest discover -s .github/tests/flows/plugin-integration/monorepo -
 The preparation command creates ignored `validation/` compatibility copies for existing governance tools. It updates only unchanged generated files or adopts byte-identical existing settings; it refuses to overwrite a human edit. Edit `.github/validation/`, then rerun preparation.
 
 Execution state stays in local `spec-governance/`, test and validation reports stay in local `artifacts/`, and generated acceptance projections/copies stay in local `validation/`. These directories are ignored and excluded from new commits; existing local files are retained. Necessary skill sources, release metadata, CI tests/settings, and reviewed specifications remain tracked. Existing published tags and historical Git commits remain unchanged.
+
+## Python lint and typecheck
+
+Every tracked Python file passes ruff and mypy with the settings in the root `pyproject.toml` (line length 100, checked against Python 3.11, default rules). The `Python lint` workflow runs the same check on every pull request and fails on any problem. To run it locally:
+
+```sh
+python -m pip install -r .github/requirements-lint.txt
+python .github/scripts/check_python.py
+```
+
+The check runs ruff on each top-level folder and mypy on each folder separately, and keeps tool caches outside the repository. Fix a reported problem instead of disabling its rule; when a line truly cannot be fixed, add `# noqa: <rule>` or `# type: ignore[<code>]` with the reason on the same line (the three `UP036` version checks in the `install.py` scripts keep theirs on the line above).

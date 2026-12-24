@@ -16,7 +16,7 @@ ROOT = (
 )
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import validate_on_device as vod  # noqa: E402
+import validate_on_device as vod
 
 SCENARIO = {
     "id": "boot",

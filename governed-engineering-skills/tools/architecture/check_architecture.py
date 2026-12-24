@@ -7,9 +7,10 @@ import argparse
 import json
 import re
 import sys
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 try:
     import yaml
@@ -171,9 +172,8 @@ def dependency_violation(
         return None
     if source_level == "L0" and target_level != "L1":
         return "DEP002", "L0 orchestration may depend only on L1 public contracts"
-    if source_level == "L1":
-        if target_level != "L2" or target.get("parent") != source.get("id"):
-            return "DEP002", "L1 may depend only on its child L2 public contracts"
+    if source_level == "L1" and (target_level != "L2" or target.get("parent") != source.get("id")):
+        return "DEP002", "L1 may depend only on its child L2 public contracts"
     if source_level == "L2":
         return (
             "DEP002",
@@ -461,7 +461,7 @@ def _validate_manifest_v1_0(
         )
 
     for module_id, module in modules.items():
-        declared_ports = set(str(item) for item in module.get("implements_ports", []))
+        declared_ports = {str(item) for item in module.get("implements_ports", [])}
         actual_ports = {
             port_id
             for port_id, port in ports.items()

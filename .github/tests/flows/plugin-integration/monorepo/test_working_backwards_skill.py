@@ -1,8 +1,8 @@
 """SKILL.md contract for the working-backwards package (SPEC-0070 AC-001~003, 006, 008, 010~016; SPEC-0071 AC-007, AC-016)."""
 
-from pathlib import Path
 import re
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[5]
 PACKAGE = ROOT / "working-backwards"

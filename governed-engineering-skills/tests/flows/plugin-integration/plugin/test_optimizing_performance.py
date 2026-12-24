@@ -6,7 +6,6 @@ import json
 import unittest
 from pathlib import Path
 
-
 REPOSITORY_ROOT = next(
     p for p in Path(__file__).resolve().parents if (p / "CLAUDE.md").is_file()
 )

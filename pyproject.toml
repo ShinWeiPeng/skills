@@ -1,0 +1,17 @@
+# Python Lint and Typecheck settings shared by every package (SPEC-0085).
+# Run them with: python .github/scripts/check_python.py
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+# CI checks on Linux; checking the same platform locally gives the same result.
+platform = "linux"
+# Folders the scripts and tests add to sys.path at run time.
+mypy_path = [
+    "$MYPY_CONFIG_FILE_DIR/governed-engineering-skills/skills/engineering/govern-modular-event-architecture/scripts",
+    "$MYPY_CONFIG_FILE_DIR/governed-engineering-skills/skills/engineering/validate-on-device/scripts",
+    "$MYPY_CONFIG_FILE_DIR/governed-engineering-skills/tests/modules/governance_workflow_domain/support",
+]
