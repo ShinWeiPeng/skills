@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.4.0
+
+### Breaking Changes
+
+
+### Added
+
+- When ask-matt or another skill asks something the user cannot choose or understand, or the user asks for working-backwards by name, only that question is asked another way; the AI derives the answer with its reason, and the other skill continues once the user agrees.
+- For a user who does not know the field, only questions they can answer are asked; the AI makes the professional choices and shows them in one table to confirm before the handoff, except those that cost money, are risky or are hard to change later, which are asked on the spot.
+- A new step 2 breaks the whole conversation into problems; the user confirms what is in the list and the AI decides the order and says why, while a single problem is stated with the customer question in the same reply.
+- A problem raised mid-discussion joins the list with its own SPEC and a one-line notice when it is related to the listed problems; an unrelated one starts a new topic while the current SPEC stays working, and the user is asked when it is unclear.
+
+### Changed
+
+- Working Backwards only changes how questions are asked; its SPEC rules are the same as ask-matt, one SPEC per change or decision, and each problem has its own SPEC that names its sibling SPECs and the ones it depends on.
+- Problems of one product or system share the customer, headline and pain, which are asked once.
+- With several problems, one ordered overall plan is shown and the handoff is asked once; only the SPECs that need not wait are handed off, and the others stay working and are listed with how to resume them.
+- The handoff has exactly four options, a SPEC handed to ask-matt is confirmed first, a paused SPEC stays working, and a conclusion that needs no handoff is confirmed as soon as its problem is finished.
+
+### Fixed
+
+
 ## 0.3.2
 
 ### Breaking Changes
