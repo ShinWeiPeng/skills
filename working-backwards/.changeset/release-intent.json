@@ -1,19 +1,22 @@
 {
   "bump": "minor",
   "changesets": [
+    "one-spec-per-problem",
     "problem-decomposition"
   ],
   "summary": {
     "Breaking Changes": [],
     "Added": [
-      "A new step 2 breaks the whole conversation into problems; several problems are listed with their order and dependencies for the user to confirm, and a single problem is stated with the customer question in the same reply.",
-      "Each confirmed problem runs customer to plan in order and is recorded in its own section of one SPEC.",
-      "A problem raised mid-discussion joins the list with a one-line notice when it is related to the listed problems; an unrelated one starts a new topic, and the user is asked when it is unclear."
+      "When ask-matt or another skill asks something the user cannot choose or understand, or the user asks for working-backwards by name, only that question is asked another way; the AI derives the answer with its reason, and the other skill continues once the user agrees.",
+      "For a user who does not know the field, only questions they can answer are asked; the AI makes the professional choices and shows them in one table to confirm before the handoff, except those that cost money, are risky or are hard to change later, which are asked on the spot.",
+      "A new step 2 breaks the whole conversation into problems; the user confirms what is in the list and the AI decides the order and says why, while a single problem is stated with the customer question in the same reply.",
+      "A problem raised mid-discussion joins the list with its own SPEC and a one-line notice when it is related to the listed problems; an unrelated one starts a new topic while the current SPEC stays working, and the user is asked when it is unclear."
     ],
     "Changed": [
-      "From the second problem on, every earlier customer is offered first as 沿用, labelled with the problem it came from.",
-      "With several problems, the plans are merged into one overall plan and the handoff is asked once; each problem names its destination and carries its own customer, headline and success picture.",
-      "Continuing the discussion returns to a chosen problem or adds a new one in the same SPEC, then merges the plan and asks the handoff again; paused problems move to Out of Scope for a later discussion while the rest are handed off."
+      "Working Backwards only changes how questions are asked; its SPEC rules are the same as ask-matt, one SPEC per change or decision, and each problem has its own SPEC that names its sibling SPECs and the ones it depends on.",
+      "Problems of one product or system share the customer, headline and pain, which are asked once.",
+      "With several problems, one ordered overall plan is shown and the handoff is asked once; only the SPECs that need not wait are handed off, and the others stay working and are listed with how to resume them.",
+      "The handoff has exactly four options, a SPEC handed to ask-matt is confirmed first, a paused SPEC stays working, and a conclusion that needs no handoff is confirmed as soon as its problem is finished."
     ],
     "Fixed": []
   }

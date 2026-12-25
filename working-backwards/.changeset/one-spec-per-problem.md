@@ -1,0 +1,7 @@
+---
+"working-backwards": minor
+---
+
+Working Backwards now helps a user who cannot judge a question, in two ways. When ask-matt or another skill asks something the user cannot choose or understand, or the user asks for working-backwards by name, only that question is asked another way: the user answers something about their own situation, the AI derives the answer with its reason and what a wrong guess would cost, and after the user agrees the other skill continues with its next question in the same SPEC. When the user wants to build something in a field they do not know, only questions they can answer are asked; the AI makes the professional choices and shows them in one table to confirm before the handoff, except those that cost money, are risky or are hard to change later, which are asked on the spot.
+
+It only changes how questions are asked; its SPEC rules are the same as ask-matt, one SPEC per change or decision. Each problem of a discussion has its own SPEC, created as soon as the user confirms the problem list, which names its sibling SPECs and the ones it depends on. Only the SPECs that need not wait for another are handed off; the others stay working with their destination and prerequisites recorded and are listed with how to resume them. A SPEC handed to ask-matt is confirmed first, a confirmed or implemented SPEC is no longer edited, a paused SPEC stays working, the handoff has exactly four options, and a conclusion that needs no handoff is confirmed as soon as its problem is finished.

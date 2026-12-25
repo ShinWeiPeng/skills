@@ -18,7 +18,7 @@ git clone https://github.com/ShinWeiPeng/skills.git
 | --- | --- | --- | --- |
 | [governed-engineering-skills](governed-engineering-skills/README.md) | Governed engineering workflows | `plugin-release/main` | `marketplace-release` |
 | [doc-coauthoring](doc-coauthoring/README.md) | Context gathering, refinement and independent reader testing | `plugin-release/doc-coauthoring` | `doc-coauthoring-release` |
-| [working-backwards](working-backwards/README.md) | Press release, FAQ and backwards plan recorded in one SPEC; direct Claude Code install, not in the marketplace | `plugin-release/working-backwards` | `working-backwards-release` |
+| [working-backwards](working-backwards/README.md) | Press release, FAQ and backwards plan, one SPEC per problem; direct Claude Code install, not in the marketplace | `plugin-release/working-backwards` | `working-backwards-release` |
 
 Changes to one package go through its own feature PR, changeset, Version PR, changelog and `<package>@<version>` tag. Both packages may appear in a feature PR; each version change is reviewed independently. Automation publishes only after the respective Version PR is merged. Root navigation documents do not bump either package; shared release or CI changes validate both. See [release-packages.json](release-packages.json) for exact package boundaries.
 
