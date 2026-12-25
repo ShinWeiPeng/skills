@@ -671,6 +671,14 @@ entries:
   role: specification
   provenance: Canonical specification for choosing the test scope before coding and reporting every delivery with events or logs as evidence.
 - include:
+  - specs/SPEC-0082-working-backwards-problem-decomposition.md
+  role: specification
+  provenance: Canonical specification for breaking a working-backwards conversation into problems before discussing them.
+- include:
+  - specs/SPEC-0091-working-backwards-problem-list-edge-cases.md
+  role: specification
+  provenance: Canonical specification for working-backwards re-asking what the user cannot judge and keeping one SPEC per problem.
+- include:
   - discussion-picker-hook/README.md
   role: documentation
 - include:
