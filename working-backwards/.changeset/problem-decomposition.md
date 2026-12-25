@@ -1,0 +1,5 @@
+---
+"working-backwards": minor
+---
+
+A Working Backwards discussion now starts by breaking the whole conversation into problems. After the skill is chosen, a new step 2 reads the message that opened the topic and the earlier conversation on it; each thing that can be done and checked on its own is a problem, so several features of one product are split too. When it finds several problems it lists them in plain words and asks only whether any is missing or not needed; the AI decides their order and dependencies and says why. A single problem is stated as "我理解的問題是……" and the customer question follows in the same reply. Each problem then runs customer, headline, pain, FAQ and plan in order; problems of one product or system share the first three, which are asked once. A new problem raised mid-discussion joins the list with a one-line notice when it is related to the listed problems; an unrelated one starts a new topic, and the user is asked when it is unclear. When everything is discussed, the plans are ordered into one overall plan and the handoff is asked once, with a destination for each problem.
